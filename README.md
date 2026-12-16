@@ -4,7 +4,7 @@
 
 ## Сайт
 
-**Открыть прототип:** https://claude.ai/artifact/UUUhru11G5c2LSaCkoekn9
+**Открыть прототип:** https://aldik1910.github.io/mansap/
 
 ## Как открыть локально
 
