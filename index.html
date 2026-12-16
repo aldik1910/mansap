@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mansap</title>
+<title>Mansap — реальные задания от бизнеса для студентов Актобе</title>
+<meta name="description" content="Организации Актобе размещают задания из готовых шаблонов, студенты и школьники сдают решения и собирают портфолио с отзывами.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#131116">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mansap">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://aldik1910.github.io/mansap/">
+<meta property="og:title" content="Mansap — опыт, который видно ещё до первой работы">
+<meta property="og:description" content="Реальные задания от бизнеса Актобе для студентов и школьников. Портфолио с отзывами вместо резюме.">
+<meta property="og:image" content="https://aldik1910.github.io/mansap/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mansap: опыт, который видно ещё до первой работы">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Тёмный сайт-прототип платформы, где малый бизнес публикует задания из готовых шаблонов, а студенты сдают решения и собирают портфолио. Можно войти как компания или студент, создать задание, отправить решение, оценить его по чек-листу и увидеть отзыв в портфолио. Есть тарифы для компаний: первое задание бесплатно, разовая оплата, пакет и подписка. Яркие сиреневые, лаймовые и оранжевые карточки-бенто с наклейками; есть тёмная и светлая тема с переключателем. Похоже на биржу фриланса или платформу стажировок.">
 <script>try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +61,8 @@ button{cursor:pointer}
 .links a.on{background:var(--s2);color:var(--ink)}
 .logo,.tt{flex-shrink:0}
 .who{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
-@media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}}
+@media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}.links{gap:0;justify-content:space-between;margin-inline:-8px}.links a,.links button{padding:9px 8px;font-size:15px}}
+@media(max-width:380px){.links a,.links button{padding-inline:5px;font-size:14px}}
 
 /* buttons, pills */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;border:0;font-weight:600;text-decoration:none;background:var(--lime);color:var(--dark)}
@@ -216,7 +233,7 @@ body{padding-bottom:24px}
     <div class="hero">
       <div class="card c-s h-main">
         <div class="row"><span class="pill lav">Для студентов Актобе</span><span class="pill">и малого бизнеса</span></div>
-        <h1>Опыт <span class="chip"></span> который <em>видно</em> ещё до первой <span class="chip l"></span> работы</h1>
+        <h1>Опыт, <span class="chip"></span> который <em>видно</em> ещё до первой <span class="chip l"></span> работы</h1>
         <p>Бизнес выбирает готовый шаблон задания, студенты присылают решения, компания оценивает по чек-листу. Лучшие получают оплату или стажировку, а все — кейс в портфолио.</p>
         <div class="row">
           <a class="btn" href="#tasks">Найти задание</a>
@@ -230,15 +247,16 @@ body{padding-bottom:24px}
         <div class="phone"><div class="scr">
           <div class="top"><span>mansap</span><span>Задание</span></div>
           <div class="mini c-lime" style="color:var(--dark)">
-            <span style="font-size:13px;font-weight:600">Кофейня Sary · SMM</span>
+            <span style="font-size:13px;font-weight:600">Пример · кофейня · SMM</span>
             <b>3 поста для Instagram к зимнему меню</b>
             <span style="font-size:13px">15 000 ₸ · до 23 декабря</span>
           </div>
           <div class="posts"><span style="background:var(--org)"></span><span style="background:var(--lav)"></span><span style="background:var(--s2)"></span></div>
           <div class="mini" style="background:var(--s1)">
-            <span style="font-size:13px;color:var(--mut)">Оценка компании</span>
+            <span style="font-size:13px;color:var(--mut)">Так выглядит оценка</span>
             <span class="stars">★★★★★</span>
             <span style="font-size:14px">«Посты в нашем стиле, берём все три»</span>
+            <span style="font-size:12px;color:var(--mut)">пример отзыва</span>
           </div>
           <div class="btn sm" style="width:100%">Решение в портфолио</div>
         </div></div>
@@ -323,7 +341,7 @@ body{padding-bottom:24px}
     <div class="tgrid" id="c-tpl" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
     <form class="panel form" id="c-form">
       <h3 id="c-title">Шаблон не выбран</h3>
-      <label>Название бизнеса<input id="c-co" required placeholder="Например, Кофейня Sary"></label>
+      <label>Название бизнеса<input id="c-co" required placeholder="Например, кофейня «Уют»"></label>
       <label>О бизнесе и задаче<textarea id="c-about" required placeholder="Кто вы, для кого работаете, что важно учесть"></textarea></label>
       <div class="two">
         <label>Срок сдачи<input type="date" id="c-dl" required></label>
@@ -376,6 +394,15 @@ const TPL=[
   {id:'text',dir:'Тексты',title:'Описания 10 товаров',res:'Десять коротких продающих описаний для каталога или Kaspi.',time:'3 дня',checks:['Без ошибок и канцелярита','Указаны главные свойства товара','Единый тон во всех текстах']},
   {id:'photo',dir:'Фото',title:'Фото для меню и доставки',res:'10–15 обработанных фото блюд или товаров на однотонном фоне.',time:'5 дней',checks:['Резкие и хорошо освещённые','Единый фон и стиль','Готовы для сайта и доставки','Обработка без пересвета']}
 ];
+// Примеры заданий: видны всем, пока настоящих заданий мало. Сдать по ним решение нельзя.
+const EXAMPLES=[
+  {id:'ex1',tpl:'smm',co:'Кофейня (пример)',about:'Нужны 3 поста к зимнему меню: горячие напитки и выпечка. Стиль тёплый, уютный, фото есть.',dl:'',rw:'money',amt:15000},
+  {id:'ex2',tpl:'logo',co:'Цветочный магазин (пример)',about:'Открываемся весной. Нужен простой логотип и аватарка для Instagram и 2ГИС.',dl:'',rw:'money',amt:20000},
+  {id:'ex3',tpl:'text',co:'Магазин одежды (пример)',about:'10 описаний товаров для Kaspi: куртки и свитеры. Коротко, без ошибок, с размерами.',dl:'',rw:'intern'},
+  {id:'ex4',tpl:'table',co:'Автомойка (пример)',about:'Хотим вести учёт машин и выручки по дням в Google-таблице, с итогами за месяц.',dl:'',rw:'review'},
+  {id:'ex5',tpl:'photo',co:'Пекарня (пример)',about:'Сфотографировать 12 позиций витрины для меню доставки, на светлом фоне.',dl:'',rw:'money',amt:12000},
+  {id:'ex6',tpl:'site',co:'Стоматология (пример)',about:'Сайт-визитка: услуги, цены, адрес на карте и кнопка записи в WhatsApp.',dl:'',rw:'intern'}
+].map(t=>({...t,ex:true,n:0,closed:false}));
 const DIRS=['Все','SMM','Дизайн','Сайт','Таблицы','Тексты','Фото'];
 const COL={SMM:'lav','Дизайн':'org','Сайт':'lime','Таблицы':'lav','Тексты':'lime','Фото':'org'};
 const RW={money:'Оплата',intern:'Стажировка',review:'Отзыв и кейс'};
@@ -464,21 +491,24 @@ function tplCard(t,btn){
 function taskCard(t){
   const T=tpl(t.tpl),n=t.n??subsOf(t.id).length;
   return `<button type="button" class="task" data-task="${esc(t.id)}">
-    <div class="row" style="justify-content:space-between"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="mut" style="font-size:14px">${t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="mut" style="font-size:14px">${t.ex?'<span class="pill">Пример</span>':t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
     <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>
     <p style="font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(t.about)}</p>
-    <div class="meta"><span class="rew" style="color:${t.rw==='money'?'var(--limet)':'var(--lavt)'}">${rwText(t)}</span><span class="mut">${n} ${plural(n,'решение','решения','решений')}</span></div></button>`;
+    <div class="meta"><span class="rew" style="color:${t.rw==='money'?'var(--limet)':'var(--lavt)'}">${rwText(t)}</span><span class="mut">${t.ex?'для примера':n+' '+plural(n,'решение','решения','решений')}</span></div></button>`;
 }
 
 function renderHome(){
   $('home-tpl').innerHTML=TPL.map(t=>tplCard(t,false)).join('');
-  const open=S.tasks.filter(t=>!t.closed).slice(-3).reverse();
-  $('home-tasks').innerHTML=open.length?open.map(taskCard).join(''):loaded?'<div class="empty" style="grid-column:1/-1">Скоро здесь появятся первые задания от организаций Актобе</div>':waiting();
+  const real=S.tasks.filter(t=>!t.closed).slice(-3).reverse();
+  const open=loaded&&real.length<3?real.concat(EXAMPLES.slice(0,3-real.length)):real;
+  $('home-tasks').innerHTML=open.length?open.map(taskCard).join(''):waiting();
 }
 function renderFeed(){
   $('filters').innerHTML=DIRS.map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}">${d}</button>`).join('');
-  const list=S.tasks.filter(t=>!t.closed&&(filter==='Все'||tpl(t.tpl).dir===filter)).slice().reverse();
-  $('feed').innerHTML=list.length?list.map(taskCard).join(''):loaded?'<div class="empty" style="grid-column:1/-1">В этом направлении пока нет заданий</div>':waiting();
+  const byDir=t=>filter==='Все'||tpl(t.tpl).dir===filter;
+  const list=S.tasks.filter(t=>!t.closed&&byDir(t)).slice().reverse();
+  const ex=EXAMPLES.filter(byDir);
+  $('feed').innerHTML=list.length?list.map(taskCard).join(''):loaded?`<div class="empty" style="grid-column:1/-1">${filter==='Все'?'Настоящих заданий пока нет':'В этом направлении пока нет заданий'}. Скоро организации Актобе разместят первые. Ниже примеры, чтобы было понятно, какими они будут.</div>`+ex.map(taskCard).join(''):waiting();
 }
 function renderCreate(){
   $('c-tpl').innerHTML=TPL.map(t=>tplCard(t,true)).join('');
@@ -575,11 +605,12 @@ async function renderPublic(id){
 }
 
 function openTask(id){
-  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const t=S.tasks.find(x=>x.id===id)||EXAMPLES.find(x=>x.id===id);if(!t)return;
   const T=tpl(t.tpl),u=S.user;
   const mine=u?.role==='student'&&S.subs.find(s=>s.task===id&&s.stId===u.id);
   let act;
-  if(mine)act=`<div class="sub"><b>Ваше решение отправлено</b>${subContent(mine)}<span class="mut">${mine.ev?'Оценка: '+score(mine.ev)+' / 5 · отзыв в портфолио':'Ждёт оценки организации'}</span></div>`;
+  if(t.ex)act=`<div class="sub"><b>Это пример задания</b><p class="mut">Так будут выглядеть задания от организаций. Решение по примеру сдать нельзя.</p>${u?'':'<button class="btn" data-login="student" style="justify-self:start">Зарегистрироваться и ждать заданий</button>'}</div>`;
+  else if(mine)act=`<div class="sub"><b>Ваше решение отправлено</b>${subContent(mine)}<span class="mut">${mine.ev?'Оценка: '+score(mine.ev)+' / 5 · отзыв в портфолио':'Ждёт оценки организации'}</span></div>`;
   else if(t.closed)act='<div class="empty">Задание завершено</div>';
   else if(u?.role==='student')act=`<form class="form" id="sub-form">
     <h3>Сдать решение</h3>
@@ -588,7 +619,7 @@ function openTask(id){
     <label id="k-text" hidden>Текст решения<textarea id="s-text" maxlength="5000" placeholder="Вставьте тексты или опишите решение"></textarea></label>
     <button class="btn" type="submit" id="s-go">Отправить до ${fdate(t.dl)}</button></form>`;
   else act=`<div class="sub"><p>${u?'Вы вошли как организация. Решения сдают студенты.':'Зарегистрируйтесь как студент, чтобы сдать решение.'}</p>${u?'':'<button class="btn" data-login="student" style="justify-self:start">Зарегистрироваться</button>'}</div>`;
-  $('dlg-body').innerHTML=`<div class="row"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="pill">${t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
+  $('dlg-body').innerHTML=`<div class="row"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="pill">${t.ex?'Пример':t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
     <div><h2 style="font-size:32px;padding-right:40px">${T.title}</h2><p class="mut" style="margin-top:6px">${esc(t.co)}</p></div>
     <p>${esc(t.about)}</p>
     <div class="two"><div class="card c-s" style="padding:18px;background:var(--s2)"><span class="mut" style="font-size:14px">Результат</span><p>${T.res}</p></div>
@@ -613,7 +644,7 @@ async function submitSolution(f){
 
 // ---------- регистрация и вход ----------
 let authMode='signup';
-const NAME_PH={student:'Например, Аружан Сапарова',company:'Например, Кофейня Sary'};
+const NAME_PH={student:'Например, Аружан Сапарова',company:'Например, кофейня «Уют»'};
 function login(role,mode){
   if(mode)authMode=mode;
   const co=role==='company',up=authMode==='signup',u=S.user;
