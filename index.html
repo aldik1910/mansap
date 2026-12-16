@@ -40,11 +40,12 @@ button{cursor:pointer}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.03em}
 .logo i{width:30px;height:30px;border-radius:50% 50% 50% 8px;background:var(--lime);display:grid;place-items:center;font-style:normal;color:var(--dark);font-size:16px}
 .links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
-.links a{flex:none;text-decoration:none;padding:9px 14px;border-radius:99px;color:var(--mut);font-weight:500}
-.links a:hover{color:var(--ink)}
+.links a,.links button{flex:none;text-decoration:none;padding:9px 14px;border-radius:99px;border:0;background:none;color:var(--mut);font-weight:500}
+.links a:hover,.links button:hover{color:var(--ink)}
 .links a.on{background:var(--s2);color:var(--ink)}
-.who{flex:none;border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
-@media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1}}
+.logo,.tt{flex-shrink:0}
+.who{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
+@media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}}
 
 /* buttons, pills */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;border:0;font-weight:600;text-decoration:none;background:var(--lime);color:var(--dark)}
@@ -149,7 +150,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--lavt);outline:none}
 .consent label{align-items:flex-start;font-size:14px;line-height:1.45}
 .consent input{margin-top:1px}
 .consent a,.cookie a{color:var(--lavt)}
-.cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:35;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 20px;border-radius:20px;background:var(--s1);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4);width:min(720px,calc(100% - 20px));font-size:14px}
+.cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:35;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 20px;border-radius:20px;background:var(--s1);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4);width:min(720px,calc(100% - 20px));font-size:14px}
 .cookie p{margin:0;color:var(--mut)}
 .cookie .btn{flex:none}
 @media(max-width:600px){.cookie{flex-direction:column;align-items:stretch}}
@@ -169,6 +170,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--lavt);outline:none}
 /* portfolio */
 .pf{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 @media(max-width:900px){.pf{grid-template-columns:1fr}}
+.pf.solo{grid-template-columns:1fr;max-width:900px}
 .pcard{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
 @media(max-width:600px){.pcard{grid-template-columns:auto 1fr}.pcard .rating{grid-column:1/-1}}
 .ava{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:30px;color:var(--dark)}
@@ -180,33 +182,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--lavt);outline:none}
 .rank button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;border:0;background:var(--s2);text-align:left}
 .rank button.on{background:var(--lav);color:var(--dark)}
 
-/* dialog, toast, demo bar */
+/* dialog, toast */
 dialog{border:0;border-radius:var(--r);padding:0;background:var(--s1);color:var(--ink);width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px)}
 dialog::backdrop{background:rgba(8,6,10,.72)}
 .dlg{padding:clamp(20px,4vw,34px);display:grid;gap:18px}
 .x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--s2);font-size:22px}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--lime);color:var(--dark);padding:14px 20px;border-radius:18px;font-weight:600;display:none;gap:14px;align-items:center;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--lime);color:var(--dark);padding:14px 20px;border-radius:18px;font-weight:600;display:none;gap:14px;align-items:center;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .toast a{font-weight:700}
-.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:99px;background:#0c0a0e;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:14px;width:max-content;max-width:calc(100% - 20px)}
-.demo span{color:var(--mut);white-space:nowrap}
-.demo button{border:0;border-radius:99px;padding:8px 14px;min-height:40px;background:var(--s2);font-weight:600;font-size:14px;white-space:nowrap}
-.demo button.on{background:var(--lime);color:var(--dark)}
-@media(max-width:480px){.demo span{display:none}}
-body{padding-bottom:80px}
+body{padding-bottom:24px}
 @media(prefers-reduced-motion:no-preference){.task,.btn,.tpl{transition:transform .15s,border-color .15s}.btn:hover,.tpl:hover{transform:translateY(-2px)}}
 </style>
 </head>
 <body>
 
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#home"><i>m</i>mansap</a>
-  <nav class="links" id="links">
-    <a href="#tasks">Задания</a>
-    <a href="#create">Разместить задание</a>
-    <a href="#cabinet">Кабинет компании</a>
-    <a href="#portfolio">Портфолио</a>
-  </nav>
+  <a class="logo" id="logo" href="#home"><i>m</i>mansap</a>
+  <nav class="links" id="links" aria-label="Разделы"></nav>
   <button class="tt" id="tt" aria-label="Переключить тему" title="Светлая / тёмная тема"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <button class="who" id="who">Войти</button>
 </div></header>
@@ -254,7 +246,7 @@ body{padding-bottom:80px}
   </div>
 
   <div class="band"><div class="wrap">
-    <div class="head"><h2>Как это <em>работает</em></h2><p>Компании не нужно придумывать задание с нуля, а студенту — писать резюме. Всё решает сделанная работа.</p></div>
+    <div class="head" id="how"><h2>Как это <em>работает</em></h2><p>Компании не нужно придумывать задание с нуля, а студенту — писать резюме. Всё решает сделанная работа.</p></div>
     <div class="paths">
       <div class="card c-lav">
         <h3>Путь компании</h3>
@@ -271,22 +263,19 @@ body{padding-bottom:80px}
           <li><span style="color:var(--ink)"><b>Создаёт профиль</b>учёба, навыки, интересы</span></li>
           <li><span style="color:var(--ink)"><b>Находит задание</b>в ленте с фильтром по направлению</span></li>
           <li><span style="color:var(--ink)"><b>Сдаёт решение</b>ссылкой, файлом или текстом</span></li>
-          <li><span style="color:var(--ink)"><b>Получает отзыв</b>и кейс в публичное портфолио</span></li>
-          <li><span style="color:var(--ink)"><b>Растёт в рейтинге</b>и чаще попадается компаниям</span></li>
-        </ul>
+          <li><span style="color:var(--ink)"><b>Получает отзыв</b>и кейс в публичное портфолио</span></li>        </ul>
       </div>
     </div>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
-    <div class="head"><h2>Библиотека <em>шаблонов</em></h2><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
+    <div class="head" id="tpls"><h2>Библиотека <em>шаблонов</em></h2><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
     <div class="tgrid" id="home-tpl"></div>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
     <div class="head"><h2>Свежие задания</h2><a class="btn ghost" href="#tasks">Все задания</a></div>
     <div class="tasks" id="home-tasks"></div>
-    <p class="mut" style="font-size:14px;margin-top:14px">Компании, студенты и суммы на сайте — демонстрационные примеры.</p>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
@@ -304,11 +293,11 @@ body{padding-bottom:80px}
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap" style="max-width:900px">
-    <h2 style="margin-bottom:24px">Частые вопросы</h2>
+    <h2 style="margin-bottom:24px" id="faq">Частые вопросы</h2>
     <details><summary>Зачем бизнесу тратить время на студентов?</summary><p>Задание создаётся из шаблона за 5 минут, а взамен компания получает несколько вариантов работы и выбирает лучший.</p></details>
     <details><summary>Сколько это стоит бизнесу?</summary><p>Первое задание бесплатно. Дальше — оплата за каждое задание, пакет из 5 заданий со скидкой или месячная подписка: безлимит заданий, приоритет в ленте и статистика.</p></details>
     <details><summary>Это не бесплатный труд?</summary><p>Задания короткие. Победитель получает оплату или стажировку, а все участники — отзыв компании и кейс в портфолио.</p></details>
-    <details><summary>Как проверяется качество?</summary><p>Чек-лист оценки в каждом шаблоне, отзывы и рейтинг студента. Компания платит только за решение, которое ей понравилось.</p></details>
+    <details><summary>Как проверяется качество?</summary><p>Чек-лист оценки в каждом шаблоне и отзыв организации к каждой работе. Компания платит только за решение, которое ей понравилось.</p></details>
     <details><summary>Чем это отличается от hh.kz?</summary><p>На hh.kz нужно резюме. Здесь студент показывает, что умеет, делом — и получает портфолио, которое можно приложить к резюме.</p></details>
   </div></div>
 </section>
@@ -343,41 +332,33 @@ body{padding-bottom:80px}
 
 <!-- CABINET -->
 <section class="view" id="v-cabinet"><div class="wrap">
-  <div class="vhead"><h2>Кабинет <em>компании</em></h2><p id="cab-sub">Ваши задания и присланные решения. Отметьте пункты чек-листа, напишите отзыв — и работа сразу появится в портфолио студента.</p></div>
+  <div class="vhead"><h2>Мои <em>задания</em></h2><p id="cab-sub">Ваши задания и присланные решения. Отметьте пункты чек-листа, напишите отзыв — и работа сразу появится в портфолио студента.</p></div>
   <div class="cab" id="cab"></div>
 </div></section>
 
 <!-- PORTFOLIO -->
 <section class="view" id="v-portfolio"><div class="wrap">
-  <div class="vhead"><h2>Портфолио</h2><p>Публичная страница студента: выполненные задания, оценки и отзывы компаний.</p></div>
-  <div class="pf">
+  <div class="vhead"><h2 id="pf-h">Портфолио</h2><p id="pf-sub">Выполненные задания, оценки и отзывы организаций.</p></div>
+  <div class="pf" id="pf-grid">
     <div id="pf"></div>
-    <aside class="panel"><h3 style="margin-bottom:14px">Студенты по рейтингу</h3><ol class="rank" id="rank"></ol></aside>
+    <aside class="panel" id="pf-list"><h3 style="margin-bottom:14px">Студенты</h3><ol class="rank" id="rank"></ol></aside>
   </div>
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>mansap · платформа реальных задач для студентов · Актобе</span><span>Прототип: задания и решения хранятся в этом браузере · <a href="privacy.html">Политика конфиденциальности</a></span></div></footer>
+<footer><div class="wrap"><span>mansap · платформа реальных задач для студентов · Актобе</span><span><a href="privacy.html">Политика конфиденциальности</a></span></div></footer>
 
-<div class="demo" id="demo"><span>Смотреть как</span><button id="d-co">Компания</button><button id="d-st">Студент</button><button id="d-reset" title="Вернуть демо-данные">Сбросить</button></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="cookie" id="cookie" role="region" aria-label="Cookies" hidden><p>Сайт использует cookies и хранилище браузера только для работы: чтобы помнить вход, тему и демо-данные. Рекламных и аналитических cookies нет. <a href="privacy.html">Подробнее</a></p><button class="btn sm" id="cookie-ok">Понятно</button></div>
+<div class="cookie" id="cookie" role="region" aria-label="Cookies" hidden><p>Сайт использует cookies и хранилище браузера только для работы: чтобы помнить вход и тему. Рекламных и аналитических cookies нет. <a href="privacy.html">Подробнее</a></p><button class="btn sm" id="cookie-ok">Понятно</button></div>
 
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть">×</button><div class="dlg" id="dlg-body"></div></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
-// База регистраций Supabase: вставьте Project URL и publishable (anon) key из Project Settings → API.
-// Пока поля пустые, аккаунты сохраняются только в этом браузере (режим демо). Инструкция: docs/registrations.md
-const SB_URL='',SB_KEY='';
-const sb=SB_URL&&SB_KEY&&window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-if(SB_URL&&!sb)console.warn('Supabase не загрузился: регистрации сохраняются только в браузере');
-// Google Таблица: вставьте адрес веб-приложения Apps Script (заканчивается на /exec). Пароль в таблицу не отправляется.
-const SHEET_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
-const toSheet=d=>{if(!SHEET_URL)return;fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(e=>console.warn('Регистрация не записалась в таблицу',e))};
+// Сервер сайта: веб-приложение Google Apps Script (google/apps-script.gs). Данные хранятся в Google Таблице.
+const API_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const CONSENT_VER='2026-12-16';
-const KEY='mansap-v1';
+const KEY='mansap-v2';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
   {id:'logo',dir:'Дизайн',title:'Логотип и аватарка',res:'Логотип в двух вариантах и аватарка для соцсетей.',time:'5–7 дней',checks:['Читается в маленьком размере','Отражает характер бизнеса','Есть светлая и тёмная версия','Файлы в PNG и SVG']},
@@ -395,52 +376,67 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+MON[m-1]};
+const fdate=s=>{const [y,m,d]=String(s).split('-').map(Number);return d&&m?d+' '+MON[m-1]:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
-const tpl=id=>TPL.find(t=>t.id===id);
-const uid=()=>Math.random().toString(36).slice(2,9);
+const tpl=id=>TPL.find(t=>t.id===id)||TPL[0];
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 
-function seed(){
-  return {
-    user:null,
-    accounts:{},
-    students:{
-      'Аружан Сапарова':{study:'Колледж, дизайн, 3 курс',skills:['Дизайн','SMM','Canva']},
-      'Дамир Кенжебаев':{study:'Университет, экономика, 2 курс',skills:['Таблицы','Excel']},
-      'Алина Мухтарова':{study:'Колледж, журналистика, 2 курс',skills:['Тексты','SMM']}
-    },
-    tasks:[
-      {id:'t1',pri:true,tpl:'smm',co:'Кофейня Sary',about:'Кофейня у парка: specialty-кофе и своя выпечка. Нужны 3 поста к запуску зимнего меню — раф с халвой, безалкогольный глинтвейн и сэндвич дня. Наш стиль: тёплый, домашний, без пафоса.',dl:addDays(7),rw:'money',amt:15000},
-      {id:'t2',tpl:'photo',co:'Цветочная мастерская Gul',about:'Собираем букеты и композиции на заказ. Нужны фото 12 букетов для каталога в WhatsApp и на сайт.',dl:addDays(10),rw:'intern',amt:0},
-      {id:'t3',tpl:'table',co:'Автомойка Taza',about:'Сейчас ведём учёт машин и выручки в тетради. Нужна простая таблица, которую администратор заполнит с телефона.',dl:addDays(5),rw:'money',amt:10000},
-      {id:'t4',tpl:'site',co:'Языковая студия Bright',about:'Курсы английского для школьников. Нужен сайт-визитка с расписанием групп и кнопкой записи в WhatsApp.',dl:addDays(14),rw:'review',amt:0},
-      {id:'t5',tpl:'text',co:'Магазин Kiyim',about:'Продаём детскую одежду в Instagram и на Kaspi. Нужны описания 10 зимних комбинезонов и курток.',dl:addDays(6),rw:'money',amt:8000},
-      {id:'t0',tpl:'logo',co:'Мебельный цех Orman',about:'Делаем мебель из массива на заказ. Нужен новый логотип.',dl:addDays(-12),rw:'money',amt:20000,closed:true}
-    ],
-    subs:[
-      {id:'s1',task:'t0',st:'Аружан Сапарова',kind:'link',content:'https://www.behance.net/ — логотип Orman, 2 варианта',at:addDays(-14),ev:{c:[1,1,1,1],txt:'Логотип уже на вывеске и визитках. Аружан сама предложила тёмную версию для гравировки.',win:true}},
-      {id:'s2',task:'t3',st:'Дамир Кенжебаев',kind:'link',content:'https://docs.google.com/ — Учёт автомойки',at:addDays(-1),ev:{c:[1,1,1,0,1],txt:'Удобно, администратор разобрался за 10 минут. Не хватило инструкции.',win:false}},
-      {id:'s3',task:'t1',st:'Алина Мухтарова',kind:'text',content:'Пост 1. Раф с халвой — как бабушкин десерт, только в стакане. Заходите погреться.\nПост 2. Глинтвейн без градуса: апельсин, корица и никакой спешки.\nПост 3. Сэндвич дня — каждый день новый, узнайте у бариста.',at:addDays(0),ev:null}
-    ]
-  };
-}
+// Состояние: пользователь и последняя копия данных с сервера (для быстрого показа).
+const blank=()=>({user:null,tasks:[],subs:[],students:{}});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.tasks)S=seed();
-S.accounts=S.accounts||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не хватило места в браузере — уменьшите число фото')}};
+if(!S||!Array.isArray(S.tasks))S=blank();
+try{localStorage.removeItem('mansap-v1')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let loaded=false;
 
 const $=id=>document.getElementById(id);
-let filter='Все',selTpl='smm',pfName=null,toastT;
+let filter='Все',selTpl='smm',pfId=null,toastT;
 
-function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),4500)}
+function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
 
+// ---------- связь с сервером ----------
+async function api(action,data={}){
+  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token:S.user?.token||'',...data})});
+  let j;try{j=await r.json()}catch(e){throw new Error('network')}
+  if(!j.ok){if(j.error==='auth')dropSession();throw new Error(j.error||'error')}
+  return j;
+}
+const ERR={
+  exists:'Эта почта уже зарегистрирована. Нажмите «Войти» ниже.',
+  'invalid login':'Неверная почта или пароль',
+  password:'Пароль слишком короткий: нужно не меньше 8 символов',
+  email:'Проверьте адрес почты',
+  consent:'Нужно согласие на обработку персональных данных',
+  auth:'Сессия устарела. Войдите снова',
+  'not allowed':'Это действие недоступно для вашего аккаунта',
+  'task closed':'Задание уже завершено',
+  'already sent':'Вы уже отправили решение по этому заданию',
+  'bad link':'Ссылка должна начинаться с https://',
+  'bad data':'Заполните все поля',
+  network:'Нет связи с сервером. Проверьте интернет и попробуйте снова'
+};
+const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:'Не получилось: '+m)};
+function dropSession(){if(!S.user)return;S=blank();save();location.hash='home';render();toast(ERR.auth)}
+const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
+async function sync(force){
+  try{
+    const j=await api('data');
+    if(S.user&&!j.user){dropSession();return}
+    S.tasks=j.tasks;S.subs=j.subs;S.students=j.students;if(j.user)S.user=j.user;
+    loaded=true;save();
+    if(force||!typing())render();
+  }catch(e){if(!loaded)toast(errText(e))}
+}
+const busy=(btn,on,label)=>{if(!btn)return;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'Отправляем…';btn.disabled=true}else{btn.textContent=btn.dataset.l||btn.textContent;btn.disabled=false}};
+
+// ---------- карточки и разделы ----------
 const score=ev=>ev?Math.round(ev.c.reduce((a,b)=>a+b,0)/ev.c.length*50)/10:null;
 const subsOf=tid=>S.subs.filter(s=>s.task===tid);
-function rating(name){const ev=S.subs.filter(s=>s.st===name&&s.ev);if(!ev.length)return {r:0,n:0,w:0};return {r:Math.round(ev.reduce((a,s)=>a+score(s.ev),0)/ev.length*10)/10,n:ev.length,w:ev.filter(s=>s.ev.win).length}}
 const stars=r=>'★'.repeat(Math.round(r))+'<span style="opacity:.3">'+'★'.repeat(5-Math.round(r))+'</span>';
-const rwText=t=>t.rw==='money'?money(t.amt):RW[t.rw];
+const rwText=t=>t.rw==='money'?money(t.amt):RW[t.rw]||RW.review;
+const waiting=()=>`<div class="empty" style="grid-column:1/-1">Загружаем задания…</div>`;
 
 function tplCard(t,btn){
   const c=COL[t.dir];
@@ -450,22 +446,23 @@ function tplCard(t,btn){
     <div class="foot"><span>${t.checks.length} ${t.checks.length<5?'пункта':'пунктов'} в чек-листе</span><span>${btn?(selTpl===t.id?'Выбран':'Выбрать'):'Использовать →'}</span></div></button>`;
 }
 function taskCard(t){
-  const T=tpl(t.tpl),n=subsOf(t.id).length;
+  const T=tpl(t.tpl),n=t.n??subsOf(t.id).length;
   return `<button type="button" class="task" data-task="${esc(t.id)}">
-    <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="pill ${COL[T.dir]}">${T.dir}</span>${t.pri?'<span class="pill" title="Компания на подписке">Приоритет</span>':''}</span><span class="mut" style="font-size:14px">${t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="mut" style="font-size:14px">${t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
     <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>
     <p style="font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(t.about)}</p>
-    <div class="meta"><span class="rew" style="color:${t.rw==='money'?'var(--limet)':'var(--lavt)'}">${rwText(t)}</span><span class="mut">${n} ${n===1?'решение':n>1&&n<5?'решения':'решений'}</span></div></button>`;
+    <div class="meta"><span class="rew" style="color:${t.rw==='money'?'var(--limet)':'var(--lavt)'}">${rwText(t)}</span><span class="mut">${n} ${plural(n,'решение','решения','решений')}</span></div></button>`;
 }
 
 function renderHome(){
   $('home-tpl').innerHTML=TPL.map(t=>tplCard(t,false)).join('');
-  $('home-tasks').innerHTML=S.tasks.filter(t=>!t.closed).slice(-3).reverse().map(taskCard).join('');
+  const open=S.tasks.filter(t=>!t.closed).slice(-3).reverse();
+  $('home-tasks').innerHTML=open.length?open.map(taskCard).join(''):loaded?'<div class="empty" style="grid-column:1/-1">Скоро здесь появятся первые задания от организаций Актобе</div>':waiting();
 }
 function renderFeed(){
   $('filters').innerHTML=DIRS.map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}">${d}</button>`).join('');
-  const list=S.tasks.filter(t=>!t.closed&&(filter==='Все'||tpl(t.tpl).dir===filter)).slice().reverse().sort((a,b)=>(b.pri?1:0)-(a.pri?1:0));
-  $('feed').innerHTML=list.length?list.map(taskCard).join(''):'<div class="empty" style="grid-column:1/-1">В этом направлении пока нет заданий</div>';
+  const list=S.tasks.filter(t=>!t.closed&&(filter==='Все'||tpl(t.tpl).dir===filter)).slice().reverse();
+  $('feed').innerHTML=list.length?list.map(taskCard).join(''):loaded?'<div class="empty" style="grid-column:1/-1">В этом направлении пока нет заданий</div>':waiting();
 }
 function renderCreate(){
   $('c-tpl').innerHTML=TPL.map(t=>tplCard(t,true)).join('');
@@ -474,224 +471,226 @@ function renderCreate(){
   $('c-checks').innerHTML=T.checks.map(c=>`<li>${c}</li>`).join('');
   if(S.user?.role==='company'&&!$('c-co').value)$('c-co').value=S.user.name;
   if(!$('c-dl').value)$('c-dl').value=addDays(7);
+  $('c-dl').min=ymd(new Date());
   $('c-amt-l').style.display=$('c-rw').value==='money'?'':'none';
-  const n=S.user?.role==='company'?S.tasks.filter(t=>t.co===S.user.name).length:0;
+  const n=S.user?.role==='company'?S.tasks.filter(t=>t.coId===S.user.id).length:0;
   $('c-cost').innerHTML=n?`Размещение: 3 000 ₸, или 1 задание из пакета, или бесплатно по подписке. <a href="#home" data-prices>Тарифы</a>`:'Ваше первое задание — бесплатно';
 }
 function renderCabinet(){
   const u=S.user;
-  if(u?.role!=='company'){$('cab').innerHTML=`<div class="empty"><p style="margin-bottom:16px">Кабинет доступен компаниям.</p><button class="btn" data-login="company">Войти как компания</button></div>`;return}
-  const mine=S.tasks.filter(t=>t.co===u.name).slice().reverse();
-  if(!mine.length){$('cab').innerHTML=`<div class="empty"><p style="margin-bottom:16px">У «${esc(u.name)}» пока нет заданий.</p><a class="btn" href="#create">Создать из шаблона</a></div>`;return}
+  const mine=S.tasks.filter(t=>t.coId===u.id).slice().reverse();
+  if(!mine.length){$('cab').innerHTML=loaded?`<div class="empty"><p style="margin-bottom:16px">У «${esc(u.name)}» пока нет заданий.</p><a class="btn" href="#create">Создать из шаблона</a></div>`:waiting();return}
   $('cab').innerHTML=mine.map(t=>{
     const T=tpl(t.tpl),ss=subsOf(t.id);
     return `<div class="panel" style="display:grid;gap:16px">
-      <div class="row" style="justify-content:space-between"><div><span class="pill ${COL[T.dir]}">${T.dir}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.closed?'Завершено':'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div><span class="big" style="font-size:44px">${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> решений</span></span></div>
-      ${ss.length?ss.map(s=>subBlock(s,T)).join(''):'<div class="empty">Решений пока нет — студенты увидят задание в ленте</div>'}
+      <div class="row" style="justify-content:space-between"><div><span class="pill ${COL[T.dir]}">${T.dir}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.closed?'Завершено':'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div><span class="big" style="font-size:44px">${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
+      ${ss.length?ss.map(s=>subBlock(s,T,t)).join(''):'<div class="empty">Решений пока нет — студенты увидят задание в ленте</div>'}
     </div>`;
   }).join('');
 }
 function subContent(s){
-  let h='';
-  if(s.kind==='link')h=`<div class="content"><a href="${/^https?:\/\//.test(s.content)?esc(s.content.split(' ')[0]):'#'}" target="_blank" rel="noopener">${esc(s.content)}</a></div>`;
-  else if(s.kind==='text')h=`<div class="content">${esc(s.content)}</div>`;
-  else h=`<div class="content">${esc(s.content||'Файлы')}</div>`;
-  if(s.imgs?.length)h+=`<div class="imgs">${s.imgs.map(i=>/^data:image\//.test(i)?`<img src="${esc(i)}" alt="">`:'').join('')}</div>`;
-  return h;
+  if(s.kind==='link'){const url=String(s.content).split(/\s/)[0];return `<div class="content"><a href="${/^https?:\/\//i.test(url)?esc(url):'#'}" target="_blank" rel="noopener noreferrer">${esc(s.content)}</a></div>`}
+  return `<div class="content">${esc(s.content)}</div>`;
 }
-function subBlock(s,T){
+let reeval=null;
+function subBlock(s,T,t){
   const head=`<div class="row" style="justify-content:space-between"><b>${esc(s.st)}</b><span class="mut" style="font-size:14px">сдано ${fdate(s.at)}</span></div>`;
-  if(s.ev)return `<div class="sub">${head}${subContent(s)}
+  if(s.ev&&reeval!==s.id)return `<div class="sub">${head}${subContent(s)}
     <div class="row" style="justify-content:space-between"><span class="score">${score(s.ev)} / 5 <span class="stars" style="font-size:16px">${stars(score(s.ev))}</span></span>${s.ev.win?'<span class="pill lime">Победитель</span>':''}</div>
     <p class="quote">«${esc(s.ev.txt)}»</p>
-    <div class="row"><button class="btn sm ghost" data-pf="${esc(s.st)}">Портфолио студента</button><button class="btn sm ghost" data-reeval="${esc(s.id)}">Изменить оценку</button></div></div>`;
+    <div class="row"><button class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button><button class="btn sm ghost" data-reeval="${esc(s.id)}">Изменить оценку</button></div></div>`;
+  const ev=s.ev||{c:[],txt:'',win:false};
   return `<form class="sub" data-eval="${esc(s.id)}">${head}${subContent(s)}
-    <div class="checks">${T.checks.map((c,i)=>`<label><input type="checkbox" name="c${i}">${c}</label>`).join('')}</div>
-    <label class="form" style="gap:6px;font-size:15px;font-weight:500">Отзыв студенту<textarea name="txt" required placeholder="Что получилось хорошо, что улучшить"></textarea></label>
-    <div class="checks"><label><input type="checkbox" name="win">Выбрать победителем — ${esc(rwText(S.tasks.find(t=>t.id===s.task)))}</label></div>
+    <div class="checks">${T.checks.map((c,i)=>`<label><input type="checkbox" name="c${i}" ${ev.c[i]?'checked':''}>${c}</label>`).join('')}</div>
+    <label class="form" style="gap:6px;font-size:15px;font-weight:500">Отзыв студенту<textarea name="txt" required placeholder="Что получилось хорошо, что улучшить">${esc(ev.txt)}</textarea></label>
+    <div class="checks"><label><input type="checkbox" name="win" ${ev.win?'checked':''}>Выбрать победителем — ${esc(rwText(t))}</label></div>
     <button class="btn" type="submit" style="justify-self:start">Сохранить оценку</button></form>`;
 }
 function renderPortfolio(){
-  const names=Object.keys(S.students).sort((a,b)=>rating(b).r-rating(a).r||rating(b).n-rating(a).n);
-  if(!pfName||!S.students[pfName])pfName=S.user?.role==='student'?S.user.name:names[0];
-  $('rank').innerHTML=names.map(n=>{const r=rating(n);return `<li><button type="button" class="${n===pfName?'on':''}" data-pf="${esc(n)}"><span>${esc(n)}</span><b>${r.n?r.r.toFixed(1):'—'}</b></button></li>`}).join('');
-  const p=S.students[pfName],r=rating(pfName),i=names.indexOf(pfName);
-  const works=S.subs.filter(s=>s.st===pfName&&s.ev).slice().reverse();
-  const pend=S.subs.filter(s=>s.st===pfName&&!s.ev).length;
+  const me=S.user.role==='student';
+  const ids=Object.keys(S.students).sort((a,b)=>S.students[a].name.localeCompare(S.students[b].name,'ru'));
+  if(me)pfId=S.user.id;
+  else if(!pfId||!S.students[pfId])pfId=ids[0];
+  $('pf-h').textContent=me?'Моё портфолио':'Портфолио студентов';
+  $('pf-sub').textContent=me?'Ваши выполненные задания, оценки и отзывы организаций.':'Выберите студента, чтобы посмотреть его работы и отзывы.';
+  $('pf-list').hidden=me;$('pf-grid').classList.toggle('solo',me);
+  $('rank').innerHTML=me?'':ids.map(id=>`<li><button type="button" class="${id===pfId?'on':''}" data-pf="${esc(id)}"><span>${esc(S.students[id].name)}</span></button></li>`).join('');
+  const p=S.students[pfId]||(me?{name:S.user.name,study:S.user.study}:null);
+  if(!p){$('pf').innerHTML=`<div class="empty">${loaded?'Студенты появятся здесь после регистрации':'Загружаем…'}</div>`;return}
+  const i=Math.max(0,ids.indexOf(pfId));
+  const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse();
+  const pend=S.subs.filter(s=>s.stId===pfId&&!s.ev).length;
+  const n=works.length;
   $('pf').innerHTML=`<div class="panel pcard">
-      <div class="ava" style="background:${AV[i%3]}">${esc(pfName.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-      <div><h3 style="font-size:26px">${esc(pfName)}</h3><p class="mut">${esc(p.study)}</p><div class="row" style="margin-top:10px">${p.skills.map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div></div>
-      <div class="rating"><div class="big" style="color:var(--limet)">${r.n?r.r.toFixed(1):'—'}</div><div class="mut" style="font-size:15px">${r.n} ${r.n===1?'работа':r.n>1&&r.n<5?'работы':'работ'} · побед: ${r.w}</div></div>
+      <div class="ava" style="background:${AV[i%3]}">${esc(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
+      <div><h3 style="font-size:26px">${esc(p.name)}</h3><p class="mut">${esc(p.study)}</p>
+      <p class="mut" style="margin-top:8px;font-size:15px">${n} ${plural(n,'работа','работы','работ')} в портфолио${me&&pend?` · ${pend} на проверке`:''}</p></div>
     </div>
-    <div class="row" style="margin-top:12px"><button class="btn sm ghost" id="copy">Скопировать ссылку для hh.kz</button>${pend?`<span class="mut">${pend} на проверке у компаний</span>`:''}</div>
-    <div class="works">${works.length?works.map(s=>{const t=S.tasks.find(x=>x.id===s.task),T=tpl(t.tpl);return `<article class="work">
+    <div class="works">${works.length?works.map(s=>{const t=S.tasks.find(x=>x.id===s.task);if(!t)return '';const T=tpl(t.tpl);return `<article class="work">
       <div class="row" style="justify-content:space-between"><span class="pill ${COL[T.dir]}">${T.dir}</span>${s.ev.win?'<span class="pill lime">Победитель</span>':''}</div>
       <h3>${T.title}</h3><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span>
       ${subContent(s)}
       <div class="row" style="justify-content:space-between"><span class="score">${score(s.ev)} / 5</span><span class="stars">${stars(score(s.ev))}</span></div>
-      <p class="quote">«${esc(s.ev.txt)}»</p><span class="mut" style="font-size:14px">— ${esc(t.co)}</span></article>`}).join(''):'<div class="empty">Здесь появятся работы после первой оценки компании</div>'}</div>`;
+      <p class="quote">«${esc(s.ev.txt)}»</p><span class="mut" style="font-size:14px">— ${esc(t.co)}</span></article>`}).join(''):'<div class="empty">Здесь появятся работы после первой оценки организации</div>'}</div>`;
 }
 
 function openTask(id){
-  const t=S.tasks.find(x=>x.id===id),T=tpl(t.tpl),u=S.user;
-  const mine=u?.role==='student'&&S.subs.find(s=>s.task===id&&s.st===u.name);
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  const T=tpl(t.tpl),u=S.user;
+  const mine=u?.role==='student'&&S.subs.find(s=>s.task===id&&s.stId===u.id);
   let act;
-  if(t.closed)act='<div class="empty">Задание завершено</div>';
-  else if(mine)act=`<div class="sub"><b>Ваше решение отправлено</b>${subContent(mine)}<span class="mut">${mine.ev?'Оценка: '+score(mine.ev)+' / 5':'Ждёт оценки компании'}</span></div>`;
+  if(mine)act=`<div class="sub"><b>Ваше решение отправлено</b>${subContent(mine)}<span class="mut">${mine.ev?'Оценка: '+score(mine.ev)+' / 5 · отзыв в портфолио':'Ждёт оценки организации'}</span></div>`;
+  else if(t.closed)act='<div class="empty">Задание завершено</div>';
   else if(u?.role==='student')act=`<form class="form" id="sub-form">
     <h3>Сдать решение</h3>
-    <div class="seg" id="kind"><button type="button" class="on" data-k="link">Ссылка</button><button type="button" data-k="file">Файл</button><button type="button" data-k="text">Текст</button></div>
-    <label id="k-link">Ссылка на работу<input id="s-link" type="url" placeholder="https://"></label>
-    <label id="k-file" hidden>Файлы или фото (до 3 изображений)<input id="s-file" type="file" multiple accept="image/*,.pdf,.zip,.xlsx,.docx"></label>
-    <label id="k-text" hidden>Текст решения<textarea id="s-text" placeholder="Вставьте тексты или опишите решение"></textarea></label>
-    <button class="btn" type="submit">Отправить до ${fdate(t.dl)}</button></form>`;
-  else act=`<div class="sub"><p>${u?'Вы вошли как компания. Решения сдают студенты.':'Войдите как студент, чтобы сдать решение.'}</p><button class="btn" data-login="student" style="justify-self:start">Войти как студент</button></div>`;
+    <div class="seg" id="kind"><button type="button" class="on" data-k="link">Ссылка</button><button type="button" data-k="text">Текст</button></div>
+    <label id="k-link">Ссылка на работу<input id="s-link" type="url" placeholder="https://"><span class="mut" style="font-size:14px;font-weight:400">Файлы и фото загрузите на Google Диск или в Canva, откройте доступ по ссылке и вставьте её сюда.</span></label>
+    <label id="k-text" hidden>Текст решения<textarea id="s-text" maxlength="5000" placeholder="Вставьте тексты или опишите решение"></textarea></label>
+    <button class="btn" type="submit" id="s-go">Отправить до ${fdate(t.dl)}</button></form>`;
+  else act=`<div class="sub"><p>${u?'Вы вошли как организация. Решения сдают студенты.':'Зарегистрируйтесь как студент, чтобы сдать решение.'}</p>${u?'':'<button class="btn" data-login="student" style="justify-self:start">Зарегистрироваться</button>'}</div>`;
   $('dlg-body').innerHTML=`<div class="row"><span class="pill ${COL[T.dir]}">${T.dir}</span><span class="pill">${t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
     <div><h2 style="font-size:32px;padding-right:40px">${T.title}</h2><p class="mut" style="margin-top:6px">${esc(t.co)}</p></div>
     <p>${esc(t.about)}</p>
     <div class="two"><div class="card c-s" style="padding:18px;background:var(--s2)"><span class="mut" style="font-size:14px">Результат</span><p>${T.res}</p></div>
     <div class="card c-${t.rw==='money'?'lime':'lav'}" style="padding:18px"><span style="font-size:14px">Награда победителю</span><p class="rew" style="font-size:24px">${rwText(t)}</p><span style="font-size:14px">все участники получают отзыв</span></div></div>
     <div><b>Как оценят</b><ul style="margin:8px 0 0;padding-left:20px" class="mut">${T.checks.map(c=>`<li>${c}</li>`).join('')}</ul></div>${act}`;
-  $('dlg').dataset.task=id;
+  $('dlg').dataset.cur=id;
   if(!$('dlg').open)$('dlg').showModal();
 }
 
-function imgToData(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
-
 async function submitSolution(f){
-  const id=$('dlg').dataset.task,k=f.querySelector('#kind .on').dataset.k;
-  const s={id:uid(),task:id,st:S.user.name,kind:k,content:'',at:ymd(new Date()),ev:null};
-  if(k==='link'){s.content=$('s-link').value.trim();if(!s.content)return toast('Вставьте ссылку на работу')}
-  if(k==='text'){s.content=$('s-text').value.trim();if(!s.content)return toast('Напишите текст решения')}
-  if(k==='file'){const fs=[...$('s-file').files];if(!fs.length)return toast('Выберите файлы');s.content=fs.map(x=>x.name).join(', ');s.imgs=(await Promise.all(fs.filter(x=>x.type.startsWith('image/')).slice(0,3).map(imgToData))).filter(Boolean)}
-  S.subs.push(s);save();openTask(id);render();
-  toast('Решение отправлено — компания увидит его в кабинете');
+  const id=$('dlg').dataset.cur,kind=f.querySelector('#kind .on').dataset.k;
+  const content=(kind==='link'?$('s-link'):$('s-text')).value.trim();
+  if(!content)return toast(kind==='link'?'Вставьте ссылку на работу':'Напишите текст решения');
+  if(kind==='link'&&!/^https?:\/\//i.test(content))return toast(ERR['bad link']);
+  const go=$('s-go');busy(go,true);
+  try{
+    await api('submit',{task:id,kind,content});
+    await sync(true);openTask(id);
+    toast('Решение отправлено. Организация получит письмо и увидит его в кабинете');
+  }catch(e){toast(errText(e));busy(go,false)}
 }
 
+// ---------- регистрация и вход ----------
 let authMode='signup';
 const NAME_PH={student:'Например, Аружан Сапарова',company:'Например, Кофейня Sary'};
 function login(role,mode){
   if(mode)authMode=mode;
   const co=role==='company',up=authMode==='signup',u=S.user;
   const minor=' Если мне нет 18 лет, согласие подтверждает родитель или законный представитель.';
-  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${up?'Регистрация':'Вход'}</h2>
-    ${u?`<div class="sub" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span>Вы вошли: <b>${esc(u.name)}</b>${u.email?' · '+esc(u.email):''}</span><button type="button" class="btn sm ghost" id="logout">Выйти</button></div></div>`:''}
-    ${up?`<div class="seg" id="role" aria-label="Кто вы"><button type="button" class="${co?'':'on'}" aria-pressed="${!co}" data-r="student">Студент</button><button type="button" class="${co?'on':''}" aria-pressed="${co}" data-r="company">Компания</button></div>`:''}
+  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${u?'Аккаунт':up?'Регистрация':'Вход'}</h2>
+    ${u?`<div class="sub" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span>Вы вошли: <b>${esc(u.name)}</b>${u.email?' · '+esc(u.email):''}</span><button type="button" class="btn sm ghost" id="logout">Выйти</button></div></div>`:`
+    ${up?`<div class="seg" id="role" aria-label="Кто вы"><button type="button" class="${co?'':'on'}" aria-pressed="${!co}" data-r="student">Студент</button><button type="button" class="${co?'on':''}" aria-pressed="${co}" data-r="company">Организация</button></div>`:''}
     <form class="form" id="login-form" data-mode="${up?'signup':'signin'}" data-role="${co?'company':'student'}">
-      ${up?`<label><span id="l-name">${co?'Название бизнеса':'Имя и фамилия'}</span><input id="l-n" required autocomplete="${co?'organization':'name'}" placeholder="${NAME_PH[co?'company':'student']}"></label>`:''}
+      ${up?`<label><span id="l-name">${co?'Название организации':'Имя и фамилия'}</span><input id="l-n" required maxlength="120" autocomplete="${co?'organization':'name'}" placeholder="${NAME_PH[co?'company':'student']}"></label>`:''}
       <label>Почта<input id="l-email" type="email" required autocomplete="email" inputmode="email" placeholder="name@mail.kz"></label>
-      ${up?`<label id="l-st1" ${co?'hidden':''}>Где учитесь<input id="l-study" ${co?'':'required'} placeholder="Школа, колледж или вуз и курс"></label>`:''}
+      ${up?`<label id="l-st1" ${co?'hidden':''}>Где учитесь<input id="l-study" ${co?'':'required'} maxlength="200" placeholder="Школа, колледж или вуз и курс"></label>`:''}
       <label>Пароль<input id="l-pass" type="password" required ${up?'minlength="8" autocomplete="new-password" placeholder="Не меньше 8 символов"':'autocomplete="current-password"'}></label>
       ${up?`<div class="checks consent"><label><input type="checkbox" id="l-consent" required><span>Я соглашаюсь на сбор и обработку моих персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.<span id="l-minor" ${co?'hidden':''}>${minor}</span></span></label></div>`:''}
       <p class="err" id="l-err" role="alert" hidden></p>
       <button class="btn" type="submit" id="l-go">${up?'Зарегистрироваться':'Войти'}</button>
     </form>
-    <p class="mut" style="margin:0">${up?'Уже есть аккаунт?':'Ещё нет аккаунта?'} <button type="button" class="swap" data-swap="${up?'signin':'signup'}">${up?'Войти':'Зарегистрироваться'}</button></p>`;
-  $('dlg').dataset.task='';
+    <p class="mut" style="margin:0">${up?'Уже есть аккаунт?':'Ещё нет аккаунта?'} <button type="button" class="swap" data-swap="${up?'signin':'signup'}">${up?'Войти':'Зарегистрироваться'}</button></p>`}`;
+  $('dlg').dataset.cur='';
   if(!$('dlg').open)$('dlg').showModal();
-  (up?$('l-n'):$('l-email')).focus();
+  (u?$('logout'):up?$('l-n'):$('l-email')).focus();
 }
-function setUser(u){
-  S.user=u;
-  if(u.role==='student'&&!S.students[u.name])S.students[u.name]={study:u.study||'Студент',skills:[]};
-  save();render();
-}
-const authErr=m=>/already|exists/i.test(m)?'Эта почта уже зарегистрирована. Нажмите «Войти» ниже.'
-  :/invalid login|invalid credentials/i.test(m)?'Неверная почта или пароль'
-  :/not confirmed/i.test(m)?'Сначала подтвердите почту по ссылке из письма'
-  :/password/i.test(m)?'Пароль слишком простой: нужно не меньше 8 символов'
-  :/rate limit|too many/i.test(m)?'Слишком много попыток. Подождите минуту и попробуйте снова'
-  :/fetch|network/i.test(m)?'Нет связи с сервером. Проверьте интернет'
-  :'Не получилось: '+m;
-async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function doAuth(f){
   const err=$('l-err'),go=$('l-go'),show=m=>{err.textContent=m;err.hidden=false};
-  err.hidden=true;go.disabled=true;
-  const email=$('l-email').value.trim().toLowerCase(),pass=$('l-pass').value;
+  err.hidden=true;
+  const email=$('l-email').value.trim().toLowerCase(),password=$('l-pass').value;
+  const up=f.dataset.mode==='signup';
+  busy(go,true,up?'Регистрируем…':'Входим…');
   try{
-    if(f.dataset.mode==='signup'){
-      const role=f.dataset.role,co=role==='company',name=$('l-n').value.trim(),study=co?'':$('l-study').value.trim();
-      if(!$('l-consent').checked)return show('Нужно согласие на обработку персональных данных');
-      const meta={role,name,study,consent_at:new Date().toISOString(),consent_version:CONSENT_VER};
-      let note='';
-      if(sb){
-        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:meta,emailRedirectTo:location.href.split('#')[0]}});
-        if(error)return show(authErr(error.message));
-        if(data.user&&!data.user.identities?.length)return show(authErr('already'));
-        if(!data.session)note=' Мы отправили письмо на '+esc(email)+', подтвердите почту.';
-      }else{
-        if(S.accounts[email])return show(authErr('already'));
-        S.accounts[email]={...meta,email,hash:await sha(email+':'+pass)};
-      }
-      toSheet({...meta,email,page:location.href.split('#')[0]});
-      setUser({role,name,email,study});
-      $('dlg').close();toast((co?'Готово! Создайте первое задание из шаблона.':'Готово! Выберите задание в ленте.')+note);
-      location.hash=co?'create':'tasks';
-    }else{
-      let m;
-      if(sb){const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)return show(authErr(error.message));m=data.user.user_metadata||{}}
-      else{const a=S.accounts[email];if(!a||a.hash!==await sha(email+':'+pass))return show(authErr('invalid login'));m=a}
-      const role=m.role==='company'?'company':'student';
-      setUser({role,name:m.name||email,email,study:m.study||''});
-      $('dlg').close();toast('С возвращением, '+esc(m.name||email));
-      location.hash=role==='company'?'cabinet':'tasks';
-    }
-  }catch(e){show(authErr(e?.message||String(e)))}
-  finally{go.disabled=false}
+    let j;
+    if(up){
+      const role=f.dataset.role,co=role==='company';
+      if(!$('l-consent').checked){busy(go,false);return show(ERR.consent)}
+      j=await api('signup',{role,name:$('l-n').value.trim(),email,study:co?'':$('l-study').value.trim(),password,consent_at:new Date().toISOString(),consent_version:CONSENT_VER,page:location.href.split('#')[0]});
+    }else j=await api('signin',{email,password});
+    S.user=j.user;S.subs=[];S.students={};loaded=false;save();
+    const co=S.user.role==='company';
+    $('dlg').close();
+    location.hash=up?(co?'create':'tasks'):(co?'cabinet':'tasks');
+    render();
+    toast(up?(co?'Готово! Создайте первое задание из шаблона':'Готово! Выберите задание в ленте'):'С возвращением, '+esc(S.user.name));
+    sync(true);
+  }catch(e){show(errText(e));busy(go,false)}
 }
 
+// ---------- кто что видит ----------
+// Гость видит только лендинг, у студента и организации свои разделы.
+const VIEWS=['home','tasks','create','cabinet','portfolio'];
+const START={student:'tasks',company:'cabinet'};
+const ALLOW={student:['home','tasks','portfolio'],company:['home','create','cabinet','portfolio']};
+const NEED={tasks:'student',portfolio:'student',create:'company',cabinet:'company'};
+const MENU={
+  guest:[['scroll','how','Как это работает'],['scroll','tpls','Шаблоны'],['scroll','prices','Тарифы'],['scroll','faq','Вопросы']],
+  student:[['view','tasks','Задания'],['view','portfolio','Моё портфолио']],
+  company:[['view','create','Разместить задание'],['view','cabinet','Мои задания'],['view','portfolio','Студенты'],['scroll','prices','Тарифы']]
+};
+const goTo=v=>history.replaceState(null,'',location.pathname+location.search+'#'+v);
 function render(){
-  const v=(location.hash.slice(1)||'home');
-  const view=['home','tasks','create','cabinet','portfolio'].includes(v)?v:'home';
+  const u=S.user,role=u?.role||'guest';
+  let view=location.hash.slice(1)||'home';
+  if(!VIEWS.includes(view))view='home';
+  if(!u&&view!=='home'){goTo('home');const need=NEED[view];view='home';setTimeout(()=>login(need,'signup'),0)}
+  else if(u&&!ALLOW[role].includes(view)){goTo(START[role]);toast(role==='company'?'Этот раздел для студентов':'Этот раздел для организаций');view=START[role]}
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));
-  document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));
-  const u=S.user;
-  $('who').textContent=u?u.name+(u.role==='company'?' · компания':' · студент'):'Войти';
-  $('d-co').classList.toggle('on',u?.role==='company');$('d-st').classList.toggle('on',u?.role==='student');
+  $('links').innerHTML=MENU[role].map(([k,t,l])=>k==='view'?`<a href="#${t}" class="${t===view?'on':''}"${t===view?' aria-current="page"':''}>${l}</a>`:`<button type="button" data-scroll="${t}">${l}</button>`).join('');
+  $('logo').setAttribute('href','#'+(u?START[role]:'home'));
+  $('who').textContent=u?u.name+(u.role==='company'?' · организация':' · студент'):'Войти';
   ({home:renderHome,tasks:renderFeed,create:renderCreate,cabinet:renderCabinet,portfolio:renderPortfolio})[view]();
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],#logout,#copy');
-  if(e.target.closest('[data-prices]')){e.preventDefault();location.hash='home';setTimeout(()=>$('prices').scrollIntoView(),50);return}
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],#logout');
+  const sc=e.target.closest('[data-prices],[data-scroll]');
+  if(sc){e.preventDefault();const id=sc.dataset.scroll||'prices';if(location.hash.slice(1)!=='home'&&location.hash){location.hash='home'}setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),60);return}
   if(!b)return;
   if(b.dataset.task){openTask(b.dataset.task)}
   else if(b.dataset.tpl){selTpl=b.dataset.tpl;if(location.hash!=='#create')location.hash='create';else renderCreate()}
   else if(b.dataset.f){filter=b.dataset.f;renderFeed()}
-  else if(b.dataset.pf){pfName=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
+  else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
   else if(b.dataset.login){login(b.dataset.login,'signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
-  else if(b.id==='logout'){try{await sb?.auth.signOut()}catch(err){}S.user=null;save();$('dlg').close();render();toast('Вы вышли из аккаунта')}
-  else if(b.dataset.reeval){const s=S.subs.find(x=>x.id===b.dataset.reeval);s.ev=null;save();renderCabinet()}
-  else if(b.dataset.k){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['link','file','text'].forEach(k=>$('k-'+k).hidden=k!==b.dataset.k)}
+  else if(b.id==='logout'){S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
+  else if(b.dataset.reeval){reeval=b.dataset.reeval;renderCabinet()}
+  else if(b.dataset.k){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['link','text'].forEach(k=>$('k-'+k).hidden=k!==b.dataset.k)}
   else if(b.dataset.r){
     const co=b.dataset.r==='company';
     b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
     $('login-form').dataset.role=b.dataset.r;
-    $('l-name').textContent=co?'Название бизнеса':'Имя и фамилия';
+    $('l-name').textContent=co?'Название организации':'Имя и фамилия';
     $('l-n').placeholder=NAME_PH[b.dataset.r];$('l-n').autocomplete=co?'organization':'name';
     $('l-st1').hidden=co;$('l-study').required=!co;$('l-minor').hidden=co;$('l-err').hidden=true;
   }
-  else if(b.id==='copy'){try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#portfolio');toast('Ссылка скопирована')}catch(err){toast('Не удалось скопировать ссылку')}}
 });
 
-document.addEventListener('submit',e=>{
+document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='sub-form')submitSolution(f);
   else if(f.id==='login-form')doAuth(f);
   else if(f.id==='c-form'){
-    if(S.user?.role!=='company')return login('company');
-    const T=tpl(selTpl),rw=$('c-rw').value;
-    S.tasks.push({id:uid(),tpl:selTpl,co:$('c-co').value.trim(),about:$('c-about').value.trim(),dl:$('c-dl').value,rw,amt:rw==='money'?Number($('c-amt').value)||0:0});
-    if(S.user.name!==$('c-co').value.trim()){S.user.name=$('c-co').value.trim()}
-    save();f.reset();$('c-about').value='';location.hash='cabinet';
-    toast('Задание «'+esc(T.title)+'» опубликовано в ленте');
+    if(S.user?.role!=='company')return login('company','signup');
+    const T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go');
+    busy(go,true,'Публикуем…');
+    try{
+      await api('createTask',{tpl:selTpl,title:T.title,co:$('c-co').value.trim(),about:$('c-about').value.trim(),dl:$('c-dl').value,rw,amt:rw==='money'?Number($('c-amt').value)||0:0});
+      f.reset();$('c-about').value='';busy(go,false);
+      await sync(true);location.hash='cabinet';
+      toast('Задание «'+esc(T.title)+'» опубликовано в ленте');
+    }catch(err){toast(errText(err));busy(go,false)}
   }
   else if(f.dataset.eval){
-    const s=S.subs.find(x=>x.id===f.dataset.eval),T=tpl(S.tasks.find(t=>t.id===s.task).tpl);
-    s.ev={c:T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt:f.elements.txt.value.trim(),win:f.elements.win.checked};
-    save();renderCabinet();
-    toast(`Оценка ${score(s.ev)} / 5 — работа уже в портфолио <a href="#portfolio" data-pf="${esc(s.st)}">Открыть</a>`);
+    const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tpl(t.tpl);
+    const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim(),win=f.elements.win.checked;
+    const go=f.querySelector('[type=submit]');busy(go,true,'Сохраняем…');
+    try{
+      await api('evaluate',{sub:s.id,c,txt,win});
+      reeval=null;await sync(true);
+      toast(`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#portfolio" data-pf="${esc(s.stId)}">Открыть</a>`);
+    }catch(err){toast(errText(err));busy(go,false)}
   }
 });
 
@@ -702,11 +701,11 @@ try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e)
 $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-$('d-co').addEventListener('click',()=>{setUser({role:'company',name:'Кофейня Sary'});location.hash='cabinet';toast('Вы смотрите как Кофейня Sary')});
-$('d-st').addEventListener('click',()=>{setUser({role:'student',name:'Аружан Сапарова'});location.hash='tasks';toast('Вы смотрите как Аружан, студентка')});
-$('d-reset').addEventListener('click',()=>{S=seed();save();pfName=null;filter='Все';if($('dlg').open)$('dlg').close();location.hash='home';render();toast('Демо-данные восстановлены')});
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
+// Свежие данные: при открытии страницы и при возвращении на вкладку.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 render();
+sync(true);
 }
 </script>
 </body>
