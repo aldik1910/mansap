@@ -30,9 +30,9 @@ function doPost(e) {
     if (!/^[0-9a-f-]{36}$/i.test(String(d.id || '')) || !d.jwt) return reply_({ ok: false, error: 'bad data' });
 
     const p = PropertiesService.getScriptProperties();
-    const url = String(p.getProperty('SUPABASE_URL') || '').replace(/\/+$/, '');
-    const key = p.getProperty('SUPABASE_KEY');
-    const secret = p.getProperty('NOTIFY_SECRET');
+    const url = String(p.getProperty('SUPABASE_URL') || '').trim().replace(/\/+$/, '');
+    const key = String(p.getProperty('SUPABASE_KEY') || '').trim();
+    const secret = String(p.getProperty('NOTIFY_SECRET') || '').trim();
     if (!url || !key || !secret) return reply_({ ok: false, error: 'not configured' });
 
     const r = UrlFetchApp.fetch(url + '/rest/v1/rpc/notify_payload', {
@@ -48,8 +48,21 @@ function doPost(e) {
     MailApp.sendEmail(String(m.to), String(m.subject).slice(0, 250), String(m.body));
     return reply_({ ok: true, sent: true });
   } catch (err) {
-    return reply_({ ok: false, error: 'error' });
+    return reply_({ ok: false, error: 'error', detail: String(err && err.message || err).slice(0, 200) });
   }
+}
+
+// Проверка настройки: выберите checkSetup в списке функций вверху и нажмите «Выполнить».
+// Google при первом запуске попросит разрешения. Результат появится в «Журнале выполнения».
+function checkSetup() {
+  const p = PropertiesService.getScriptProperties();
+  const url = String(p.getProperty('SUPABASE_URL') || '').trim().replace(/\/+$/, '');
+  Logger.log('SUPABASE_URL: ' + (url || 'НЕТ'));
+  Logger.log('SUPABASE_KEY: ' + (p.getProperty('SUPABASE_KEY') ? 'есть' : 'НЕТ'));
+  Logger.log('NOTIFY_SECRET: ' + (p.getProperty('NOTIFY_SECRET') ? 'есть' : 'НЕТ'));
+  const r = UrlFetchApp.fetch(url + '/auth/v1/health', { headers: { apikey: String(p.getProperty('SUPABASE_KEY') || '').trim() }, muteHttpExceptions: true });
+  Logger.log('Supabase отвечает: ' + r.getResponseCode());
+  Logger.log('Почта: осталось писем на сегодня ' + MailApp.getRemainingDailyQuota());
 }
 
 function reply_(o) {
