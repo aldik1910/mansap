@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#131116;--s1:#1d1a22;--s2:#27232d;--line:#36313e;--ink:#f4f0f8;--mut:#aaa2b6;--limet:#e3f27b;--lavt:#cbb8f6;--navbg:rgba(19,17,22,.88);--lav:#cbb8f6;--lime:#e3f27b;--org:#f0542e;--dark:#18131f;--r:28px}
+:root{color-scheme:dark;--bg:#131116;--s1:#1d1a22;--s2:#27232d;--line:#36313e;--ink:#f4f0f8;--mut:#aaa2b6;--limet:#e3f27b;--lavt:#cbb8f6;--navbg:rgba(19,17,22,.88);--lav:#cbb8f6;--lime:#e3f27b;--org:#f0542e;--dark:#18131f;--r:28px;--errt:#ff9b80}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-:root.light{color-scheme:light;--bg:#f6f3fa;--s1:#fff;--s2:#eee9f5;--line:#ddd5e8;--ink:#18131f;--mut:#605870;--limet:#5a7300;--lavt:#6640c4;--navbg:rgba(246,243,250,.88)}
+:root.light{color-scheme:light;--bg:#f6f3fa;--s1:#fff;--s2:#eee9f5;--line:#ddd5e8;--ink:#18131f;--mut:#605870;--limet:#5a7300;--lavt:#6640c4;--navbg:rgba(246,243,250,.88);--errt:#b42318}
 .light .phone{box-shadow:0 30px 60px rgba(24,19,31,.25),inset 0 0 0 2px #3a3442}
 .light .task,.light .work,.light .panel{box-shadow:0 1px 2px rgba(24,19,31,.04)}
 .tt{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center}
@@ -143,6 +143,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--lavt);outline:none}
 .seg{display:flex;gap:6px;background:var(--bg);border-radius:99px;padding:5px;border:1.5px solid var(--line);width:max-content;max-width:100%}
 .seg button{border:0;background:none;border-radius:99px;padding:8px 16px;min-height:40px;font-weight:600;color:var(--mut)}
 .seg button.on{background:var(--lav);color:var(--dark)}
+[hidden]{display:none!important}
+.err{margin:0;color:var(--errt);font-size:15px;font-weight:600}
+.swap{border:0;background:none;padding:0;min-height:44px;color:var(--lavt);font-weight:600;text-decoration:underline;cursor:pointer}
+.consent label{align-items:flex-start;font-size:14px;line-height:1.45}
+.consent input{margin-top:1px}
+.consent a,.cookie a{color:var(--lavt)}
+.cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:35;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 20px;border-radius:20px;background:var(--s1);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4);width:min(720px,calc(100% - 20px));font-size:14px}
+.cookie p{margin:0;color:var(--mut)}
+.cookie .btn{flex:none}
+@media(max-width:600px){.cookie{flex-direction:column;align-items:stretch}}
 .create{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.create{grid-template-columns:1fr}}
 .cab{display:grid;gap:16px}
@@ -347,15 +357,26 @@ body{padding-bottom:80px}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>mansap · платформа реальных задач для студентов · Актобе</span><span>Прототип: данные хранятся только в этом браузере</span></div></footer>
+<footer><div class="wrap"><span>mansap · платформа реальных задач для студентов · Актобе</span><span>Прототип: задания и решения хранятся в этом браузере · <a href="privacy.html">Политика конфиденциальности</a></span></div></footer>
 
 <div class="demo" id="demo"><span>Смотреть как</span><button id="d-co">Компания</button><button id="d-st">Студент</button><button id="d-reset" title="Вернуть демо-данные">Сбросить</button></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="cookie" id="cookie" role="region" aria-label="Cookies" hidden><p>Сайт использует cookies и хранилище браузера только для работы: чтобы помнить вход, тему и демо-данные. Рекламных и аналитических cookies нет. <a href="privacy.html">Подробнее</a></p><button class="btn sm" id="cookie-ok">Понятно</button></div>
 
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть">×</button><div class="dlg" id="dlg-body"></div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
+// База регистраций Supabase: вставьте Project URL и publishable (anon) key из Project Settings → API.
+// Пока поля пустые, аккаунты сохраняются только в этом браузере (режим демо). Инструкция: docs/registrations.md
+const SB_URL='',SB_KEY='';
+const sb=SB_URL&&SB_KEY&&window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+if(SB_URL&&!sb)console.warn('Supabase не загрузился: регистрации сохраняются только в браузере');
+// Google Таблица: вставьте адрес веб-приложения Apps Script (заканчивается на /exec). Пароль в таблицу не отправляется.
+const SHEET_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
+const toSheet=d=>{if(!SHEET_URL)return;fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(e=>console.warn('Регистрация не записалась в таблицу',e))};
+const CONSENT_VER='2026-12-16';
 const KEY='mansap-v1';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
@@ -383,6 +404,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 function seed(){
   return {
     user:null,
+    accounts:{},
     students:{
       'Аружан Сапарова':{study:'Колледж, дизайн, 3 курс',skills:['Дизайн','SMM','Canva']},
       'Дамир Кенжебаев':{study:'Университет, экономика, 2 курс',skills:['Таблицы','Excel']},
@@ -406,6 +428,7 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.tasks)S=seed();
+S.accounts=S.accounts||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не хватило места в браузере — уменьшите число фото')}};
 
 const $=id=>document.getElementById(id);
@@ -545,24 +568,76 @@ async function submitSolution(f){
   toast('Решение отправлено — компания увидит его в кабинете');
 }
 
-function login(role){
-  const co=role==='company';
-  $('dlg-body').innerHTML=`<h2 style="font-size:32px">Регистрация</h2>
-    <div class="seg" id="role"><button type="button" class="${co?'':'on'}" data-r="student">Я студент</button><button type="button" class="${co?'on':''}" data-r="company">Я компания</button></div>
-    <form class="form" id="login-form">
-      <label><span id="l-name">${co?'Название бизнеса':'Имя и фамилия'}</span><input id="l-n" required></label>
-      <label id="l-st1" ${co?'hidden':''}>Где учитесь<input id="l-study" placeholder="Колледж или вуз, специальность, курс"></label>
-      <label id="l-st2" ${co?'hidden':''}>Навыки через запятую<input id="l-skills" placeholder="Дизайн, SMM, Excel"></label>
-      <button class="btn" type="submit">Продолжить</button>
-    </form>`;
+let authMode='signup';
+const NAME_PH={student:'Например, Аружан Сапарова',company:'Например, Кофейня Sary'};
+function login(role,mode){
+  if(mode)authMode=mode;
+  const co=role==='company',up=authMode==='signup',u=S.user;
+  const minor=' Если мне нет 18 лет, согласие подтверждает родитель или законный представитель.';
+  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${up?'Регистрация':'Вход'}</h2>
+    ${u?`<div class="sub" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span>Вы вошли: <b>${esc(u.name)}</b>${u.email?' · '+esc(u.email):''}</span><button type="button" class="btn sm ghost" id="logout">Выйти</button></div></div>`:''}
+    ${up?`<div class="seg" id="role" aria-label="Кто вы"><button type="button" class="${co?'':'on'}" aria-pressed="${!co}" data-r="student">Студент</button><button type="button" class="${co?'on':''}" aria-pressed="${co}" data-r="company">Компания</button></div>`:''}
+    <form class="form" id="login-form" data-mode="${up?'signup':'signin'}" data-role="${co?'company':'student'}">
+      ${up?`<label><span id="l-name">${co?'Название бизнеса':'Имя и фамилия'}</span><input id="l-n" required autocomplete="${co?'organization':'name'}" placeholder="${NAME_PH[co?'company':'student']}"></label>`:''}
+      <label>Почта<input id="l-email" type="email" required autocomplete="email" inputmode="email" placeholder="name@mail.kz"></label>
+      ${up?`<label id="l-st1" ${co?'hidden':''}>Где учитесь<input id="l-study" ${co?'':'required'} placeholder="Школа, колледж или вуз и курс"></label>`:''}
+      <label>Пароль<input id="l-pass" type="password" required ${up?'minlength="8" autocomplete="new-password" placeholder="Не меньше 8 символов"':'autocomplete="current-password"'}></label>
+      ${up?`<div class="checks consent"><label><input type="checkbox" id="l-consent" required><span>Я соглашаюсь на сбор и обработку моих персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.<span id="l-minor" ${co?'hidden':''}>${minor}</span></span></label></div>`:''}
+      <p class="err" id="l-err" role="alert" hidden></p>
+      <button class="btn" type="submit" id="l-go">${up?'Зарегистрироваться':'Войти'}</button>
+    </form>
+    <p class="mut" style="margin:0">${up?'Уже есть аккаунт?':'Ещё нет аккаунта?'} <button type="button" class="swap" data-swap="${up?'signin':'signup'}">${up?'Войти':'Зарегистрироваться'}</button></p>`;
   $('dlg').dataset.task='';
   if(!$('dlg').open)$('dlg').showModal();
-  $('l-n').focus();
+  (up?$('l-n'):$('l-email')).focus();
 }
 function setUser(u){
   S.user=u;
-  if(u.role==='student'&&!S.students[u.name])S.students[u.name]={study:u.study||'Студент',skills:u.skills?.length?u.skills:['Новичок']};
+  if(u.role==='student'&&!S.students[u.name])S.students[u.name]={study:u.study||'Студент',skills:[]};
   save();render();
+}
+const authErr=m=>/already|exists/i.test(m)?'Эта почта уже зарегистрирована. Нажмите «Войти» ниже.'
+  :/invalid login|invalid credentials/i.test(m)?'Неверная почта или пароль'
+  :/not confirmed/i.test(m)?'Сначала подтвердите почту по ссылке из письма'
+  :/password/i.test(m)?'Пароль слишком простой: нужно не меньше 8 символов'
+  :/rate limit|too many/i.test(m)?'Слишком много попыток. Подождите минуту и попробуйте снова'
+  :/fetch|network/i.test(m)?'Нет связи с сервером. Проверьте интернет'
+  :'Не получилось: '+m;
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function doAuth(f){
+  const err=$('l-err'),go=$('l-go'),show=m=>{err.textContent=m;err.hidden=false};
+  err.hidden=true;go.disabled=true;
+  const email=$('l-email').value.trim().toLowerCase(),pass=$('l-pass').value;
+  try{
+    if(f.dataset.mode==='signup'){
+      const role=f.dataset.role,co=role==='company',name=$('l-n').value.trim(),study=co?'':$('l-study').value.trim();
+      if(!$('l-consent').checked)return show('Нужно согласие на обработку персональных данных');
+      const meta={role,name,study,consent_at:new Date().toISOString(),consent_version:CONSENT_VER};
+      let note='';
+      if(sb){
+        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:meta,emailRedirectTo:location.href.split('#')[0]}});
+        if(error)return show(authErr(error.message));
+        if(data.user&&!data.user.identities?.length)return show(authErr('already'));
+        if(!data.session)note=' Мы отправили письмо на '+esc(email)+', подтвердите почту.';
+      }else{
+        if(S.accounts[email])return show(authErr('already'));
+        S.accounts[email]={...meta,email,hash:await sha(email+':'+pass)};
+      }
+      toSheet({...meta,email,page:location.href.split('#')[0]});
+      setUser({role,name,email,study});
+      $('dlg').close();toast((co?'Готово! Создайте первое задание из шаблона.':'Готово! Выберите задание в ленте.')+note);
+      location.hash=co?'create':'tasks';
+    }else{
+      let m;
+      if(sb){const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)return show(authErr(error.message));m=data.user.user_metadata||{}}
+      else{const a=S.accounts[email];if(!a||a.hash!==await sha(email+':'+pass))return show(authErr('invalid login'));m=a}
+      const role=m.role==='company'?'company':'student';
+      setUser({role,name:m.name||email,email,study:m.study||''});
+      $('dlg').close();toast('С возвращением, '+esc(m.name||email));
+      location.hash=role==='company'?'cabinet':'tasks';
+    }
+  }catch(e){show(authErr(e?.message||String(e)))}
+  finally{go.disabled=false}
 }
 
 function render(){
@@ -577,29 +652,33 @@ function render(){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],#copy');
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],#logout,#copy');
   if(e.target.closest('[data-prices]')){e.preventDefault();location.hash='home';setTimeout(()=>$('prices').scrollIntoView(),50);return}
   if(!b)return;
   if(b.dataset.task){openTask(b.dataset.task)}
   else if(b.dataset.tpl){selTpl=b.dataset.tpl;if(location.hash!=='#create')location.hash='create';else renderCreate()}
   else if(b.dataset.f){filter=b.dataset.f;renderFeed()}
   else if(b.dataset.pf){pfName=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
-  else if(b.dataset.login){login(b.dataset.login)}
+  else if(b.dataset.login){login(b.dataset.login,'signup')}
+  else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
+  else if(b.id==='logout'){try{await sb?.auth.signOut()}catch(err){}S.user=null;save();$('dlg').close();render();toast('Вы вышли из аккаунта')}
   else if(b.dataset.reeval){const s=S.subs.find(x=>x.id===b.dataset.reeval);s.ev=null;save();renderCabinet()}
   else if(b.dataset.k){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['link','file','text'].forEach(k=>$('k-'+k).hidden=k!==b.dataset.k)}
-  else if(b.dataset.r){const co=b.dataset.r==='company';b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('l-name').textContent=co?'Название бизнеса':'Имя и фамилия';$('l-st1').hidden=co;$('l-st2').hidden=co}
+  else if(b.dataset.r){
+    const co=b.dataset.r==='company';
+    b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+    $('login-form').dataset.role=b.dataset.r;
+    $('l-name').textContent=co?'Название бизнеса':'Имя и фамилия';
+    $('l-n').placeholder=NAME_PH[b.dataset.r];$('l-n').autocomplete=co?'organization':'name';
+    $('l-st1').hidden=co;$('l-study').required=!co;$('l-minor').hidden=co;$('l-err').hidden=true;
+  }
   else if(b.id==='copy'){try{await navigator.clipboard.writeText(location.href.split('#')[0]+'#portfolio');toast('Ссылка скопирована')}catch(err){toast('Не удалось скопировать ссылку')}}
 });
 
 document.addEventListener('submit',e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='sub-form')submitSolution(f);
-  else if(f.id==='login-form'){
-    const role=$('role').querySelector('.on').dataset.r,name=$('l-n').value.trim();if(!name)return;
-    setUser({role,name,study:$('l-study').value.trim(),skills:$('l-skills').value.split(',').map(s=>s.trim()).filter(Boolean)});
-    $('dlg').close();toast(role==='company'?'Готово! Создайте первое задание из шаблона':'Готово! Выберите задание в ленте');
-    location.hash=role==='company'?'create':'tasks';
-  }
+  else if(f.id==='login-form')doAuth(f);
   else if(f.id==='c-form'){
     if(S.user?.role!=='company')return login('company');
     const T=tpl(selTpl),rw=$('c-rw').value;
@@ -618,7 +697,9 @@ document.addEventListener('submit',e=>{
 
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
 $('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('mansap-theme',l?'light':'dark')}catch(e){}});
-$('who').addEventListener('click',()=>login(S.user?.role||'student'));
+$('who').addEventListener('click',()=>login(S.user?.role||'student',S.user?'signin':'signup'));
+try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e){$('cookie').hidden=false}
+$('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 $('d-co').addEventListener('click',()=>{setUser({role:'company',name:'Кофейня Sary'});location.hash='cabinet';toast('Вы смотрите как Кофейня Sary')});
