@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kazkase</title>
+<title>Mansap</title>
 <meta name="claude:search" content="Тёмный сайт-прототип платформы, где малый бизнес публикует задания из готовых шаблонов, а студенты сдают решения и собирают портфолио. Можно войти как компания или студент, создать задание, отправить решение, оценить его по чек-листу и увидеть отзыв в портфолио. Есть тарифы для компаний: первое задание бесплатно, разовая оплата, пакет и подписка. Яркие сиреневые, лаймовые и оранжевые карточки-бенто с наклейками; есть тёмная и светлая тема с переключателем. Похоже на биржу фриланса или платформу стажировок.">
-<script>try{if(localStorage.getItem("kazkase-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<script>try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
@@ -190,7 +190,7 @@ body{padding-bottom:80px}
 <body>
 
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#home"><i>k</i>kazkase</a>
+  <a class="logo" href="#home"><i>m</i>mansap</a>
   <nav class="links" id="links">
     <a href="#tasks">Задания</a>
     <a href="#create">Разместить задание</a>
@@ -220,7 +220,7 @@ body{padding-bottom:80px}
         <span class="stk" style="background:var(--org);color:#fff;top:110px;right:18px;transform:rotate(12deg)">Без резюме</span>
         <span class="stk" style="background:var(--dark);color:#f4f0f8;bottom:40px;left:18px;transform:rotate(8deg)">Актобе</span>
         <div class="phone"><div class="scr">
-          <div class="top"><span>kazkase</span><span>Задание</span></div>
+          <div class="top"><span>mansap</span><span>Задание</span></div>
           <div class="mini c-lime" style="color:var(--dark)">
             <span style="font-size:13px;font-weight:600">Кофейня Sary · SMM</span>
             <b>3 поста для Instagram к зимнему меню</b>
@@ -347,7 +347,7 @@ body{padding-bottom:80px}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>kazkase · платформа реальных задач для студентов · Актобе</span><span>Прототип: данные хранятся только в этом браузере</span></div></footer>
+<footer><div class="wrap"><span>mansap · платформа реальных задач для студентов · Актобе</span><span>Прототип: данные хранятся только в этом браузере</span></div></footer>
 
 <div class="demo" id="demo"><span>Смотреть как</span><button id="d-co">Компания</button><button id="d-st">Студент</button><button id="d-reset" title="Вернуть демо-данные">Сбросить</button></div>
 <div class="toast" id="toast" role="status"></div>
@@ -356,7 +356,7 @@ body{padding-bottom:80px}
 
 <script>
 {
-const KEY='kazkase-v1';
+const KEY='mansap-v1';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
   {id:'logo',dir:'Дизайн',title:'Логотип и аватарка',res:'Логотип в двух вариантах и аватарка для соцсетей.',time:'5–7 дней',checks:['Читается в маленьком размере','Отражает характер бизнеса','Есть светлая и тёмная версия','Файлы в PNG и SVG']},
@@ -617,7 +617,7 @@ document.addEventListener('submit',e=>{
 });
 
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
-$('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('kazkase-theme',l?'light':'dark')}catch(e){}});
+$('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('mansap-theme',l?'light':'dark')}catch(e){}});
 $('who').addEventListener('click',()=>login(S.user?.role||'student'));
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
