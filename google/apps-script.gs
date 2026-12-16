@@ -5,15 +5,19 @@
  * Инструкция: docs/registrations.md
  *
  * Листы создаются сами при первом обращении:
- *   «Регистрации» — журнал регистраций для вас (без паролей);
+ *   «Студенты»    — журнал регистраций студентов (без паролей);
+ *   «Организации» — журнал регистраций организаций (без паролей);
  *   «Задания»     — задания организаций;
  *   «Решения»     — решения студентов и оценки;
  *   «Аккаунты»    — служебный лист (скрыт): вход на сайт. Пароль там только в виде хеша с солью.
  *                   Не редактируйте его руками.
  */
 const SITE = 'https://aldik1910.github.io/mansap/';
+// Ваша почта: сюда придёт письмо, когда зарегистрируется новая организация. Можно оставить пустой.
+const ADMIN_EMAIL = '';
 const SHEETS = {
-  reg:   { name: 'Регистрации', cols: ['Дата регистрации', 'Роль', 'Имя или название', 'Почта', 'Где учится', 'Согласие дано', 'Версия согласия', 'Страница'] },
+  regStudent: { name: 'Студенты', cols: ['Дата регистрации', 'Имя и фамилия', 'Почта', 'Где учится', 'Согласие дано', 'Версия согласия'] },
+  regCompany: { name: 'Организации', cols: ['Дата регистрации', 'Название организации', 'Почта', 'Согласие дано', 'Версия согласия', 'Проверена (впишите Да)'] },
   acc:   { name: 'Аккаунты', cols: ['id', 'Дата', 'Роль', 'Имя или название', 'Почта', 'Где учится', 'salt', 'hash', 'token'], hidden: true },
   tasks: { name: 'Задания', cols: ['id', 'Дата', 'Организация', 'org_id', 'Задание', 'tpl', 'Описание', 'Срок', 'Награда', 'Сумма', 'Закрыто'] },
   subs:  { name: 'Решения', cols: ['id', 'Дата', 'Задание', 'task_id', 'Студент', 'student_id', 'Тип', 'Решение', 'Чек-лист', 'Оценка', 'Отзыв', 'Победитель', 'Дата оценки'] }
@@ -66,6 +70,8 @@ const API = {
     const a = { id: 'u' + uuid_().slice(0, 12), role, name, email, study, salt, hash: hash_(salt, String(d.password)), token: 'k' + uuid_() + uuid_() };
     append_('acc', [a.id, new Date(), role, name, email, study, a.salt, a.hash, a.token]);
     logReg_({ role, name, email, study, consent_at: d.consent_at, consent_version: d.consent_version, page: d.page });
+    if (role === 'company' && ADMIN_EMAIL) mail_(ADMIN_EMAIL, 'Mansap: новая организация «' + name + '» ждёт проверки',
+      'Зарегистрировалась организация «' + name + '» (' + email + ').\n\nЧтобы она могла размещать задания, впишите «Да» в столбец «Проверена» на листе «Организации».');
     return { user: pub_(a) };
   },
 
@@ -87,9 +93,11 @@ const API = {
     if (u && u.role === 'company') {
       const mine = {};
       tasks.forEach(t => { if (t.coId === u.id) mine[t.id] = true; });
-      // Решения на свои задания + оценённые работы всех студентов (их портфолио).
-      subs = all.filter(s => mine[s.task] || s.ev);
-      rows_('acc').map(accObj_).filter(a => a.role === 'student').forEach(a => { students[a.id] = { name: a.name, study: a.study }; });
+      // Только студенты, приславшие решения на задания этой организации, и их оценённые работы.
+      const applied = {};
+      all.forEach(s => { if (mine[s.task]) applied[s.stId] = true; });
+      subs = all.filter(s => mine[s.task] || (s.ev && applied[s.stId]));
+      rows_('acc').map(accObj_).filter(a => a.role === 'student' && applied[a.id]).forEach(a => { students[a.id] = { name: a.name, study: a.study }; });
     } else if (u) {
       subs = all.filter(s => s.stId === u.id);
       students[u.id] = { name: u.name, study: u.study };
@@ -100,12 +108,27 @@ const API = {
     return { user: u ? pub_(u) : null, tasks: visible, subs, students };
   },
 
+  // Публичное портфолио по ссылке: имя, место учёбы и оценённые работы. Без почты.
+  portfolio(d) {
+    const a = findAcc_('id', String(d.id || ''));
+    if (!a || a.role !== 'student') fail_('not found');
+    const tasks = {};
+    rows_('tasks').map(taskObj_).forEach(t => { tasks[t.id] = t; });
+    const works = rows_('subs').map(subObj_).filter(s => s.stId === a.id && s.ev && tasks[s.task]).map(s => {
+      const t = tasks[s.task];
+      return { id: s.id, at: s.at, kind: s.kind, content: s.content, ev: s.ev, task: { title: t.title, tpl: t.tpl, co: t.co } };
+    });
+    return { student: { name: a.name, study: a.study }, works };
+  },
+
   createTask(d) {
     const u = auth_(d, 'company');
+    if (!approved_(u)) fail_('not approved');
     if (TPLS.indexOf(d.tpl) < 0) fail_('bad data');
     const about = str_(d.about, 2000);
     const dl = String(d.dl || '');
     if (!about || !/^\d{4}-\d{2}-\d{2}$/.test(dl)) fail_('bad data');
+    if (dl < today_()) fail_('bad deadline');
     const rw = REWARDS.indexOf(d.rw) >= 0 ? d.rw : 'review';
     const amt = rw === 'money' ? Math.max(0, Math.min(10000000, Math.round(Number(d.amt) || 0))) : 0;
     const co = str_(d.co, 120) || u.name;
@@ -149,7 +172,7 @@ const API = {
     if (st) mail_(st.email, 'Mansap: «' + t.co + '» оценили вашу работу',
       'Здравствуйте, ' + st.name + '!\n\n' + t.co + ' оценили ваше решение по заданию «' + t.title + '»: ' + score + ' из 5.' +
       (win ? '\nВаше решение выбрали победителем!' : '') + '\n\nОтзыв:\n' + txt +
-      '\n\nРабота уже в вашем портфолио: ' + SITE + '#portfolio\n\nMansap');
+      '\n\nРабота уже в вашем портфолио: ' + SITE + '#p/' + st.id + '\nЭту ссылку можно приложить к резюме.\n\nMansap');
     return {};
   }
 };
@@ -166,8 +189,26 @@ function sheet_(k) {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, s.cols.length).setFontWeight('bold');
     if (s.hidden) sh.hideSheet();
+  } else if (!HEAD_OK[k]) {
+    // Если в коде появился новый столбец, дописываем заголовок в существующий лист.
+    const h = sh.getRange(1, 1, 1, s.cols.length).getValues()[0];
+    if (h.some(v => v === '')) sh.getRange(1, 1, 1, s.cols.length).setValues([s.cols.map((c, i) => h[i] || c)]);
   }
+  HEAD_OK[k] = true;
   return sh;
+}
+const HEAD_OK = {};
+
+let TODAY = null;
+function today_() {
+  if (!TODAY) TODAY = Utilities.formatDate(new Date(), SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  return TODAY;
+}
+
+// Организация может размещать задания, когда вы вписали «Да» на листе «Организации».
+function approved_(a) {
+  if (!a || a.role !== 'company') return false;
+  return rows_('regCompany').some(x => String(x.r[2]).trim().toLowerCase() === a.email && /^да$/i.test(String(x.r[5]).trim()));
 }
 
 function rows_(k) {
@@ -185,7 +226,7 @@ function accObj_(x) {
 }
 function taskObj_(x) {
   const r = x.r;
-  return { id: r[0], at: r[1], co: String(r[2]), coId: r[3], title: String(r[4]), tpl: r[5], about: String(r[6]), dl: String(r[7]), rw: r[8], amt: Number(r[9]) || 0, closed: !!r[10] };
+  return { id: r[0], at: r[1], co: String(r[2]), coId: r[3], title: String(r[4]), tpl: r[5], about: String(r[6]), dl: String(r[7]), rw: r[8], amt: Number(r[9]) || 0, closed: !!r[10] || String(r[7]) < today_() };
 }
 function subObj_(x) {
   const r = x.r;
@@ -209,12 +250,19 @@ function auth_(d, role) {
 }
 
 function pub_(a) {
-  return { id: a.id, role: a.role, name: a.name, email: a.email, study: a.study, token: a.token };
+  const u = { id: a.id, role: a.role, name: a.name, email: a.email, study: a.study, token: a.token };
+  if (a.role === 'company') u.approved = approved_(a);
+  return u;
 }
 
+// Журнал регистраций: студенты и организации на разных листах.
 function logReg_(d) {
-  append_('reg', [new Date(), ROLES[d.role], str_(d.name, 120), str_(d.email, 200), str_(d.study, 200),
-    d.consent_at ? new Date(d.consent_at) : '', str_(d.consent_version, 40), str_(d.page, 300)]);
+  const consent = d.consent_at ? new Date(d.consent_at) : '';
+  if (d.role === 'company') {
+    append_('regCompany', [new Date(), str_(d.name, 120), str_(d.email, 200), consent, str_(d.consent_version, 40), '']);
+  } else {
+    append_('regStudent', [new Date(), str_(d.name, 120), str_(d.email, 200), str_(d.study, 200), consent, str_(d.consent_version, 40)]);
+  }
 }
 
 function append_(k, values) {
