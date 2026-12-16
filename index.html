@@ -383,12 +383,16 @@ body{padding-bottom:24px}
 
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть">×</button><div class="dlg" id="dlg-body"></div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
-// Сервер сайта: веб-приложение Google Apps Script (google/apps-script.gs). Данные хранятся в Google Таблице.
-const API_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
+// Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
+// Publishable key публичный по задумке: доступ к данным ограничивают правила в базе.
+const SB_URL='https://YOUR-PROJECT.supabase.co';
+const SB_KEY='YOUR-PUBLISHABLE-KEY';
+const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const CONSENT_VER='2026-12-16';
-const KEY='mansap-v2';
+const KEY='mansap-v3';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
   {id:'logo',dir:'Дизайн',title:'Логотип и аватарка',res:'Логотип в двух вариантах и аватарка для соцсетей.',time:'5–7 дней',checks:['Читается в маленьком размере','Отражает характер бизнеса','Есть светлая и тёмная версия','Файлы в PNG и SVG']},
@@ -426,7 +430,7 @@ const blank=()=>({user:null,tasks:[],subs:[],students:{}});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.tasks))S=blank();
-try{localStorage.removeItem('mansap-v1')}catch(e){}
+try{localStorage.removeItem('mansap-v1');localStorage.removeItem('mansap-v2')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let loaded=false;
 
@@ -436,18 +440,33 @@ let filter='Все',selTpl='smm',pfId=null,toastT;
 function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
 
 // ---------- связь с сервером ----------
-async function api(action,data={}){
-  const token=S.user?.token||'';
-  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token,...data})});
-  let j;try{j=await r.json()}catch(e){throw new Error('network')}
-  if(!j.ok){if(j.error==='auth'&&token&&S.user?.token===token)dropSession();throw new Error(j.error||'error')}
-  return j;
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+// Ошибку Supabase превращаем в ключ из ERR. ctx: что делали (submit, task, eval).
+function fail(e,ctx){
+  const m=String(e?.message||e||''),c=String(e?.code||'');
+  let k='error';
+  if(c==='user_already_exists'||/already (been )?registered/i.test(m))k='exists';
+  else if(c==='invalid_credentials'||/invalid login/i.test(m))k='invalid login';
+  else if(c==='weak_password'||/password/i.test(m))k='password';
+  else if(c==='email_not_confirmed')k='not confirmed';
+  else if(c==='email_address_invalid'||/email.*invalid|invalid.*email/i.test(m))k='email';
+  else if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||/rate limit/i.test(m))k='rate';
+  else if(c==='23505')k='already sent';
+  else if(c==='23514')k=ctx==='submit'?'bad link':'bad data';
+  else if(c==='42501'||/row-level security/i.test(m))k=ctx==='submit'?'task closed':ctx==='task'?'not approved':'not allowed';
+  else if(/bad data/.test(m))k='bad data';
+  else if(/jwt|not authenticated/i.test(m))k='auth';
+  else if(/fetch|network|load failed/i.test(m))k='network';
+  const err=new Error(k);err.raw=m;return err;
 }
+async function q(req,ctx){const {data,error}=await req;if(error)throw fail(error,ctx);return data}
 const ERR={
   exists:'Эта почта уже зарегистрирована. Нажмите «Войти» ниже.',
   'invalid login':'Неверная почта или пароль',
-  password:'Пароль слишком короткий: нужно не меньше 8 символов',
+  password:'Пароль слишком простой или короткий: нужно не меньше 8 символов',
   email:'Проверьте адрес почты',
+  'not confirmed':'Подтвердите почту по ссылке из письма, затем войдите',
+  rate:'Слишком много попыток. Подождите минуту и попробуйте снова',
   consent:'Нужно согласие на обработку персональных данных',
   auth:'Сессия устарела. Войдите снова',
   'not allowed':'Это действие недоступно для вашего аккаунта',
@@ -458,22 +477,51 @@ const ERR={
   'bad deadline':'Срок не может быть в прошлом',
   'not approved':'Мы ещё проверяем вашу организацию. Как только проверим, вы сможете размещать задания',
   'not found':'Не найдено',
-  network:'Нет связи с сервером. Проверьте интернет и попробуйте снова'
+  network:'Нет связи с сервером. Проверьте интернет и попробуйте снова',
+  error:'Не получилось. Попробуйте ещё раз'
 };
-const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:'Не получилось: '+m)};
+const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:ERR.error)};
 function dropSession(){if(!S.user)return;S=blank();save();location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
+// Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
+const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
+const isId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
+const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0});
+const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner}:null});
+async function loadUser(session){
+  if(!session)return null;
+  const p=await q(sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle());
+  return p?{id:p.id,role:p.role,name:p.name,study:p.study||'',approved:p.approved,email:session.user.email}:null;
+}
+const sid=async()=>(await sb.auth.getSession()).data.session?.user.id||'';
 async function sync(force){
   try{
-    const token=S.user?.token||'';
-    const j=await api('data');
+    const {data:{session}}=await sb.auth.getSession();
+    const uid=session?.user.id||'';
+    if(S.user&&!uid){dropSession();return}
+    const [user,tasks,counts,subs]=await Promise.all([
+      loadUser(session),
+      q(sb.from('tasks').select('*').order('created_at')),
+      q(sb.rpc('task_counts')),
+      uid?q(sb.from('submissions').select('*, profiles(name, study)').order('created_at')):Promise.resolve([])
+    ]);
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
-    if((S.user?.token||'')!==token)return;
-    if(S.user&&!j.user){dropSession();return}
-    S.tasks=j.tasks;S.subs=j.subs;S.students=j.students;if(j.user)S.user=j.user;
+    if(await sid()!==uid)return;
+    if(uid&&!user){await sb.auth.signOut();dropSession();return}
+    const n={};(counts||[]).forEach(r=>{n[r.task_id]=Number(r.n)});
+    S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
+    if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
+    else if(user)S.students[user.id]={name:user.name,study:user.study};
     loaded=true;save();for(const k in pubCache)delete pubCache[k];
     if(force||!typing())render();
-  }catch(e){if(!loaded)toast(errText(e))}
+  }catch(e){if(e.message==='auth'){await sb.auth.signOut();dropSession();return}if(!loaded)toast(errText(e))}
+}
+// Письмо через скрипт Google: он сам спросит у базы, кому и что отправить.
+async function notify(kind,id){
+  try{
+    const {data:{session}}=await sb.auth.getSession();if(!session)return;
+    await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'notify',kind,id,jwt:session.access_token})});
+  }catch(e){}
 }
 const busy=(btn,on,label)=>{if(!btn)return;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'Отправляем…';btn.disabled=true}else{btn.textContent=btn.dataset.l||btn.textContent;btn.disabled=false}};
 
@@ -585,6 +633,8 @@ function renderPortfolio(){
   const p=S.students[pfId]||(me?{name:S.user.name,study:S.user.study}:null);
   if(!p){$('pf').innerHTML=`<div class="empty">${loaded?'Здесь появятся студенты, когда они пришлют решения на ваши задания':'Загружаем…'}</div>`;return}
   const i=Math.max(0,ids.indexOf(pfId));
+  // Организация видит все оценённые работы студента, как в его публичном портфолио.
+  if(!me){const id=pfId;return loadPf(id,d=>{if(pfId!==id||location.hash!=='#portfolio')return;$('pf').innerHTML=d==='missing'?'<div class="empty">Портфолио не найдено</div>':pfHtml(d.student,d.works.map(w=>({s:w,t:w.task})),i,{none:'Работы этого студента ещё не оценены'})})}
   const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(w=>w.t);
   const pend=me?S.subs.filter(s=>s.stId===pfId&&!s.ev).length:0;
   const share=`<div class="panel share"><div><b>Публичная ссылка на портфолио</b><p class="mut" style="font-size:15px">Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.</p><code>${esc(pubUrl(pfId))}</code></div><div class="row"><button type="button" class="btn sm" data-copy="${esc(pubUrl(pfId))}">Скопировать</button><a class="btn sm ghost" href="#p/${esc(pfId)}">Открыть</a></div></div>`;
@@ -592,6 +642,13 @@ function renderPortfolio(){
 }
 // Публичное портфолио по ссылке #p/<id>: доступно всем, без входа.
 const pubCache={};
+async function loadPf(id,draw){
+  if(pubCache[id])return draw(pubCache[id]);
+  $('pf').innerHTML='<div class="empty">Загружаем портфолио…</div>';
+  try{const d=isId(id)?await q(sb.rpc('public_portfolio',{p_id:id})):null;pubCache[id]=d||'missing'}
+  catch(e){$('pf').innerHTML=`<div class="empty">${esc(errText(e))}</div>`;return}
+  draw(pubCache[id]);
+}
 async function renderPublic(id){
   $('pf-h').textContent='Портфолио';
   $('pf-sub').textContent='Работы, выполненные для организаций на Mansap, с их оценками и отзывами.';
@@ -601,10 +658,7 @@ async function renderPublic(id){
     const works=d.works.map(w=>({s:w,t:w.task}));
     $('pf').innerHTML=pfHtml(d.student,works,0,{none:'Оценённых работ пока нет'})+(S.user?'':'<div class="panel share"><div><b>Тоже хотите портфолио из реальных задач?</b><p class="mut" style="font-size:15px">Регистрация бесплатная для школьников и студентов.</p></div><button class="btn sm" data-login="student">Зарегистрироваться</button></div>');
   };
-  if(pubCache[id]){draw(pubCache[id]);return}
-  $('pf').innerHTML='<div class="empty">Загружаем портфолио…</div>';
-  try{pubCache[id]=await api('portfolio',{id})}catch(e){if(e.message==='not found')pubCache[id]='missing';else{$('pf').innerHTML=`<div class="empty">${esc(errText(e))}</div>`;return}}
-  if(location.hash==='#p/'+id)draw(pubCache[id]);
+  loadPf(id,d=>{if(location.hash==='#p/'+id)draw(d)});
 }
 
 function openTask(id){
@@ -639,7 +693,8 @@ async function submitSolution(f){
   if(kind==='link'&&!/^https?:\/\//i.test(content))return toast(ERR['bad link']);
   const go=$('s-go');busy(go,true);
   try{
-    await api('submit',{task:id,kind,content});
+    const r=await q(sb.from('submissions').insert({task_id:id,kind,content}).select('id').single(),'submit');
+    notify('submitted',r.id);
     await sync(true);openTask(id);
     toast('Решение отправлено. Организация получит письмо и увидит его в кабинете');
   }catch(e){toast(errText(e));busy(go,false)}
@@ -676,13 +731,22 @@ async function doAuth(f){
   const up=f.dataset.mode==='signup';
   busy(go,true,up?'Регистрируем…':'Входим…');
   try{
-    let j;
     if(up){
       const role=f.dataset.role,co=role==='company';
       if(!$('l-consent').checked){busy(go,false);return show(ERR.consent)}
-      j=await api('signup',{role,name:$('l-n').value.trim(),email,study:co?'':$('l-study').value.trim(),password,consent_at:new Date().toISOString(),consent_version:CONSENT_VER,page:location.href.split('#')[0]});
-    }else j=await api('signin',{email,password});
-    S.user=j.user;S.subs=[];S.students={};loaded=false;save();
+      if(password.length<8){busy(go,false);return show(ERR.password)}
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{role,name:$('l-n').value.trim(),study:co?'':$('l-study').value.trim(),consent_at:new Date().toISOString(),consent_version:CONSENT_VER}}});
+      if(error)throw fail(error);
+      // Если в Supabase включено подтверждение почты, входа ещё нет.
+      if(!data.session){busy(go,false);return show('Мы отправили письмо на '+email+'. Откройте ссылку из письма, затем войдите.')}
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw fail(error);
+    }
+    const user=await loadUser((await sb.auth.getSession()).data.session);
+    if(!user)throw new Error('error');
+    S.user=user;S.subs=[];S.students={};loaded=false;save();
+    if(up&&user.role==='company')notify('new_org',user.id);
     const co=S.user.role==='company';
     $('dlg').close();
     location.hash=up?(co?'create':'tasks'):(co?'cabinet':'tasks');
@@ -730,7 +794,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
   else if(b.dataset.login){login(b.dataset.login,'signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
-  else if(b.id==='logout'){S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
+  else if(b.id==='logout'){await sb.auth.signOut().catch(()=>{});S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
   else if(b.id==='l-eye'){const inp=$('l-pass'),show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Скрыть':'Показать';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');inp.focus()}
   else if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Ссылка скопирована')}catch(err){toast('Не получилось скопировать. Выделите ссылку и скопируйте вручную')}}
   else if(b.dataset.reeval){reeval=b.dataset.reeval;renderCabinet()}
@@ -754,7 +818,10 @@ document.addEventListener('submit',async e=>{
     const T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go');
     busy(go,true,'Публикуем…');
     try{
-      await api('createTask',{tpl:selTpl,title:T.title,co:$('c-co').value.trim(),about:$('c-about').value.trim(),dl:$('c-dl').value,rw,amt:rw==='money'?Number($('c-amt').value)||0:0});
+      if(!S.user.approved)throw new Error('not approved');
+      const dl=$('c-dl').value;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<todayKZ())throw new Error('bad deadline');
+      await q(sb.from('tasks').insert({tpl:selTpl,title:T.title,co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0}),'task');
       f.reset();$('c-about').value='';busy(go,false);
       await sync(true);location.hash='cabinet';
       toast('Задание «'+esc(T.title)+'» опубликовано в ленте');
@@ -765,7 +832,10 @@ document.addEventListener('submit',async e=>{
     const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim(),win=f.elements.win.checked;
     const go=f.querySelector('[type=submit]');busy(go,true,'Сохраняем…');
     try{
-      await api('evaluate',{sub:s.id,c,txt,win});
+      if(!txt)throw new Error('bad data');
+      const r=await q(sb.from('submissions').update({checks:c,feedback:txt,winner:win}).eq('id',s.id).select('id'),'eval');
+      if(!r.length)throw new Error('not allowed');
+      notify('evaluated',s.id);
       reeval=null;await sync(true);
       toast(`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#portfolio" data-pf="${esc(s.stId)}">Открыть</a>`);
     }catch(err){toast(errText(err));busy(go,false)}

@@ -24,4 +24,4 @@
 
 ## Где хранятся данные
 
-В Google Таблице через Apps Script: аккаунты, задания, решения и оценки. Код сервера: [google/apps-script.gs](google/apps-script.gs), как его обновить: [docs/registrations.md](docs/registrations.md). Политика конфиденциальности: `privacy.html` (черновик, заполните поля в скобках).
+Аккаунты, задания, решения и оценки хранятся в Supabase: схема и правила доступа в [supabase/schema.sql](supabase/schema.sql). Письма отправляет Gmail через скрипт Google Таблицы: [google/apps-script.gs](google/apps-script.gs). Настройка: [docs/supabase.md](docs/supabase.md). Политика конфиденциальности: `privacy.html` (черновик, заполните поля в скобках).
