@@ -24,7 +24,7 @@
 <script>try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#131116;--s1:#1d1a22;--s2:#27232d;--line:#36313e;--ink:#f4f0f8;--mut:#aaa2b6;--limet:#e3f27b;--lavt:#cbb8f6;--navbg:rgba(19,17,22,.88);--lav:#cbb8f6;--lime:#e3f27b;--org:#f0542e;--dark:#18131f;--r:28px;--errt:#ff9b80}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -40,7 +40,7 @@ h1,h2,h3{margin:0;line-height:1.05;font-weight:700;letter-spacing:-.02em}
 h1{font-size:clamp(38px,5.6vw,68px)}
 h2{font-size:clamp(30px,4vw,48px)}
 h3{font-size:20px;line-height:1.2}
-em{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-style:italic;letter-spacing:0}
+em{font-style:normal;color:var(--lavt)}.c-lime em,.c-lav em,.c-org em{color:inherit}
 p{margin:0}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -231,7 +231,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--lavt);outline:none}
 .rating{text-align:right}
 .works{display:grid;gap:16px;margin-top:16px}
 .work{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;gap:12px}
-.quote{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:19px;line-height:1.4}
+.quote{font-size:18px;line-height:1.45;font-weight:500}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rank button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;border:0;background:var(--s2);text-align:left}
 .rank button.on{background:var(--lav);color:var(--dark)}
