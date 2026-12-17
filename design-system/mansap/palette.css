@@ -1,0 +1,27 @@
+:root {
+  --mansap-dark-50: 243 252 249;
+  --mansap-dark-100: 227 247 242;
+  --mansap-dark-200: 199 239 229;
+  --mansap-dark-300: 153 234 214;
+  --mansap-dark-400: 68 217 179;
+  --mansap-dark-500: 35 171 137;
+  --mansap-dark-600: 27 133 106;
+  --mansap-dark-700: 19 95 76;
+  --mansap-dark-800: 12 61 49;
+  --mansap-dark-900: 6 27 22;
+  --mansap-dark-950: 5 25 20;
+  --accent-50: 253 250 242;
+  --accent-100: 250 242 224;
+  --accent-200: 245 230 193;
+  --accent-300: 247 215 141;
+  --accent-400: 240 182 46;
+  --accent-500: 193 139 14;
+  --accent-600: 151 109 11;
+  --accent-700: 108 78 8;
+  --accent-800: 70 51 5;
+  --accent-900: 32 23 2;
+  --accent-950: 29 21 2;
+}
+
+/* Вторая тема: те же имена, другие значения */
+/* html[data-theme="second"] { --mansap-dark-600: R G B; ... } */

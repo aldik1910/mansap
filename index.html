@@ -8,7 +8,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<meta name="theme-color" content="#131116">
+<meta name="theme-color" content="#0f121c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mansap">
 <meta property="og:locale" content="ru_RU">
@@ -26,9 +26,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#131116;--s1:#1d1a22;--s2:#27232d;--line:#36313e;--ink:#f4f0f8;--mut:#aaa2b6;--limet:#e3f27b;--lavt:#cbb8f6;--navbg:rgba(19,17,22,.88);--lav:#cbb8f6;--lime:#e3f27b;--org:#f0542e;--dark:#18131f;--r:28px;--errt:#ff9b80}
+:root{color-scheme:dark;--bg:#0f121c;--s1:#161b28;--s2:#1e2433;--line:#2a3242;--ink:#f3f4f8;--mut:#9ba3b4;--limet:#2dd4aa;--lavt:#f2c14e;--navbg:rgba(15,18,28,.88);--lav:#f2c14e;--lime:#2dd4aa;--org:#fc4830;--onorg:#0b0e16;--dark:#0b0e16;--frame:#090b12;--r:28px;--errt:#ff9b80}
+html:not(.light) body{background:radial-gradient(1100px 620px at 75% -8%,rgba(45,212,170,.12),transparent 70%),radial-gradient(900px 520px at 0% 30%,rgba(45,140,200,.07),transparent 70%),var(--bg) fixed}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-:root.light{color-scheme:light;--bg:#f6f3fa;--s1:#fff;--s2:#eee9f5;--line:#ddd5e8;--ink:#18131f;--mut:#605870;--limet:#5a7300;--lavt:#6640c4;--navbg:rgba(246,243,250,.88);--errt:#b42318}
+:root.light{color-scheme:light;--lav:#cbb8f6;--lime:#e3f27b;--org:#f0542e;--onorg:#fff;--dark:#18131f;--frame:#0e0c11;--bg:#f6f3fa;--s1:#fff;--s2:#eee9f5;--line:#ddd5e8;--ink:#18131f;--mut:#605870;--limet:#5a7300;--lavt:#6640c4;--navbg:rgba(246,243,250,.88);--errt:#b42318}
 .light .phone{box-shadow:0 30px 60px rgba(24,19,31,.25),inset 0 0 0 2px #3a3442}
 .light .task,.light .work,.light .panel{box-shadow:0 1px 2px rgba(24,19,31,.04)}
 .tt{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center}
@@ -68,24 +69,32 @@ button{cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;border:0;font-weight:600;text-decoration:none;background:var(--lime);color:var(--dark)}
 .btn.lav{background:var(--lav)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.org{background:var(--org);color:#fff}
+.btn.org{background:var(--org);color:var(--onorg)}
 .btn.sm{min-height:40px;padding:8px 16px;font-size:15px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600;background:var(--s2);color:var(--ink);white-space:nowrap}
-.pill.lav{background:var(--lav);color:var(--dark)}.pill.lime{background:var(--lime);color:var(--dark)}.pill.org{background:var(--org);color:#fff}
+.pill.lav{background:var(--lav);color:var(--dark)}.pill.lime{background:var(--lime);color:var(--dark)}.pill.org{background:var(--org);color:var(--onorg)}
 .stk{position:absolute;padding:8px 16px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;z-index:2}
 
 /* hero bento */
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding-block:24px 16px}
 .card{border-radius:var(--r);padding:clamp(22px,3vw,36px);position:relative;overflow:hidden}
-.c-s{background:var(--s1)}.c-lav{background:var(--lav);color:var(--dark)}.c-lime{background:var(--lime);color:var(--dark)}.c-org{background:var(--org);color:#fff}
+.c-s{background:var(--s1)}
+html:not(.light) .card.c-lime,html:not(.light) .card.c-lav,html:not(.light) .card.c-org{--acc:45,212,170;background:radial-gradient(120% 90% at 100% 0%,rgba(var(--acc),.2),transparent 60%),var(--s1);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(var(--acc),.3)}
+html:not(.light) .card.c-lav{--acc:242,193,78}html:not(.light) .card.c-org{--acc:252,72,48}
+html:not(.light) .card.c-lime :is(.big,.price){color:var(--lime)}html:not(.light) .card.c-lav :is(.big,.price){color:var(--lav)}html:not(.light) .card.c-org :is(.big,.price){color:#ff7a63}
+html:not(.light) .card :is(.c-lime,.c-lav,.c-org) p{color:inherit}
+html:not(.light) .card.h-phone .pcd button::after{background:rgba(243,244,248,.3)}html:not(.light) .card.h-phone .pcd button[aria-current=true]::after{background:var(--lime)}
+html:not(.light) .pcp{box-shadow:inset 0 0 0 1px var(--line)}html:not(.light) :is(.pcp,.pcd button):focus-visible{outline-color:var(--ink)}
+html:not(.light) .steps li{background:rgba(243,244,248,.05)}
+.c-lav{background:var(--lav);color:var(--dark)}.c-lime{background:var(--lime);color:var(--dark)}.c-org{background:var(--org);color:var(--onorg)}
 .h-main{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:520px}
 .h-main h1 .chip{display:inline-block;vertical-align:middle;width:1.25em;height:.8em;border-radius:99px;margin-inline:.08em;background:var(--lav)}
 .h-main h1 .chip.l{background:var(--lime)}.h-main h1 .chip.o{background:var(--org)}
 .h-main p{font-size:20px;color:var(--mut);max-width:34em}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .h-phone{display:grid;place-items:center;min-height:520px;padding:28px 16px}
-.phone{width:min(290px,100%);background:#0e0c11;border-radius:38px;padding:12px;box-shadow:0 30px 60px rgba(24,19,31,.5),inset 0 0 0 2px #3a3442;position:relative;z-index:1}
+.phone{width:min(290px,100%);background:var(--frame);border-radius:38px;padding:12px;box-shadow:0 30px 60px rgba(24,19,31,.5),inset 0 0 0 2px #3a3442;position:relative;z-index:1}
 .scr{background:var(--bg);border-radius:28px;padding:16px 14px 18px;display:grid;gap:10px;color:var(--ink)}
 .scr .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .mini{border-radius:18px;padding:14px;display:grid;gap:6px}
@@ -99,7 +108,7 @@ button{cursor:pointer}
 .h-row p{font-size:17px;font-weight:500}
 .pc{position:relative;z-index:1;display:grid;justify-items:center;gap:16px;width:min(290px,100%)}
 .pc .phone{width:100%}
-.isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:99px;background:#0e0c11;z-index:2}
+.isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:99px;background:var(--frame);z-index:2}
 .pcv{padding:0;overflow:hidden;aspect-ratio:266/540;display:block}
 .pct{display:flex;height:100%;transition:transform .35s cubic-bezier(.65,0,.25,1)}
 .pcs{flex:0 0 100%;padding:44px 14px 18px;display:flex;flex-direction:column;gap:10px;transition:opacity .35s}
@@ -115,9 +124,9 @@ button{cursor:pointer}
 .chk li{display:flex;gap:8px;align-items:center}
 .chk li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:var(--lime);color:var(--dark);display:grid;place-items:center;font-size:12px;font-weight:800}
 .pfh{display:flex;gap:10px;align-items:center}.pfh b{display:block;font-size:16px}
-.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-weight:700}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--org);color:var(--onorg);display:grid;place-items:center;font-weight:700}
 .pcn{display:flex;align-items:center;gap:10px}
-.pcp{width:44px;height:44px;border-radius:50%;border:0;background:var(--dark);color:#f4f0f8;display:grid;place-items:center}
+.pcp{width:44px;height:44px;border-radius:50%;border:0;background:var(--dark);color:#f3f4f8;display:grid;place-items:center}
 .pcp svg{width:18px;height:18px}.pcp .pl{display:none}.pc.paused .pcp .pl{display:block}.pc.paused .pcp .ps{display:none}
 .pcd{display:flex;gap:2px}
 .pcd button{width:28px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
@@ -273,7 +282,7 @@ body{padding-bottom:24px}
       </div>
       <div class="card c-lav h-phone">
         <span class="stk s1" style="background:var(--lime);color:var(--dark);top:30px;left:22px;transform:rotate(-10deg)">SMM</span>
-        <span class="stk s2" style="background:var(--org);color:#fff;top:110px;right:18px;transform:rotate(12deg)">Без резюме</span>
+        <span class="stk s2" style="background:var(--org);color:var(--onorg);top:110px;right:18px;transform:rotate(12deg)">Без резюме</span>
         <span class="stk s3" style="background:var(--dark);color:#f4f0f8;bottom:40px;left:18px;transform:rotate(8deg)">Казахстан</span>
         <div class="pc" id="pc" role="region" aria-roledescription="карусель" aria-label="Как выглядит Mansap">
         <div class="phone"><div class="isl" aria-hidden="true"></div><div class="scr pcv">
@@ -369,7 +378,7 @@ body{padding-bottom:24px}
     <div class="plans">
       <div class="card c-lime"><h3>Первое задание</h3><span class="price">0 ₸</span><ul><li>любой шаблон из библиотеки</li><li>оценка по чек-листу</li><li>без привязки карты</li></ul><a class="btn lav sm" href="#create">Попробовать</a></div>
       <div class="card c-s"><h3>Одно задание</h3><span class="price">3 000 ₸</span><ul class="mut"><li>оплата за каждое размещение</li><li>задание в ленте до конца срока</li><li>все решения и отзывы в кабинете</li></ul><a class="btn ghost sm" href="#create">Разместить</a></div>
-      <div class="card c-lav"><div class="row" style="justify-content:space-between"><h3>Пакет из 5</h3><span class="pill org">−20%</span></div><span class="price">12 000 ₸</span><ul><li>5 заданий вместо 15 000 ₸</li><li>2 400 ₸ за одно задание</li><li>используйте в течение 3 месяцев</li></ul><a class="btn sm" style="background:var(--dark);color:#f4f0f8" href="#create">Взять пакет</a></div>
+      <div class="card c-lav"><div class="row" style="justify-content:space-between"><h3>Пакет из 5</h3><span class="pill org">−20%</span></div><span class="price">12 000 ₸</span><ul><li>5 заданий вместо 15 000 ₸</li><li>2 400 ₸ за одно задание</li><li>используйте в течение 3 месяцев</li></ul><a class="btn lav sm" href="#create">Взять пакет</a></div>
       <div class="card c-org"><div class="row" style="justify-content:space-between"><h3>Подписка</h3><span class="pill lime">Выгодно</span></div><span class="price">20 000 ₸<span style="display:block;font-size:16px;font-weight:600;letter-spacing:0;margin-top:6px">в месяц</span></span><ul><li>безлимит заданий</li><li>приоритет в ленте студентов</li><li>статистика: отклики, оценки, лучшие студенты</li></ul><a class="btn sm" href="#create">Подключить</a></div>
     </div>
   </div></div>
