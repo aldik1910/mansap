@@ -101,8 +101,8 @@ button{cursor:pointer}
 .pc .phone{width:100%}
 .isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:99px;background:#0e0c11;z-index:2}
 .pcv{padding:0;overflow:hidden;aspect-ratio:266/540;display:block}
-.pct{display:flex;height:100%;transition:transform .6s cubic-bezier(.65,0,.25,1)}
-.pcs{flex:0 0 100%;padding:44px 14px 18px;display:flex;flex-direction:column;gap:10px;transition:opacity .6s}
+.pct{display:flex;height:100%;transition:transform .45s cubic-bezier(.65,0,.25,1)}
+.pcs{flex:0 0 100%;padding:44px 14px 18px;display:flex;flex-direction:column;gap:10px;transition:opacity .45s}
 .pcs[aria-hidden=true]{opacity:.35}
 .pcs .k{font-size:12px;color:var(--mut)}.pcs .c-lime .k,.pcs .c-lav .k{color:var(--dark)}
 .pcs .ex{margin-top:auto;text-align:center}
@@ -916,15 +916,14 @@ sync(true);
   const pc=document.getElementById('pc');if(!pc)return;
   const track=document.getElementById('pct'),slides=[...track.children],dots=[...document.getElementById('pcd').children],btn=document.getElementById('pcp');
   const still=matchMedia('(prefers-reduced-motion: reduce)');
-  let i=0,timer=null,paused=still.matches,hover=false;
+  let i=0,timer=null,paused=false,hover=false;
   const go=n=>{i=(n+slides.length)%slides.length;track.style.transform='translateX('+(-100*i)+'%)';
     slides.forEach((s,k)=>{const on=k===i;s.setAttribute('aria-hidden',on?'false':'true');s.inert=!on});
     dots.forEach((d,k)=>d.setAttribute('aria-current',k===i?'true':'false'))};
-  const tick=()=>{clearInterval(timer);timer=null;if(!paused&&!hover&&!document.hidden)timer=setInterval(()=>go(i+1),3800)};
+  const tick=()=>{clearInterval(timer);timer=null;if(!paused&&!hover&&!document.hidden)timer=setInterval(()=>go(i+1),still.matches?3500:2400)};
   const setPaused=v=>{paused=v;pc.classList.toggle('paused',v);btn.setAttribute('aria-label',v?'Запустить показ':'Остановить показ');tick()};
   btn.onclick=()=>setPaused(!paused);
   dots.forEach((d,k)=>d.onclick=()=>{go(k);tick()});
-  pc.addEventListener('mouseenter',()=>{hover=true;tick()});pc.addEventListener('mouseleave',()=>{hover=false;tick()});
   pc.addEventListener('focusin',()=>{hover=true;tick()});pc.addEventListener('focusout',e=>{if(!pc.contains(e.relatedTarget)){hover=false;tick()}});
   document.addEventListener('visibilitychange',tick);
   let x0=null;const v=pc.querySelector('.pcv');
