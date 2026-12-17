@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mansap · Админка</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#0f121c;--s1:#161b28;--s2:#1e2433;--line:#2a3242;--ink:#f3f4f8;--mut:#9ba3b4;--acc:#2dd4aa;--acc2:#f2c14e;--red:#ff7a63;--dark:#0b0e16;--navbg:rgba(15,18,28,.88)}
+:root.light{color-scheme:light;--bg:#f6f3fa;--s1:#fff;--s2:#eee9f5;--line:#ddd5e8;--ink:#18131f;--mut:#605870;--acc:#0f7a5f;--acc2:#8a5a00;--red:#b42318;--dark:#18131f;--navbg:rgba(246,243,250,.88)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+html:not(.light) body{background:radial-gradient(1100px 620px at 75% -8%,rgba(45,212,170,.1),transparent 70%),var(--bg) fixed}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--dark);padding:10px 16px;border-radius:12px;z-index:50}.skip:focus{left:8px}
+.nav{position:sticky;top:0;z-index:20;background:var(--navbg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{font-weight:800;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:30px;height:30px;border-radius:50% 50% 50% 8px;background:var(--acc);display:grid;place-items:center;font-style:normal;color:var(--dark);font-size:16px}
+.logo span{color:var(--mut);font-weight:600;font-size:15px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:99px;border:0;font:600 15px Inter,sans-serif;background:var(--acc);color:var(--dark);cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.warn{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding-block:24px 60px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:0;background:var(--s1);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.tabs b{font-weight:600;color:var(--mut);margin-left:4px}.tabs button[aria-selected=true] b{color:inherit;opacity:.7}
+.bar{display:flex;gap:10px;align-items:center;margin:16px 0;flex-wrap:wrap}
+input,select{font:16px Inter,sans-serif;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1);color:var(--ink)}
+input:focus,select:focus{border-color:var(--acc);outline:none}
+.bar input{flex:1 1 260px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stat{background:var(--s1);border-radius:20px;padding:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.stat .n{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--acc)}
+.stat .l{margin-top:8px;color:var(--mut);font-size:15px}
+.stat .w{margin-top:4px;font-size:14px;color:var(--acc2)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.item{background:var(--s1);border-radius:20px;padding:18px;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:8px}
+.item h3{font-size:17px}
+.meta{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--s2);white-space:nowrap}
+.pill.ok{color:var(--acc)}.pill.bad{color:var(--red)}.pill.y{color:var(--acc2)}
+.item .acts{margin-top:auto;padding-top:6px}
+.about{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.card{max-width:420px;margin:40px auto;background:var(--s1);border-radius:24px;padding:28px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:14px}
+.card label{display:grid;gap:6px;font-size:15px;color:var(--mut)}
+.err{color:var(--red);min-height:1.5em;margin:0;font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}
+code{font-size:14px;background:var(--s2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:400px){.list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./"><i>m</i>Mansap <span>админка</span></a>
+  <div class="sp"></div>
+  <span class="meta" id="who"></span>
+  <button class="btn ghost" id="reload" hidden>Обновить</button>
+  <button class="btn ghost" id="out" hidden>Выйти</button>
+</div></header>
+
+<main id="main" class="wrap">
+  <form class="card" id="login" hidden>
+    <h1 style="font-size:26px">Вход в админку</h1>
+    <label>Почта<input id="l-email" type="email" autocomplete="username" required></label>
+    <label>Пароль<input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="l-err" role="alert"></p>
+    <button class="btn" type="submit">Войти</button>
+  </form>
+
+  <div class="card" id="denied" hidden>
+    <h1 style="font-size:24px">Нет доступа</h1>
+    <p class="meta">Этот аккаунт не администратор. Чтобы выдать доступ, выполните в Supabase → SQL Editor:</p>
+    <code id="denied-sql"></code>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" data-t="over" aria-selected="true">Обзор</button>
+      <button role="tab" data-t="orgs" aria-selected="false">Организации<b id="n-orgs"></b></button>
+      <button role="tab" data-t="studs" aria-selected="false">Студенты<b id="n-studs"></b></button>
+      <button role="tab" data-t="tasks" aria-selected="false">Задания<b id="n-tasks"></b></button>
+      <button role="tab" data-t="subs" aria-selected="false">Решения<b id="n-subs"></b></button>
+    </div>
+    <div class="bar" id="bar" hidden>
+      <input id="q" type="search" placeholder="Поиск по имени, почте, заданию" aria-label="Поиск">
+      <select id="f" aria-label="Фильтр"></select>
+    </div>
+    <div id="view" style="margin-top:16px" role="tabpanel"></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const SB_URL='https://uakprtdtgjsewfgarxbu.supabase.co',SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'—';
+const TPL={smm:'SMM',logo:'Дизайн',site:'Сайт',table:'Таблицы',text:'Тексты',photo:'Фото'};
+const RW={money:'Оплата',intern:'Стажировка',review:'Отзыв'};
+let D={over:null,users:[],tasks:[],subs:[]},tab='over',toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)};
+const rpc=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args);if(error)throw error;return data};
+const show=s=>{['login','denied','app'].forEach(id=>$(id).hidden=id!==s);$('out').hidden=s==='login';$('reload').hidden=s!=='app'};
+
+async function start(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){show('login');$('who').textContent='';return}
+  $('who').textContent=session.user.email;
+  let ok=false;try{ok=await rpc('admin_me')}catch(e){}
+  if(!ok){$('denied-sql').textContent=`insert into private.admins (user_id) select id from auth.users where email = '${session.user.email}';`;show('denied');return}
+  show('app');await load();
+}
+async function load(){
+  try{
+    const[o,u,t,s]=await Promise.all([rpc('admin_overview'),rpc('admin_users'),rpc('admin_tasks'),rpc('admin_subs')]);
+    D={over:o,users:u||[],tasks:t||[],subs:s||[]};
+  }catch(e){toast('Не удалось загрузить данные');return}
+  $('n-orgs').textContent=D.users.filter(x=>x.role==='company').length;
+  $('n-studs').textContent=D.users.filter(x=>x.role==='student').length;
+  $('n-tasks').textContent=D.tasks.length;$('n-subs').textContent=D.subs.length;
+  render();
+}
+const FILTERS={orgs:[['all','Все'],['ok','Активные'],['bad','Заблокированные']],tasks:[['all','Все'],['open','Открытые'],['hidden','Скрытые'],['expired','Срок прошёл']],subs:[['all','Все'],['new','Без оценки'],['rated','Оценены'],['win','Победители']]};
+function setTab(t){
+  tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t?'true':'false'));
+  $('bar').hidden=t==='over';const fl=FILTERS[t];$('f').hidden=!fl;
+  if(fl)$('f').innerHTML=fl.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('q').value='';render();
+}
+const has=(q,...v)=>!q||v.some(x=>String(x??'').toLowerCase().includes(q));
+const taskState=t=>t.closed?['hidden','Скрыто','bad']:t.expired?['expired','Срок прошёл','y']:['open','Открыто','ok'];
+function render(){
+  const v=$('view'),q=$('q').value.trim().toLowerCase(),f=$('f').value||'all';
+  if(tab==='over'){
+    const o=D.over||{};
+    const st=(n,l,w)=>`<div class="stat"><div class="n">${n??0}</div><div class="l">${l}</div>${w!=null?`<div class="w">+${w} за 7 дней</div>`:''}</div>`;
+    v.innerHTML=`<div class="stats">${st(o.companies,'организаций',o.w_companies)}${st(o.students,'студентов',o.w_students)}${st(o.tasks,'заданий',o.w_tasks)}${st(o.subs,'решений',o.w_subs)}${st(o.tasks_open,'открытых заданий')}${st(o.subs_rated,'оценённых решений')}${st(o.blocked,'заблокировано организаций')}</div>`;
+    return;
+  }
+  let html='';
+  if(tab==='orgs'||tab==='studs'){
+    const role=tab==='orgs'?'company':'student';
+    const list=D.users.filter(u=>u.role===role&&has(q,u.name,u.email,u.study)&&(f==='all'||f==='ok'&&u.approved||f==='bad'&&!u.approved));
+    html=list.map(u=>`<div class="item">
+      <div class="row" style="justify-content:space-between"><h3>${esc(u.name)}</h3>${role==='company'?`<span class="pill ${u.approved?'ok':'bad'}">${u.approved?'Активна':'Заблокирована'}</span>`:''}</div>
+      <div class="meta"><a href="mailto:${esc(u.email)}">${esc(u.email)}</a>${u.study?' · '+esc(u.study):''}</div>
+      <div class="meta">Регистрация ${fd(u.created_at)} · последний вход ${fd(u.last_sign_in_at)}</div>
+      <div class="row">${role==='company'?`<span class="pill">Заданий: ${u.tasks}</span><span class="pill">Получено решений: ${u.received}</span>`:`<span class="pill">Решений: ${u.subs}</span><a class="pill" href="./#p/${esc(u.id)}" target="_blank" rel="noopener">Портфолио ↗</a>`}</div>
+      ${role==='company'?`<div class="acts"><button class="btn ${u.approved?'warn':''}" data-ap="${esc(u.id)}" data-v="${u.approved?'0':'1'}" data-n="${esc(u.name)}">${u.approved?'Заблокировать':'Разблокировать'}</button></div>`:''}
+    </div>`).join('');
+  }else if(tab==='tasks'){
+    const list=D.tasks.filter(t=>has(q,t.title,t.co,t.org_email,t.about)&&(f==='all'||taskState(t)[0]===f));
+    html=list.map(t=>{const[s,l,c]=taskState(t);return`<div class="item">
+      <div class="row" style="justify-content:space-between"><span class="pill">${TPL[t.tpl]||esc(t.tpl)}</span><span class="pill ${c}">${l}</span></div>
+      <h3>${esc(t.title)}</h3>
+      <div class="meta">${esc(t.co)} · ${esc(t.org_email||'')}</div>
+      <div class="about">${esc(t.about)}</div>
+      <div class="row"><span class="pill">до ${fd(t.dl)}</span><span class="pill">${RW[t.rw]||esc(t.rw||'')}${t.amt?' · '+Number(t.amt).toLocaleString('ru-RU')+' ₸':''}</span><span class="pill">Решений: ${t.subs}</span></div>
+      <div class="meta">Создано ${fd(t.created_at)}</div>
+      <div class="acts"><button class="btn ${t.closed?'':'warn'}" data-cl="${esc(t.id)}" data-v="${t.closed?'0':'1'}" data-n="${esc(t.title)}">${t.closed?'Вернуть в ленту':'Скрыть из ленты'}</button></div>
+    </div>`}).join('');
+  }else if(tab==='subs'){
+    const list=D.subs.filter(s=>has(q,s.student,s.student_email,s.title,s.co,s.content)&&(f==='all'||f==='new'&&s.score==null||f==='rated'&&s.score!=null||f==='win'&&s.winner));
+    html=list.map(s=>{const link=s.kind==='link'&&/^https?:\/\//i.test(s.content);return`<div class="item">
+      <div class="row" style="justify-content:space-between"><h3>${esc(s.student||'—')}</h3>${s.score!=null?`<span class="pill ok">${Number(s.score).toFixed(1)} / 5</span>`:'<span class="pill y">Без оценки</span>'}</div>
+      <div class="meta">${esc(s.student_email||'')}</div>
+      <div class="meta">Задание: <b style="color:var(--ink)">${esc(s.title)}</b> · ${esc(s.co)}</div>
+      <div class="meta">${link?`<a href="${esc(s.content)}" target="_blank" rel="noopener nofollow">${esc(s.content)}</a>`:esc(String(s.content).slice(0,300))}</div>
+      ${s.feedback?`<div class="about">Отзыв: ${esc(s.feedback)}</div>`:''}
+      <div class="row">${s.winner?'<span class="pill ok">Победитель</span>':''}<span class="pill">Сдано ${fd(s.created_at)}</span></div>
+    </div>`}).join('');
+  }
+  v.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">Ничего не найдено</p>';
+}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+$('q').oninput=render;$('f').onchange=render;
+$('view').onclick=async e=>{
+  const b=e.target.closest('button[data-ap],button[data-cl]');if(!b)return;
+  const on=b.dataset.v==='1',n=b.dataset.n;
+  const ap=!!b.dataset.ap;
+  const msg=ap?(on?`Разблокировать «${n}»? Организация снова сможет размещать задания.`:`Заблокировать «${n}»? Она не сможет размещать новые задания.`):(on?`Скрыть «${n}» из ленты? Студенты не смогут его увидеть и сдать решение.`:`Вернуть «${n}» в ленту?`);
+  if(!confirm(msg))return;
+  b.disabled=true;
+  try{
+    if(ap)await rpc('admin_set_approved',{p_id:b.dataset.ap,p_value:on});
+    else await rpc('admin_set_closed',{p_id:b.dataset.cl,p_value:on});
+    toast('Сохранено');await load();
+  }catch(e){toast('Не получилось сохранить');b.disabled=false}
+};
+$('login').onsubmit=async e=>{
+  e.preventDefault();$('l-err').textContent='';
+  const{error}=await sb.auth.signInWithPassword({email:$('l-email').value.trim(),password:$('l-pass').value});
+  if(error){$('l-err').textContent=/invalid/i.test(error.message)?'Неверная почта или пароль':'Не удалось войти';return}
+  start();
+};
+$('out').onclick=async()=>{await sb.auth.signOut();start()};
+$('reload').onclick=load;
+start();
+}
+</script>
+</body>
+</html>
