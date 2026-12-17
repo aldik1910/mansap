@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /mansap/admin.html
+Disallow: /mansap/reset.html
+
+Sitemap: https://aldik1910.github.io/mansap/sitemap.xml

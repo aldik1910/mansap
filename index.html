@@ -9,6 +9,8 @@
 <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0f121c">
+<link rel="canonical" href="https://aldik1910.github.io/mansap/">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mansap">
 <meta property="og:locale" content="ru_RU">
@@ -255,9 +257,12 @@ dialog::backdrop{background:rgba(8,6,10,.72)}
 .toast a{font-weight:700}
 body{padding-bottom:24px}
 @media(prefers-reduced-motion:no-preference){.task,.btn,.tpl{transition:transform .15s,border-color .15s}.btn:hover,.tpl:hover{transform:translateY(-2px)}}
+.skip{position:absolute;left:-999px;top:10px;z-index:60;background:var(--lime);color:var(--dark);padding:12px 18px;border-radius:14px;font-weight:600;text-decoration:none}.skip:focus{left:10px}
+main:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Перейти к содержимому</a>
 
 <header class="nav"><div class="wrap">
   <a class="logo" id="logo" href="#home"><i>m</i>Mansap</a>
@@ -266,7 +271,7 @@ body{padding-bottom:24px}
   <button class="who" id="who">Войти</button>
 </div></header>
 
-<main>
+<main id="main" tabindex="-1">
 <!-- HOME -->
 <section class="view" id="v-home">
   <div class="wrap">
@@ -372,21 +377,21 @@ body{padding-bottom:24px}
   <div class="band" style="padding-top:0"><div class="wrap">
     <div class="money">
       <div class="card c-lime"><h2>Студентам — <em>бесплатно</em></h2><p style="font-size:18px">Откликайтесь на любые задания, собирайте отзывы и прикладывайте ссылку на портфолио к резюме на hh.kz.</p><a class="btn lav" href="#tasks" style="align-self:start">Смотреть задания</a></div>
-      <div class="card c-s"><h2>Бизнесу — <em>первое</em> задание бесплатно</h2><p class="mut" style="font-size:18px">Попробуйте без риска. Дальше платите за каждое задание, берите пакет со скидкой или подключите подписку, если задач много.</p><a class="btn" href="#create" style="align-self:start">Разместить задание</a></div>
+      <div class="card c-s"><h2>Бизнесу — <em>первое</em> задание бесплатно</h2><p class="mut" style="font-size:18px">Сейчас все задания бесплатны. Платные тарифы появятся позже, а первое задание останется бесплатным.</p><a class="btn" href="#create" style="align-self:start">Разместить задание</a></div>
     </div>
-    <div class="head" style="margin:56px 0 0" id="prices"><h2>Тарифы для <em>компаний</em></h2><p>Цены примерные: уточняем их в интервью с владельцами бизнеса в Казахстане.</p></div>
+    <div class="head" style="margin:56px 0 0" id="prices"><h2>Тарифы для <em>компаний</em></h2><p>Сейчас все задания бесплатны. Платные тарифы появятся позже.</p></div>
     <div class="plans">
       <div class="card c-lime"><h3>Первое задание</h3><span class="price">0 ₸</span><ul><li>любой шаблон из библиотеки</li><li>оценка по чек-листу</li><li>без привязки карты</li></ul><a class="btn lav sm" href="#create">Попробовать</a></div>
-      <div class="card c-s"><h3>Одно задание</h3><span class="price">3 000 ₸</span><ul class="mut"><li>оплата за каждое размещение</li><li>задание в ленте до конца срока</li><li>все решения и отзывы в кабинете</li></ul><a class="btn ghost sm" href="#create">Разместить</a></div>
-      <div class="card c-lav"><div class="row" style="justify-content:space-between"><h3>Пакет из 5</h3><span class="pill org">−20%</span></div><span class="price">12 000 ₸</span><ul><li>5 заданий вместо 15 000 ₸</li><li>2 400 ₸ за одно задание</li><li>используйте в течение 3 месяцев</li></ul><a class="btn lav sm" href="#create">Взять пакет</a></div>
-      <div class="card c-org"><div class="row" style="justify-content:space-between"><h3>Подписка</h3><span class="pill lime">Выгодно</span></div><span class="price">20 000 ₸<span style="display:block;font-size:16px;font-weight:600;letter-spacing:0;margin-top:6px">в месяц</span></span><ul><li>безлимит заданий</li><li>приоритет в ленте студентов</li><li>статистика: отклики, оценки, лучшие студенты</li></ul><a class="btn sm" href="#create">Подключить</a></div>
+      <div class="card c-s"><h3>Одно задание</h3><span class="price">3 000 ₸</span><ul class="mut"><li>оплата за каждое размещение</li><li>задание в ленте до конца срока</li><li>все решения и отзывы в кабинете</li></ul><a class="btn ghost sm" href="https://t.me/magnus1910?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%82%D0%B0%D1%80%D0%B8%D1%84%20%C2%AB%D0%9E%D0%B4%D0%BD%D0%BE%20%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%C2%BB" target="_blank" rel="noopener">Оставить заявку</a></div>
+      <div class="card c-lav"><div class="row" style="justify-content:space-between"><h3>Пакет из 5</h3><span class="pill org">−20%</span></div><span class="price">12 000 ₸</span><ul><li>5 заданий вместо 15 000 ₸</li><li>2 400 ₸ за одно задание</li><li>используйте в течение 3 месяцев</li></ul><a class="btn lav sm" href="https://t.me/magnus1910?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%82%D0%B0%D1%80%D0%B8%D1%84%20%C2%AB%D0%9F%D0%B0%D0%BA%D0%B5%D1%82%20%D0%B8%D0%B7%205%C2%BB" target="_blank" rel="noopener">Оставить заявку</a></div>
+      <div class="card c-org"><div class="row" style="justify-content:space-between"><h3>Подписка</h3><span class="pill lime">Выгодно</span></div><span class="price">20 000 ₸<span style="display:block;font-size:16px;font-weight:600;letter-spacing:0;margin-top:6px">в месяц</span></span><ul><li>безлимит заданий</li><li>приоритет в ленте студентов</li><li>статистика: отклики, оценки, лучшие студенты</li></ul><a class="btn sm" href="https://t.me/magnus1910?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%82%D0%B0%D1%80%D0%B8%D1%84%20%C2%AB%D0%9F%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B0%C2%BB" target="_blank" rel="noopener">Оставить заявку</a></div>
     </div>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap" style="max-width:900px">
     <h2 style="margin-bottom:24px" id="faq">Частые вопросы</h2>
     <details><summary>Зачем бизнесу тратить время на студентов?</summary><p>Задание создаётся из шаблона за 5 минут, а взамен компания получает несколько вариантов работы и выбирает лучший.</p></details>
-    <details><summary>Сколько это стоит бизнесу?</summary><p>Первое задание бесплатно. Дальше — оплата за каждое задание, пакет из 5 заданий со скидкой или месячная подписка: безлимит заданий, приоритет в ленте и статистика.</p></details>
+    <details><summary>Сколько это стоит бизнесу?</summary><p>Сейчас размещение заданий бесплатное. Позже появятся платные тарифы: оплата за задание, пакет из 5 со скидкой и подписка. Первое задание останется бесплатным. Если тариф интересен уже сейчас, оставьте заявку в Telegram.</p></details>
     <details><summary>Это не бесплатный труд?</summary><p>Задания короткие, на несколько часов. Победитель получает оплату или стажировку, а все участники — отзыв организации и кейс в портфолио. Невыбранные работы остаются у авторов: организация не может их использовать.</p></details>
     <details><summary>Кому принадлежат работы?</summary><p>Каждая работа принадлежит студенту, который её сделал. Права на решение победителя переходят организации только после того, как она выдала награду. Остальные работы организация не может публиковать или использовать без отдельной договорённости и оплаты автору. Все работы студент может показывать в своём портфолио.</p></details>
     <details><summary>Как проверяется качество?</summary><p>Чек-лист оценки в каждом шаблоне и отзыв организации к каждой работе. Если организация публикует фейковые задания, мы блокируем её.</p></details>
@@ -638,7 +643,7 @@ function renderCreate(){
   const n=S.user?.role==='company'?S.tasks.filter(t=>t.coId===S.user.id).length:0;
   const wait=S.user?.role==='company'&&S.user.approved===false;
   $('c-wait').hidden=!wait;$('c-go').disabled=wait;
-  $('c-cost').innerHTML=n?`Размещение: 3 000 ₸, или 1 задание из пакета, или бесплатно по подписке. <a href="#home" data-prices>Тарифы</a>`:'Ваше первое задание — бесплатно';
+  $('c-cost').innerHTML=n?'Сейчас размещение бесплатное':'Ваше первое задание — бесплатно';
 }
 function renderCabinet(){
   const u=S.user;
@@ -915,6 +920,7 @@ try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e)
 $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();$('main').scrollIntoView()});
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
 // Свежие данные: при открытии страницы и при возвращении на вкладку.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
