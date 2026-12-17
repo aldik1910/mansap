@@ -97,6 +97,35 @@ button{cursor:pointer}
 .big{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;letter-spacing:-.04em}
 .h-row .card{min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .h-row p{font-size:17px;font-weight:500}
+.pc{position:relative;z-index:1;display:grid;justify-items:center;gap:16px;width:min(290px,100%)}
+.pc .phone{width:100%}
+.isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:99px;background:#0e0c11;z-index:2}
+.pcv{padding:0;overflow:hidden;aspect-ratio:266/540;display:block}
+.pct{display:flex;height:100%;transition:transform .6s cubic-bezier(.65,0,.25,1)}
+.pcs{flex:0 0 100%;padding:44px 14px 18px;display:flex;flex-direction:column;gap:10px;transition:opacity .6s}
+.pcs[aria-hidden=true]{opacity:.35}
+.pcs .k{font-size:12px;color:var(--mut)}.pcs .c-lime .k,.pcs .c-lav .k{color:var(--dark)}
+.pcs .ex{margin-top:auto;text-align:center}
+.mt{background:var(--s1)}
+.pill.sm{padding:3px 10px;font-size:12px}
+.fld{font-size:13px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.score{background:linear-gradient(160deg,var(--lime),var(--lav));color:var(--dark);justify-items:center;text-align:center;padding:16px 14px}
+.score .num{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.chk li{display:flex;gap:8px;align-items:center}
+.chk li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:var(--lime);color:var(--dark);display:grid;place-items:center;font-size:12px;font-weight:800}
+.pfh{display:flex;gap:10px;align-items:center}.pfh b{display:block;font-size:16px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-weight:700}
+.pcn{display:flex;align-items:center;gap:10px}
+.pcp{width:44px;height:44px;border-radius:50%;border:0;background:var(--dark);color:#f4f0f8;display:grid;place-items:center}
+.pcp svg{width:18px;height:18px}.pcp .pl{display:none}.pc.paused .pcp .pl{display:block}.pc.paused .pcp .ps{display:none}
+.pcd{display:flex;gap:2px}
+.pcd button{width:28px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pcd button::after{content:"";width:10px;height:10px;border-radius:99px;background:rgba(24,19,31,.35);transition:width .3s,background .3s}
+.pcd button[aria-current=true]::after{width:24px;background:var(--dark)}
+.pcp:focus-visible,.pcd button:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
+@media(max-width:560px){.h-phone{padding-top:72px}.h-phone .stk{top:22px!important;bottom:auto!important;font-size:13px;padding:6px 12px}.h-phone .s1{left:16px!important}.h-phone .s3{left:50%!important;margin-left:-48px}.h-phone .s2{right:14px!important}}
+@media(prefers-reduced-motion:reduce){.pct,.pcs,.pcd button::after{transition:none}}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.h-main,.h-phone{min-height:0}.h-row{grid-template-columns:1fr}}
 
 /* sections */
@@ -243,25 +272,52 @@ body{padding-bottom:24px}
         </div>
       </div>
       <div class="card c-lav h-phone">
-        <span class="stk" style="background:var(--lime);color:var(--dark);top:30px;left:22px;transform:rotate(-10deg)">SMM</span>
-        <span class="stk" style="background:var(--org);color:#fff;top:110px;right:18px;transform:rotate(12deg)">Без резюме</span>
-        <span class="stk" style="background:var(--dark);color:#f4f0f8;bottom:40px;left:18px;transform:rotate(8deg)">Казахстан</span>
-        <div class="phone"><div class="scr">
-          <div class="top"><span>Mansap</span><span>Задание</span></div>
-          <div class="mini c-lime" style="color:var(--dark)">
-            <span style="font-size:13px;font-weight:600">Пример · кофейня · SMM</span>
-            <b>3 поста для Instagram к зимнему меню</b>
-            <span style="font-size:13px">15 000 ₸ · до 23 декабря</span>
+        <span class="stk s1" style="background:var(--lime);color:var(--dark);top:30px;left:22px;transform:rotate(-10deg)">SMM</span>
+        <span class="stk s2" style="background:var(--org);color:#fff;top:110px;right:18px;transform:rotate(12deg)">Без резюме</span>
+        <span class="stk s3" style="background:var(--dark);color:#f4f0f8;bottom:40px;left:18px;transform:rotate(8deg)">Казахстан</span>
+        <div class="pc" id="pc" role="region" aria-roledescription="карусель" aria-label="Как выглядит Mansap">
+        <div class="phone"><div class="isl" aria-hidden="true"></div><div class="scr pcv">
+          <div class="pct" id="pct">
+          <div class="pcs" role="group" aria-roledescription="экран" aria-label="1 из 4: лента заданий">
+            <div class="top"><span>Mansap</span><span>Лента</span></div>
+            <div class="row" style="gap:6px"><span class="pill lime sm">Все</span><span class="pill sm">SMM</span><span class="pill sm">Дизайн</span><span class="pill sm">Тексты</span></div>
+            <div class="mini mt"><span class="k">Кофейня · SMM</span><b>3 поста к зимнему меню</b><span class="k">15 000 ₸ · до 23 дек</span></div>
+            <div class="mini mt"><span class="k">Салон красоты · Дизайн</span><b>Логотип и визитка</b><span class="k">Стажировка · до 28 дек</span></div>
+            <div class="mini mt"><span class="k">Магазин одежды · Тексты</span><b>Описания для 10 товаров</b><span class="k">8 000 ₸ · до 30 дек</span></div>
+            <span class="k ex">пример ленты</span>
           </div>
-          <div class="posts"><span style="background:var(--org)"></span><span style="background:var(--lav)"></span><span style="background:var(--s2)"></span></div>
-          <div class="mini" style="background:var(--s1)">
-            <span style="font-size:13px;color:var(--mut)">Так выглядит оценка</span>
-            <span class="stars">★★★★★</span>
-            <span style="font-size:14px">«Посты в нашем стиле, берём все три»</span>
-            <span style="font-size:12px;color:var(--mut)">пример отзыва</span>
+          <div class="pcs" role="group" aria-roledescription="экран" aria-label="2 из 4: задание">
+            <div class="top"><span>Mansap</span><span>Задание</span></div>
+            <div class="mini c-lime" style="color:var(--dark)">
+              <span style="font-size:13px;font-weight:600">Пример · кофейня · SMM</span>
+              <b>3 поста для Instagram к зимнему меню</b>
+              <span style="font-size:13px">15 000 ₸ · до 23 декабря</span>
+            </div>
+            <div class="posts"><span style="background:var(--org)"></span><span style="background:var(--lav)"></span><span style="background:var(--s2)"></span></div>
+            <div class="mini mt"><span class="k">Ваше решение</span><span class="fld">https://drive.google.com/…</span></div>
+            <div class="btn sm" style="width:100%">Отправить решение</div>
           </div>
-          <div class="btn sm" style="width:100%">Решение в портфолио</div>
+          <div class="pcs" role="group" aria-roledescription="экран" aria-label="3 из 4: оценка от компании">
+            <div class="top"><span>Mansap</span><span>Оценка</span></div>
+            <div class="mini score"><span style="font-size:13px;font-weight:600">Оценка компании</span><span class="num">4.8</span><span style="font-size:13px">из 5 · пример</span></div>
+            <ul class="chk"><li>Посты в стиле кофейни</li><li>Есть призыв к действию</li><li>Тексты без ошибок</li><li>Сдано вовремя</li></ul>
+            <div class="mini mt"><span class="stars">★★★★★</span><span style="font-size:14px">«Посты в нашем стиле, берём все три»</span><span class="pill org sm" style="justify-self:start">Победитель</span></div>
+          </div>
+          <div class="pcs" role="group" aria-roledescription="экран" aria-label="4 из 4: портфолио студента">
+            <div class="top"><span>Mansap</span><span>Портфолио</span></div>
+            <div class="pfh"><span class="av">АС</span><span><b>Айгерим С.</b><span class="k">2 курс · маркетинг</span></span></div>
+            <div class="mini c-lav" style="color:var(--dark)"><span style="font-size:13px;font-weight:600">SMM · Победитель</span><b>3 поста для кофейни</b><span style="font-size:13px">★ 4.8 · отзыв компании</span></div>
+            <div class="mini mt"><span class="k">Дизайн</span><b>Логотип для салона</b><span class="k">★ 4.5</span></div>
+            <div class="btn sm ghost" style="width:100%">Поделиться ссылкой</div>
+            <span class="k ex">пример портфолио</span>
+          </div>
+          </div>
         </div></div>
+        <div class="pcn">
+          <button class="pcp" id="pcp" type="button" aria-label="Остановить показ"><svg class="ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+          <div class="pcd" id="pcd"><button type="button" aria-label="Лента заданий"></button><button type="button" aria-label="Задание"></button><button type="button" aria-label="Оценка"></button><button type="button" aria-label="Портфолио"></button></div>
+        </div>
+        </div>
       </div>
       <div class="h-row">
         <div class="card c-lime"><span class="big">5 минут</span><p>чтобы создать задание из шаблона: меняете пару строк о своём бизнесе</p></div>
@@ -855,6 +911,28 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 render();
 sync(true);
 }
+// Карусель экранов в телефоне на главной
+(()=>{
+  const pc=document.getElementById('pc');if(!pc)return;
+  const track=document.getElementById('pct'),slides=[...track.children],dots=[...document.getElementById('pcd').children],btn=document.getElementById('pcp');
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  let i=0,timer=null,paused=still.matches,hover=false;
+  const go=n=>{i=(n+slides.length)%slides.length;track.style.transform='translateX('+(-100*i)+'%)';
+    slides.forEach((s,k)=>{const on=k===i;s.setAttribute('aria-hidden',on?'false':'true');s.inert=!on});
+    dots.forEach((d,k)=>d.setAttribute('aria-current',k===i?'true':'false'))};
+  const tick=()=>{clearInterval(timer);timer=null;if(!paused&&!hover&&!document.hidden)timer=setInterval(()=>go(i+1),3800)};
+  const setPaused=v=>{paused=v;pc.classList.toggle('paused',v);btn.setAttribute('aria-label',v?'Запустить показ':'Остановить показ');tick()};
+  btn.onclick=()=>setPaused(!paused);
+  dots.forEach((d,k)=>d.onclick=()=>{go(k);tick()});
+  pc.addEventListener('mouseenter',()=>{hover=true;tick()});pc.addEventListener('mouseleave',()=>{hover=false;tick()});
+  pc.addEventListener('focusin',()=>{hover=true;tick()});pc.addEventListener('focusout',e=>{if(!pc.contains(e.relatedTarget)){hover=false;tick()}});
+  document.addEventListener('visibilitychange',tick);
+  let x0=null;const v=pc.querySelector('.pcv');
+  v.addEventListener('pointerdown',e=>{x0=e.clientX});
+  v.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));tick()}});
+  go(0);setPaused(paused);
+})();
+
 </script>
 </body>
 </html>
