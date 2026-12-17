@@ -783,6 +783,7 @@ function login(role,mode){
       ${up?`<div class="checks consent"><label><input type="checkbox" id="l-consent" required><span>Я соглашаюсь на сбор и обработку моих персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.<span id="l-minor" ${co?'hidden':''}>${minor}</span></span></label></div>`:''}
       <p class="err" id="l-err" role="alert" hidden></p>
       <button class="btn" type="submit" id="l-go">${up?'Зарегистрироваться':'Войти'}</button>
+      ${up?'':'<a class="mut" href="reset.html" style="justify-self:start">Забыли пароль?</a>'}
     </form>
     <p class="mut" style="margin:0">${up?'Уже есть аккаунт?':'Ещё нет аккаунта?'} <button type="button" class="swap" data-swap="${up?'signin':'signup'}">${up?'Войти':'Зарегистрироваться'}</button></p>`}`;
   $('dlg').dataset.cur='';
