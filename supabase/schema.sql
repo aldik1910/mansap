@@ -5,7 +5,7 @@
 -- Кто что может (проверяет сама база, а не сайт):
 --   гость       — видит задания и публичные портфолио;
 --   студент     — сдаёт решения на открытые задания (одно на задание), видит только свои решения;
---   организация — после проверки (approved) размещает задания, видит и оценивает решения на свои задания,
+--   организация — сразу после регистрации размещает задания (approved = false блокирует её), видит и оценивает решения на свои задания,
 --                 видит имена студентов, приславших ей решения. Почты студентов не видит никто.
 
 create schema if not exists private;
@@ -24,13 +24,13 @@ create table public.profiles (
   role text not null check (role in ('student', 'company')),
   name text not null check (char_length(name) between 1 and 120),
   study text check (study is null or char_length(study) <= 200),
-  approved boolean not null default false,
+  approved boolean not null default true,
   consent_at timestamptz,
   consent_version text,
   notified_admin_at timestamptz,
   created_at timestamptz not null default now()
 );
-comment on column public.profiles.approved is 'Для организаций: впишите true после проверки, тогда она сможет размещать задания';
+comment on column public.profiles.approved is 'Для организаций: true — может размещать задания (по умолчанию), false — заблокирована';
 
 -- Профиль создаётся сам при регистрации, из данных формы.
 create or replace function public.handle_new_user() returns trigger
@@ -230,9 +230,9 @@ begin
       where id = me and role = 'company' and notified_admin_at is null returning * into p;
     if p.id is null then return null; end if;
     return jsonb_build_object('to', addr,
-      'subject', 'Mansap: новая организация «' || p.name || '» ждёт проверки',
+      'subject', 'Mansap: зарегистрировалась организация «' || p.name || '»',
       'body', 'Зарегистрировалась организация «' || p.name || '» (' || (select email from auth.users where id = me) || ').'
-        || E'\n\nЧтобы она могла размещать задания, откройте в Supabase таблицу profiles и поставьте approved = true.');
+        || E'\n\nОна уже может размещать задания. Если это фейк, откройте в Supabase таблицу profiles и поставьте approved = false.');
   end if;
   return null;
 end $$;
