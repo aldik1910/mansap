@@ -25,3 +25,18 @@
 
 /* Вторая тема: те же имена, другие значения */
 /* html[data-theme="second"] { --mansap-dark-600: R G B; ... } */
+
+/* ===== Роли цветов (используются на сайте) =====
+   Мятный — всё студенческое, янтарный — бизнес, тарифы и награды,
+   красный — только ошибки, удаление и бейдж скидки. */
+:root{
+  --bg:#0f121c;--band:#131826;--s1:#161b28;--s2:#1e2433;--line:#2a3242;--ink:#f3f4f8;--mut:#9ba3b4;
+  --accent-student:#2dd4aa;--accent-business:#f2c14e;--danger:#fc4830;--on-accent:#0b0e16;
+  --accent-student-soft:rgba(45,212,170,.14);--accent-business-soft:rgba(242,193,78,.14);
+  --accent-student-text:#2dd4aa;--accent-business-text:#f2c14e;--danger-text:#ff7a63;--focus:#2dd4aa;
+}
+:root.light{
+  --bg:#f7f5f0;--band:#efebe3;--s1:#ffffff;--s2:#f1eee7;--line:#e2ddd2;--ink:#141823;--mut:#5b6170;
+  --accent-student-soft:rgba(45,212,170,.18);--accent-business-soft:rgba(242,193,78,.22);
+  --accent-student-text:#0c6e54;--accent-business-text:#875800;--danger-text:#b8321b;--focus:#0c6e54;
+}
