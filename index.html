@@ -1138,7 +1138,7 @@ sync(true);
   const pc=document.getElementById('pc');if(!pc)return;
   const slides=[...pc.querySelectorAll('.pcs')],dots=[...document.getElementById('pcd').children],btn=document.getElementById('pcp');
   const M=window.MOTION;let i=-1,timer=null,paused=!M,hover=false,run=0;
-  const later=(ms,fn,id)=>setTimeout(()=>{if(id===run)fn()},ms);
+  const later=(ms,fn,id)=>setTimeout(()=>{if(id===run)fn()},ms*.5); // сценки вдвое быстрее, чтобы успеть за 1,3 с
   // Сценки внутри экранов
   const scene=(s,id)=>{
     const ins=[...s.querySelectorAll('.slide-in')];ins.forEach(e=>e.classList.remove('on'));ins.forEach((e,k)=>later(120+k*140,()=>e.classList.add('on'),id));
@@ -1148,14 +1148,14 @@ sync(true);
     const num=s.querySelector('[data-to]');if(num){const li=[...s.querySelectorAll('.chk li')],st=[...s.querySelectorAll('.mstars .i')],w=s.querySelector('.winb');
       li.forEach(e=>e.classList.remove('on'));st.forEach(e=>e.classList.remove('on'));w.classList.remove('on');num.textContent='0';
       li.forEach((e,k)=>later(200+k*150,()=>e.classList.add('on'),id));
-      const t0=200+li.length*150;later(t0,()=>{const a=performance.now();const f=t=>{if(id!==run)return;const k=Math.min(1,(t-a)/500);num.textContent=(4.8*k).toFixed(1);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);later(600,()=>num.textContent='4.8',id)},id);
+      const t0=200+li.length*150;later(t0,()=>{const a=performance.now();const f=t=>{if(id!==run)return;const k=Math.min(1,(t-a)/250);num.textContent=(4.8*k).toFixed(1);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);later(600,()=>num.textContent='4.8',id)},id);
       st.forEach((e,k)=>later(t0+k*80,()=>e.classList.add('on'),id));later(t0+600,()=>w.classList.add('on'),id)}
   };
   const go=n=>{n=(n+slides.length)%slides.length;if(n===i)return;const old=slides[i];i=n;run++;
     slides.forEach((s,k)=>{const on=k===i;s.classList.toggle('on',on);s.classList.toggle('out',s===old);s.setAttribute('aria-hidden',on?'false':'true');s.inert=!on});
     if(old)setTimeout(()=>old.classList.remove('out'),360);
     dots.forEach((d,k)=>d.setAttribute('aria-current',k===i?'true':'false'));if(M)scene(slides[i],run)};
-  const tick=()=>{clearInterval(timer);timer=null;if(!paused&&!hover&&!document.hidden)timer=setInterval(()=>go(i+1),3200)};
+  const tick=()=>{clearInterval(timer);timer=null;if(!paused&&!hover&&!document.hidden)timer=setInterval(()=>go(i+1),1300)};
   const setPaused=v=>{paused=v;pc.classList.toggle('paused',v);btn.setAttribute('aria-label',v?'Запустить показ':'Остановить показ');tick()};
   btn.onclick=()=>setPaused(!paused);
   dots.forEach((d,k)=>d.onclick=()=>{go(k);tick()});
