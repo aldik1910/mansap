@@ -228,19 +228,25 @@ main:focus{outline:none}
 @media(max-width:600px){.tgrid{grid-template-columns:1fr}}
 .tgrid.compact{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .tplc,.task{position:relative;display:flex;flex-direction:column;gap:12px;padding:24px 22px 22px;border-radius:24px;border:1px solid var(--line);background:var(--s1);color:var(--ink);text-align:left;width:100%;box-shadow:var(--card-shadow);transition:transform .2s var(--ease)}
-.tplc::before,.task::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--dc)}
-.tplc::after,.task::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--dc);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
-.tplc:hover,.task:hover{transform:translateY(-4px)}
+.tplc::before,.task::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--dc);transform-origin:top;transition:transform .3s var(--ease)}
+.tplc::after,.task::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--dc),0 24px 48px -20px var(--dc);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.tplc:hover,.task:hover,.motion .tgrid>.rv.in:hover,.motion .tasks>.rv.in:hover{transform:translateY(-8px) scale(1.02)}
 .tplc:hover::after,.task:hover::after,.tplc.sel::after{opacity:1}
-.tplc:active,.task:active{transform:translateY(-2px) scale(.99)}
+.tplc:hover::before,.task:hover::before{transform:scaleY(2)}
+.tplc:active,.task:active,.motion .tgrid>.rv.in:active,.motion .tasks>.rv.in:active{transform:translateY(-3px) scale(.99)}
+.tplc .ico,.task .ico{transition:transform .3s var(--ease)}
+.tplc:hover .ico,.task:hover .ico{transform:scale(1.18) rotate(-8deg)}
 .tplc .top,.task .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tplc .top>span:first-child,.task .top>span:first-child{display:flex;align-items:center;gap:10px}
 .tplc p,.task p{font-size:16px;color:var(--mut)}
 .tplc .cl{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;margin-top:auto;padding-top:6px}
 .tplc .cl .i{color:var(--dct)}
-.tplc .go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:99px;background:var(--dcs);color:var(--dct);font-weight:600}
-.tplc .go .i{transition:transform .2s var(--ease)}
-.tplc:hover .go .i{transform:translateX(4px)}
+.tplc .go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:99px;background:var(--dcs);color:var(--dct);font-weight:600;transition:background-color .25s var(--ease),color .25s var(--ease)}
+.tplc .go .i{transition:transform .25s var(--ease)}
+.tplc:hover .go{background:var(--dc);color:var(--on-accent)}
+.tplc:hover .go .i{transform:translateX(6px)}
+.task .rew .i{transition:transform .3s var(--ease)}
+.task:hover .rew .i{transform:scale(1.2)}
 .tplc.sel .go{background:var(--dc);color:var(--on-accent)}
 .tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:1000px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -381,6 +387,10 @@ dialog::backdrop{background:var(--backdrop)}
 /* ===== Появление при прокрутке (класс ставит скрипт) ===== */
 .motion .rv{opacity:0;transform:translateY(14px);transition:opacity .35s var(--ease),transform .35s var(--ease);transition-delay:var(--d,0ms)}
 .motion .rv.in{opacity:1;transform:none}
+/* Карточки шаблонов и заданий: появление крупнее и дольше, по очереди */
+.motion .tgrid>.rv,.motion .tasks>.rv{transform:translateY(44px) scale(.92);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d,0ms) * 1.6)}
+.motion .tgrid>.rv.in,.motion .tasks>.rv.in{transform:none}
+.motion .tgrid>.rv.done,.motion .tasks>.rv.done{transition:transform .3s var(--ease),opacity .3s var(--ease)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation:none!important}
   .pcs{transform:none!important}
@@ -737,7 +747,7 @@ function renderHome(){
   const real=S.tasks.filter(t=>!t.closed).slice(-3).reverse();
   const open=loaded&&real.length<3?real.concat(EXAMPLES.slice(0,3-real.length)):real;
   $('home-tasks').innerHTML=open.length?open.map(taskCard).join(''):waiting();
-  if(loaded){window.reveal?.($('home-tpl'));window.reveal?.($('home-tasks'))}
+  window.reveal?.($('home-tpl'));if(open.length)window.reveal?.($('home-tasks'))
 }
 function renderFeed(){
   $('filters').innerHTML=DIRS.map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}" aria-pressed="${d===filter}">${DIR[d]?ic(DIR[d].i,'s16'):''}${d}</button>`).join('');
@@ -1048,16 +1058,22 @@ sync(true);
 // ---------- движение: появление, шапка, счётчики, FAQ, дорожки, конфетти ----------
 (()=>{
   const M=window.MOTION,vh=()=>innerHeight;
-  // Появление при прокрутке: один раз, подъём 14px, шаг 60 мс, в очереди не больше 6.
-  const io=M&&'IntersectionObserver' in window?new IntersectionObserver(es=>{
-    let k=0;es.filter(e=>e.isIntersecting).forEach(e=>{const el=e.target;el.style.setProperty('--d',Math.min(k++,5)*60+'ms');el.classList.add('in');io.unobserve(el);el.addEventListener('transitionend',()=>el.style.removeProperty('--d'),{once:true})});
+  // Появление при прокрутке: подъём 14px, шаг 60 мс, в очереди не больше 6.
+  // Повторяется каждый раз, когда блок снова попадает на экран: когда он целиком ушёл с экрана, анимация сбрасывается.
+  const IO='IntersectionObserver' in window;
+  const io=M&&IO?new IntersectionObserver(es=>{
+    let k=0;es.filter(e=>e.isIntersecting&&!e.target.classList.contains('in')).forEach(e=>{const el=e.target;el.style.setProperty('--d',Math.min(k++,5)*60+'ms');el.classList.add('in');const end=ev=>{if(ev.target!==el||ev.pseudoElement)return;el.removeEventListener('transitionend',end);el.style.removeProperty('--d');if(el.classList.contains('in'))el.classList.add('done')};el.addEventListener('transitionend',end)});
   },{rootMargin:'0px 0px -8% 0px'}):null;
-  const watch=el=>{if(!io){el.classList.add('in');return}io.observe(el)};
+  const out=M&&IO?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)e.target.classList.remove('in','done')})):null;
+  const watch=el=>{if(!io){el.classList.add('in');return}io.observe(el);out.observe(el)};
   document.querySelectorAll('.rv').forEach(watch);
   // Карточки, которые рисует скрипт: анимируем только при первом заполнении блока.
-  window.reveal=box=>{if(!box||box.dataset.rvd)return;box.dataset.rvd='1';if(!io)return;[...box.children].forEach(c=>{c.classList.add('rv');watch(c)})};
+  // Вызывается после каждой отрисовки блока: новые карточки тоже анимируются, а уже видимые на экране не мигают.
+  window.reveal=box=>{if(!box||!io)return;const r=box.getBoundingClientRect(),seen=r.top<innerHeight&&r.bottom>0;
+    [...box.children].forEach(c=>{if(c.classList.contains('rv'))return;c.classList.add('rv');if(seen&&box.dataset.rvd)c.classList.add('in','done');watch(c)});box.dataset.rvd='1'};
+  ['home-tpl','home-tasks'].forEach(id=>window.reveal(document.getElementById(id)));
   // Счётчики чисел в блоке выгод: 800 мс.
-  const cnt=M&&io?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cnt.unobserve(e.target);const el=e.target,to=+el.dataset.count,t0=performance.now();
+  const cnt=M&&io?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.count,t0=performance.now();
     const f=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f);setTimeout(()=>el.textContent=to,900)}),{threshold:.6}):null;
   if(cnt)document.querySelectorAll('[data-count]').forEach(el=>cnt.observe(el));
   // Шапка: компактнее и с тенью при прокрутке вниз.
@@ -1066,6 +1082,7 @@ sync(true);
   // Дорожки «Как это работает»: линия прорисовывается, шаги загораются по очереди.
   const tr=[...document.querySelectorAll('.track')];
   const tracks=()=>tr.forEach(t=>{const r=t.getBoundingClientRect();if(!r.height)return;const line=vh()*.72;
+    if(r.bottom<0||r.top>vh()){t.style.setProperty('--p',0);t.querySelectorAll('.step.lit').forEach(st=>st.classList.remove('lit'));return}
     const p=Math.max(+t.style.getPropertyValue('--p')||0,Math.min(1,(line-r.top)/r.height));t.style.setProperty('--p',p.toFixed(3));
     t.querySelectorAll('.step').forEach(st=>{if(st.getBoundingClientRect().top+22<line)st.classList.add('lit')})});
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();if(M)tracks();
