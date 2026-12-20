@@ -117,7 +117,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'—';
-const TPL={smm:'SMM',logo:'Дизайн',site:'Сайт',table:'Таблицы',text:'Тексты',photo:'Фото'};
+const TPL={smm:'SMM',logo:'Дизайн',site:'Сайт',table:'Таблицы',text:'Тексты',photo:'Фото',own:'Своё задание'};
 const RW={money:'Оплата',intern:'Стажировка',review:'Отзыв'};
 let D={over:null,users:[],tasks:[],subs:[]},tab='over',toastT;
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)};

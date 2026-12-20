@@ -327,6 +327,7 @@ input[type=checkbox]{accent-color:var(--accent-student)}
 .cookie p{margin:0;color:var(--mut)}
 .cookie .btn{flex:none}
 @media(max-width:600px){.cookie{flex-direction:column;align-items:stretch}}
+.own{border:0;margin:0;padding:0;min-width:0;display:grid;gap:14px}
 .create{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.create{grid-template-columns:1fr}}
 .create ul,.ticks ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
@@ -407,6 +408,22 @@ dialog::backdrop{background:var(--backdrop)}
 .money .card:hover .btn .i{transform:scale(1.2) rotate(-8deg)}
 .money h2 em{display:inline-block;transition:transform .3s var(--ease)}
 .money .card:hover h2 em{transform:translateX(6px)}
+/* Первый экран и блок выгод: та же реакция на наведение, что у тарифов */
+.ben,.h-main{overflow:visible;--glow:var(--dc,var(--accent-student));transition:transform .3s var(--ease)}
+.ben{align-content:start}
+.ben::after,.h-main::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--glow),0 26px 50px -22px var(--glow);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.ben:hover,.motion .h-row>.rv.in:hover{transform:translateY(-8px) scale(1.02)}
+.h-main:hover{transform:translateY(-4px)}
+.ben:hover::after,.h-main:hover::after{opacity:1}
+.motion .h-row>.rv{transform:translateY(44px) scale(.92);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d,0ms) * 1.6)}
+.motion .h-row>.rv.in{transform:none}
+.motion .h-row>.rv.done{transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.ben .ico,.ben .big{transition:transform .3s var(--ease)}
+.ben .big{transform-origin:left center}
+.ben:hover .ico{transform:scale(1.18) rotate(-8deg)}
+.ben:hover .big{transform:scale(1.06)}
+.h-main h1 em{transition:color .3s var(--ease)}
+.h-main:hover h1 em{color:var(--accent-student-text)}
 /* Карточки шаблонов и заданий: появление крупнее и дольше, по очереди */
 .motion .tgrid>.rv,.motion .tasks>.rv{transform:translateY(44px) scale(.92);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d,0ms) * 1.6)}
 .motion .tgrid>.rv.in,.motion .tasks>.rv.in{transform:none}
@@ -545,11 +562,17 @@ dialog::backdrop{background:var(--backdrop)}
 
 <!-- CREATE -->
 <section class="view" id="v-create"><div class="wrap">
-  <div class="vhead"><h2>Новое задание <em>из шаблона</em></h2><p>Выберите шаблон и добавьте пару строк о своём бизнесе. Чек-лист оценки уже готов.</p></div>
+  <div class="vhead"><h2>Новое <em>задание</em></h2><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
   <div class="create">
     <div class="tgrid compact" id="c-tpl"></div>
     <form class="panel form" id="c-form">
       <h3 id="c-title">Шаблон не выбран</h3>
+      <fieldset class="own" id="c-own" hidden disabled>
+        <label>Название задания<input id="c-name" required maxlength="120" placeholder="Например, афиша для открытия"></label>
+        <label>Направление<select id="c-dir"><option>SMM</option><option>Дизайн</option><option>Сайт</option><option>Таблицы</option><option>Тексты</option><option>Фото</option><option selected>Другое</option></select></label>
+        <label>Что нужно получить<textarea id="c-res" required maxlength="500" placeholder="Например, афиша А3 в PDF и версия для Instagram"></textarea></label>
+        <label>Чек-лист оценки<textarea id="c-crit" required aria-describedby="c-crit-h" placeholder="Есть дата и адрес&#10;Читается издалека&#10;В цветах бренда"></textarea><span class="mut" id="c-crit-h" style="font-weight:400">Каждый пункт с новой строки, от 2 до 8. По ним вы оцените решения.</span></label>
+      </fieldset>
       <label>Название бизнеса<input id="c-co" required placeholder="Например, кофейня «Уют»"></label>
       <label>О бизнесе и задаче<textarea id="c-about" required placeholder="Кто вы, для кого работаете, что важно учесть"></textarea></label>
       <div class="two">
@@ -557,7 +580,7 @@ dialog::backdrop{background:var(--backdrop)}
         <label>Награда<select id="c-rw"><option value="money">Оплата</option><option value="intern">Стажировка</option><option value="review">Отзыв и кейс</option></select></label>
       </div>
       <label id="c-amt-l">Сумма победителю, ₸<input type="number" id="c-amt" min="1000" step="500" value="10000"></label>
-      <div><span class="mut" style="font-size:15px">Чек-лист оценки</span><ul id="c-checks"></ul></div>
+      <div id="c-checks-w"><span class="mut" style="font-size:15px">Чек-лист оценки</span><ul id="c-checks"></ul></div>
       <p id="c-wait" class="note tone-biz" role="status" hidden>Размещение заданий для вашей организации приостановлено. Если это ошибка, напишите нам в Telegram @magnus1910.</p>
       <p class="mut" style="font-size:15px;margin:0">Публикуя задание, вы соглашаетесь: права на решение победителя переходят вам после выдачи награды, остальные работы остаются у авторов, и использовать их без согласия и оплаты нельзя.</p>
       <p id="c-cost" class="note tone-biz"></p>
@@ -616,9 +639,9 @@ const EXAMPLES=[
   {id:'ex5',tpl:'photo',co:'Пекарня (пример)',about:'Сфотографировать 12 позиций витрины для меню доставки, на светлом фоне.',dl:'',rw:'money',amt:12000},
   {id:'ex6',tpl:'site',co:'Стоматология (пример)',about:'Сайт-визитка: услуги, цены, адрес на карте и кнопка записи в WhatsApp.',dl:'',rw:'intern'}
 ].map(t=>({...t,ex:true,n:0,closed:false}));
-const DIRS=['Все','SMM','Дизайн','Сайт','Таблицы','Тексты','Фото'];
+const DIRS=['Все','SMM','Дизайн','Сайт','Таблицы','Тексты','Фото','Другое'];
 // Направления: цвет (stu — мятный, biz — янтарный) и иконка. Красный только для ошибок, удаления и скидки.
-const DIR={SMM:{c:'stu',i:'megaphone'},'Дизайн':{c:'biz',i:'palette'},'Сайт':{c:'stu',i:'globe'},'Таблицы':{c:'biz',i:'table'},'Тексты':{c:'stu',i:'file-text'},'Фото':{c:'biz',i:'camera'}};
+const DIR={SMM:{c:'stu',i:'megaphone'},'Дизайн':{c:'biz',i:'palette'},'Сайт':{c:'stu',i:'globe'},'Таблицы':{c:'biz',i:'table'},'Тексты':{c:'stu',i:'file-text'},'Фото':{c:'biz',i:'camera'},'Другое':{c:'stu',i:'sparkles'}};
 const RWI={money:'banknote',intern:'briefcase',review:'message-square-text'};
 const ic=(n,c)=>`<svg class="i${c?' '+c:''}" aria-hidden="true"><use href="img/icons.svg#${n}"/></svg>`;
 const dirPill=d=>`<span class="pill tone-${DIR[d].c}">${d}</span>`;
@@ -633,6 +656,8 @@ const fdate=s=>{const [y,m,d]=String(s).split('-').map(Number);return d&&m?d+' '
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
 const tpl=id=>TPL.find(t=>t.id===id)||TPL[0];
+// Описание задания. У своего (tpl = 'own') его написала организация, поэтому текст сразу экранируем.
+const tplOf=t=>t.tpl!=='own'?tpl(t.tpl):{id:'own',dir:t.dir!=='Все'&&DIRS.includes(t.dir)?t.dir:'Другое',title:esc(t.title),res:esc(t.res),checks:(t.criteria||[]).map(c=>esc(c))};
 const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 
 // Состояние: пользователь и последняя копия данных с сервера (для быстрого показа).
@@ -650,6 +675,8 @@ let filter='Все',selTpl='smm',pfId=null,toastT;
 function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
 
 // ---------- связь с сервером ----------
+// Человек пришёл по ссылке из письма: запоминаем до createClient, он сам уберёт ключи из адреса.
+const HASH0=location.hash,fromMail=/access_token=/.test(HASH0)&&/type=signup/.test(HASH0),badLink=/error_code=|error=access_denied/.test(HASH0);
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 // Ошибку Supabase превращаем в ключ из ERR. ctx: что делали (submit, task, eval).
 function fail(e,ctx){
@@ -696,7 +723,7 @@ const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.close
 // Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
 const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const isId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
-const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0});
+const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,dir:t.dir,res:t.res,criteria:t.criteria,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0});
 const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner}:null});
 async function loadUser(session){
   if(!session)return null;
@@ -753,8 +780,19 @@ function tplCard(t,btn){
     <span class="cl">${ic('check','s16')}${n} ${plural(n,'пункт','пункта','пунктов')} в чек-листе</span>
     <span class="go">${btn?(sel?'Выбран':'Выбрать шаблон'):'Использовать шаблон'}${ic(sel?'check':'arrow-right','s16')}</span></button>`;
 }
+// Пункты своего чек-листа: каждый с новой строки.
+const critList=()=>$('c-crit').value.split('\n').map(x=>x.trim()).filter(Boolean);
+const critHtml=a=>a.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('');
+function ownCard(){
+  const sel=selTpl==='own';
+  return `<button type="button" class="tplc tone-stu${sel?' sel':''}" data-tpl="own" aria-pressed="${sel}">
+    <span class="top"><span><span class="ico">${ic('pencil-line')}</span><span class="pill tone-stu">Своё</span></span></span>
+    <h3>С чистого листа</h3><p>Сами придумаете название, результат и чек-лист оценки.</p>
+    <span class="cl">${ic('check','s16')}От 2 до 8 своих пунктов</span>
+    <span class="go">${sel?'Выбрано':'Создать своё'}${ic(sel?'check':'arrow-right','s16')}</span></button>`;
+}
 function taskCard(t){
-  const T=tpl(t.tpl),D=DIR[T.dir],n=t.n??subsOf(t.id).length;
+  const T=tplOf(t),D=DIR[T.dir],n=t.n??subsOf(t.id).length;
   return `<button type="button" class="task tone-${D.c}" data-task="${esc(t.id)}">
     <span class="top"><span><span class="ico">${ic(D.i)}</span>${dirPill(T.dir)}</span><span class="mut" style="font-size:15px">${t.ex?'Пример':t.closed?'Завершено':'до '+fdate(t.dl)}</span></span>
     <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>
@@ -770,18 +808,19 @@ function renderHome(){
   window.reveal?.($('home-tpl'));if(open.length)window.reveal?.($('home-tasks'))
 }
 function renderFeed(){
-  $('filters').innerHTML=DIRS.map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}" aria-pressed="${d===filter}">${DIR[d]?ic(DIR[d].i,'s16'):''}${d}</button>`).join('');
-  const byDir=t=>filter==='Все'||tpl(t.tpl).dir===filter;
+  $('filters').innerHTML=DIRS.filter(d=>d!=='Другое'||d===filter||S.tasks.some(t=>!t.closed&&tplOf(t).dir===d)).map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}" aria-pressed="${d===filter}">${DIR[d]?ic(DIR[d].i,'s16'):''}${d}</button>`).join('');
+  const byDir=t=>filter==='Все'||tplOf(t).dir===filter;
   const list=S.tasks.filter(t=>!t.closed&&byDir(t)).slice().reverse();
   const ex=EXAMPLES.filter(byDir);
   $('feed').innerHTML=list.length?list.map(taskCard).join(''):loaded?(filter==='Все'?empty('inbox','Настоящих заданий пока нет','Компании Казахстана скоро разместят первые. Ниже примеры: по ним видно, какими будут задания.'):empty('search','В направлении «'+filter+'» пока нет заданий','Загляните в другие направления или посмотрите примеры ниже.','<button type="button" class="btn sm ghost" data-f="Все">Показать все направления</button>'))+ex.map(taskCard).join(''):waiting();
   if(loaded)window.reveal?.($('feed'));
 }
 function renderCreate(){
-  $('c-tpl').innerHTML=TPL.map(t=>tplCard(t,true)).join('');
-  const T=tpl(selTpl);
-  $('c-title').textContent=T.title+' · '+T.dir;
-  $('c-checks').innerHTML=T.checks.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('');
+  const own=selTpl==='own',T=tpl(selTpl);
+  $('c-tpl').innerHTML=ownCard()+TPL.map(t=>tplCard(t,true)).join('');
+  $('c-title').textContent=own?'Своё задание':T.title+' · '+T.dir;
+  $('c-own').hidden=$('c-own').disabled=!own;
+  $('c-checks').innerHTML=critHtml(own?critList().map(c=>esc(c)):T.checks);$('c-checks-w').hidden=own&&!critList().length;
   if(S.user?.role==='company'&&!$('c-co').value)$('c-co').value=S.user.name;
   if(!$('c-dl').value)$('c-dl').value=addDays(7);
   $('c-dl').min=ymd(new Date());
@@ -794,9 +833,9 @@ function renderCreate(){
 function renderCabinet(){
   const u=S.user;
   const mine=S.tasks.filter(t=>t.coId===u.id).slice().reverse();
-  if(!mine.length){$('cab').innerHTML=loaded?empty('layout-template','Заданий пока нет','Выберите шаблон и поменяйте пару строк о бизнесе. Это займёт около 5 минут.','<a class="btn biz" href="#create">'+ic('layout-template')+'Создать задание</a>'):waiting();return}
+  if(!mine.length){$('cab').innerHTML=loaded?empty('layout-template','Заданий пока нет','Возьмите шаблон и поменяйте пару строк о бизнесе или создайте задание с чистого листа.','<a class="btn biz" href="#create">'+ic('layout-template')+'Создать задание</a>'):waiting();return}
   $('cab').innerHTML=mine.map(t=>{
-    const T=tpl(t.tpl),ss=subsOf(t.id);
+    const T=tplOf(t),ss=subsOf(t.id);
     return `<div class="panel cabt tone-${DIR[T.dir].c}">
       <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.closed?'Завершено':'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div><span class="big">${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
       ${ss.length?ss.map(s=>subBlock(s,T,t)).join(''):empty('clock','Решений пока нет','Задание уже в ленте. Решения студентов появятся здесь до '+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+'Разместить ещё задание</a>')}
@@ -830,7 +869,7 @@ function pfHtml(p,works,i,extra){
       <div><h3 style="font-size:26px">${esc(p.name)}</h3><p class="mut">${esc(p.study)}</p>
       <p class="mut" style="margin-top:8px;font-size:15px">${n} ${plural(n,'работа','работы','работ')} в портфолио${extra.pend?` · ${extra.pend} на проверке`:''}</p></div>
     </div>${extra.share||''}
-    <div class="works">${n?works.map(({s,t})=>{const T=tpl(t.tpl);return `<article class="work">
+    <div class="works">${n?works.map(({s,t})=>{const T=tplOf(t);return `<article class="work">
       <div class="row" style="justify-content:space-between"><span class="row" style="gap:10px"><span class="ico tone-${DIR[T.dir].c}">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span>${s.ev.win?winPill(s.id):''}</div>
       <h3>${T.title}</h3><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span>
       ${subContent(s)}
@@ -880,7 +919,7 @@ async function renderPublic(id){
 
 function openTask(id){
   const t=S.tasks.find(x=>x.id===id)||EXAMPLES.find(x=>x.id===id);if(!t)return;
-  const T=tpl(t.tpl),u=S.user;
+  const T=tplOf(t),u=S.user;
   const mine=u?.role==='student'&&S.subs.find(s=>s.task===id&&s.stId===u.id);
   let act;
   if(t.ex)act=`<div class="sub"><b>Это пример задания</b><p class="mut">Так будут выглядеть задания от организаций. Решение по примеру сдать нельзя.</p>${u?'':'<button class="btn" data-login="student" style="justify-self:start">Зарегистрироваться и ждать заданий</button>'}</div>`;
@@ -942,6 +981,37 @@ function login(role,mode){
   if(!$('dlg').open)$('dlg').showModal();
   (u?$('logout'):up?$('l-n'):$('l-email')).focus();
 }
+// Экран «Проверьте почту»: аккаунт заработает после перехода по ссылке из письма.
+const mailBack=()=>location.origin+location.pathname;
+function checkMail(email,role,sent){
+  $('dlg-body').innerHTML=`<span class="ico lg tone-stu">${ic('send','s24')}</span>
+    <h2 style="font-size:32px;padding-right:40px">Проверьте почту</h2>
+    <p>${sent?'Мы отправили письмо на':'Почта ещё не подтверждена:'} <b style="overflow-wrap:anywhere">${esc(email)}</b>. Откройте ссылку из письма, и аккаунт заработает.</p>
+    <p class="mut">Письма нет? Загляните в «Спам» и проверьте, нет ли ошибки в адресе.</p>
+    <p class="err" id="m-err" role="alert" hidden></p><p class="mut" id="m-ok" role="status" hidden></p>
+    <div class="row"><button type="button" class="btn" id="m-again" data-email="${esc(email)}">Отправить ещё раз</button><button type="button" class="btn ghost" data-login="${role==='company'?'company':'student'}" data-back="${esc(backTask)}">Изменить почту</button></div>`;
+  $('dlg').dataset.cur='';
+  if(!$('dlg').open)$('dlg').showModal();
+  $('m-again').focus();
+}
+async function mailAgain(b){
+  $('m-err').hidden=$('m-ok').hidden=true;busy(b,true);
+  try{
+    const {error}=await sb.auth.resend({type:'signup',email:b.dataset.email,options:{emailRedirectTo:mailBack()}});
+    if(error)throw fail(error);
+    $('m-ok').textContent='Письмо отправлено ещё раз';$('m-ok').hidden=false;
+  }catch(e){$('m-err').textContent=errText(e);$('m-err').hidden=false}
+  busy(b,false);
+}
+// Почта подтверждена, вход уже выполнен: то же, что после обычной регистрации.
+function mailConfirmed(){
+  const co=S.user.role==='company';let back='';
+  try{back=localStorage.getItem('mansap-back')||'';localStorage.removeItem('mansap-back')}catch(e){}
+  if(co)notify('new_org',S.user.id);
+  goTo(co?'create':'tasks');render();
+  toast('Почта подтверждена. '+(co?'Создайте первое задание':'Выберите задание в ленте'));
+  if(back&&!co)openTask(back);
+}
 async function doAuth(f){
   const err=$('l-err'),go=$('l-go'),show=m=>{err.textContent=m;err.hidden=false};
   err.hidden=true;
@@ -953,13 +1023,17 @@ async function doAuth(f){
       const role=f.dataset.role,co=role==='company';
       if(!$('l-consent').checked){busy(go,false);return show(ERR.consent)}
       if(password.length<8){busy(go,false);return show(ERR.password)}
-      const {data,error}=await sb.auth.signUp({email,password,options:{data:{role,name:$('l-n').value.trim(),study:co?'':$('l-study').value.trim(),consent_at:new Date().toISOString(),consent_version:CONSENT_VER}}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:mailBack(),data:{role,name:$('l-n').value.trim(),study:co?'':$('l-study').value.trim(),consent_at:new Date().toISOString(),consent_version:CONSENT_VER}}});
       if(error)throw fail(error);
-      // Если в Supabase включено подтверждение почты, входа ещё нет.
-      if(!data.session){busy(go,false);return show('Мы отправили письмо на '+email+'. Откройте ссылку из письма, затем войдите.')}
+      // Включено подтверждение почты: входа ещё нет. Для занятой почты Supabase отдаёт пустой список identities.
+      if(!data.session){
+        if(data.user?.identities&&!data.user.identities.length)throw new Error('exists');
+        try{localStorage.setItem('mansap-back',co?'':backTask)}catch(e){}
+        return checkMail(email,role,true);
+      }
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});
-      if(error)throw fail(error);
+      if(error){const x=fail(error);if(x.message==='not confirmed')return checkMail(email,f.dataset.role,false);throw x}
     }
     const user=await loadUser((await sb.auth.getSession()).data.session);
     if(!user)throw new Error('error');
@@ -969,7 +1043,7 @@ async function doAuth(f){
     $('dlg').close();
     location.hash=up?(co?'create':'tasks'):(co?'cabinet':'tasks');
     render();
-    toast(up?(co?(S.user.approved?'Готово! Создайте первое задание из шаблона':'Размещение заданий для вашей организации приостановлено'):back?'Готово! Теперь можно сдать решение':'Готово! Выберите задание в ленте'):'С возвращением, '+esc(S.user.name));
+    toast(up?(co?(S.user.approved?'Готово! Создайте первое задание':'Размещение заданий для вашей организации приостановлено'):back?'Готово! Теперь можно сдать решение':'Готово! Выберите задание в ленте'):'С возвращением, '+esc(S.user.name));
     await sync(true);
     // Сначала свежие данные: вдруг решение по этому заданию уже сдано.
     if(back&&S.user?.role==='student'&&location.hash==='#tasks'&&!$('dlg').open)openTask(back);
@@ -1004,7 +1078,7 @@ function render(){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],#logout,#l-eye');
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],#logout,#l-eye,#m-again');
   const sc=e.target.closest('[data-prices],[data-scroll]');
   if(sc){e.preventDefault();const id=sc.dataset.scroll||'prices';if(location.hash.slice(1)!=='home'&&location.hash){location.hash='home'}setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),60);return}
   if(!b)return;
@@ -1014,6 +1088,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
   else if(b.dataset.login){backTask=b.dataset.back||'';login(b.dataset.login,'signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
+  else if(b.id==='m-again')mailAgain(b);
   else if(b.id==='logout'){await sb.auth.signOut().catch(()=>{});S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
   else if(b.id==='l-eye'){const inp=$('l-pass'),show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Скрыть':'Показать';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');inp.focus()}
   else if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Ссылка скопирована')}catch(err){toast('Не получилось скопировать. Выделите ссылку и скопируйте вручную')}}
@@ -1035,20 +1110,24 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='login-form')doAuth(f);
   else if(f.id==='c-form'){
     if(S.user?.role!=='company')return login('company','signup');
-    const T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go');
+    const own=selTpl==='own',T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go'),crit=critList();
+    const title=own?$('c-name').value.trim():T.title,res=$('c-res').value.trim();
+    if(own&&(!title||!res))return toast(ERR['bad data']);
+    if(own&&(crit.length<2||crit.length>8)){$('c-crit').focus();return toast('В чек-листе должно быть от 2 до 8 пунктов, каждый с новой строки')}
+    if(own&&crit.some(c=>c.length>200)){$('c-crit').focus();return toast('Пункт чек-листа длиннее 200 символов. Сократите его')}
     busy(go,true,'Публикуем…');
     try{
       if(!S.user.approved)throw new Error('not approved');
       const dl=$('c-dl').value;
       if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<todayKZ())throw new Error('bad deadline');
-      await q(sb.from('tasks').insert({tpl:selTpl,title:T.title,co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0}),'task');
-      f.reset();$('c-about').value='';busy(go,false);
+      await q(sb.from('tasks').insert({tpl:selTpl,title,...(own?{dir:$('c-dir').value,res,criteria:crit}:{}),co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0}),'task');
+      f.reset();$('c-about').value='';selTpl='smm';busy(go,false);
       await sync(true);location.hash='cabinet';
-      toast('Задание «'+esc(T.title)+'» опубликовано в ленте');
+      toast('Задание «'+esc(title)+'» опубликовано в ленте');
     }catch(err){toast(errText(err));busy(go,false)}
   }
   else if(f.dataset.eval){
-    const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tpl(t.tpl);
+    const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tplOf(t);
     const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim(),win=f.elements.win.checked;
     const go=f.querySelector('[type=submit]');busy(go,true,'Сохраняем…');
     try{
@@ -1063,6 +1142,7 @@ document.addEventListener('submit',async e=>{
   }
 });
 
+$('c-crit').addEventListener('input',()=>{const a=critList();$('c-checks').innerHTML=critHtml(a.map(c=>esc(c)));$('c-checks-w').hidden=!a.length});
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
 $('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('mansap-theme',l?'light':'dark')}catch(e){}});
 $('who').addEventListener('click',()=>login(S.user?.role||'student','signin'));
@@ -1075,8 +1155,9 @@ document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
 // Свежие данные: при открытии страницы и при возвращении на вкладку.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+if(badLink){goTo('home');toast('Ссылка из письма устарела или уже использована. Попробуйте войти: если почта не подтверждена, там можно запросить новое письмо')}
 render();
-sync(true);
+sync(true).then(()=>{if(fromMail&&S.user)mailConfirmed()});
 }
 // ---------- движение: появление, шапка, счётчики, FAQ, дорожки, конфетти ----------
 (()=>{

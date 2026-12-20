@@ -26,6 +26,8 @@
 
 **Authentication → Sign In / Providers → Email** → выключить **Confirm email** → **Save**.
 
+Когда подключите свою почту, включите подтверждение обратно: `docs/email-confirm.md`.
+
 ## 4. Передать сайту адрес и ключ
 
 **Project Settings → API Keys**. Пришлите мне:

@@ -53,18 +53,34 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
 -- ---------- задания ----------
+-- Чек-лист задания «с чистого листа»: 2–8 непустых пунктов до 200 символов.
+create or replace function public.criteria_ok(c text[]) returns boolean
+language sql immutable set search_path = '' as $$
+  select c is not null and cardinality(c) between 2 and 8
+     and not exists (select 1 from unnest(c) x where x is null or char_length(trim(x)) not between 1 and 200)
+$$;
 create table public.tasks (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   org_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   co text not null check (char_length(co) between 1 and 120),
   title text not null check (char_length(title) between 1 and 120),
-  tpl text not null check (tpl in ('smm', 'logo', 'site', 'table', 'text', 'photo')),
+  tpl text not null check (tpl in ('smm', 'logo', 'site', 'table', 'text', 'photo', 'own')),
   about text not null check (char_length(about) between 1 and 2000),
   dl date not null,
   rw text not null default 'review' check (rw in ('money', 'intern', 'review')),
   amt integer not null default 0 check (amt between 0 and 10000000),
-  closed boolean not null default false
+  closed boolean not null default false,
+  -- Только для заданий «с чистого листа» (tpl = 'own'): направление, результат и свой чек-лист.
+  dir text,
+  res text,
+  criteria text[],
+  constraint tasks_own_check check (
+    case when tpl = 'own' then
+      coalesce(dir in ('SMM', 'Дизайн', 'Сайт', 'Таблицы', 'Тексты', 'Фото', 'Другое'), false)
+      and coalesce(char_length(trim(res)) between 1 and 500, false)
+      and public.criteria_ok(criteria)
+    else dir is null and res is null and criteria is null end)
 );
 create index on public.tasks (org_id);
 
@@ -94,6 +110,11 @@ language plpgsql set search_path = '' as $$
 begin
   if new.checks is null or cardinality(new.checks) = 0 or cardinality(new.checks) > 10
      or coalesce(trim(new.feedback), '') = '' then
+    raise exception 'bad data';
+  end if;
+  -- Своё задание: отметок столько же, сколько пунктов в чек-листе.
+  if exists (select 1 from public.tasks t where t.id = new.task_id and t.tpl = 'own'
+             and cardinality(t.criteria) <> cardinality(new.checks)) then
     raise exception 'bad data';
   end if;
   new.checks := array(select case when x = 1 then 1 else 0 end from unnest(new.checks) x)::smallint[];
@@ -134,7 +155,7 @@ alter table public.submissions enable row level security;
 
 revoke all on public.profiles, public.tasks, public.submissions from anon, authenticated;
 grant select on public.tasks to anon, authenticated;
-grant insert (co, title, tpl, about, dl, rw, amt) on public.tasks to authenticated;
+grant insert (co, title, tpl, about, dl, rw, amt, dir, res, criteria) on public.tasks to authenticated;
 grant select on public.profiles to authenticated;
 grant select on public.submissions to authenticated;
 grant insert (task_id, kind, content) on public.submissions to authenticated;
@@ -173,7 +194,7 @@ language sql stable security definer set search_path = '' as $$
       select jsonb_agg(jsonb_build_object(
         'id', s.id, 'at', to_char(s.created_at at time zone 'Asia/Aqtobe', 'YYYY-MM-DD'), 'kind', s.kind, 'content', s.content,
         'ev', jsonb_build_object('c', s.checks, 'txt', s.feedback, 'win', s.winner),
-        'task', jsonb_build_object('title', t.title, 'tpl', t.tpl, 'co', t.co)) order by s.evaluated_at desc)
+        'task', jsonb_build_object('title', t.title, 'tpl', t.tpl, 'co', t.co, 'dir', t.dir)) order by s.evaluated_at desc)
       from public.submissions s join public.tasks t on t.id = s.task_id
       where s.student_id = p.id and s.evaluated_at is not null), '[]'::jsonb))
   from public.profiles p where p.id = p_id and p.role = 'student'
@@ -240,4 +261,4 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.today_kz(), public.task_counts(), public.public_portfolio(uuid) to anon, authenticated;
 grant execute on function public.is_approved_company(), public.is_student(), public.owns_task(uuid),
-  public.task_open(uuid), public.applied_to_me(uuid), public.notify_payload(text, text, uuid) to authenticated;
+  public.task_open(uuid), public.applied_to_me(uuid), public.notify_payload(text, text, uuid), public.criteria_ok(text[]) to authenticated;
