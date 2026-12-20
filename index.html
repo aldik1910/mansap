@@ -409,12 +409,15 @@ dialog::backdrop{background:var(--backdrop)}
 .money h2 em{display:inline-block;transition:transform .3s var(--ease)}
 .money .card:hover h2 em{transform:translateX(6px)}
 /* Первый экран и блок выгод: та же реакция на наведение, что у тарифов */
-.ben,.h-main{overflow:visible;--glow:var(--dc,var(--accent-student));transition:transform .3s var(--ease)}
+.ben,.h-main,.h-phone{overflow:visible;--glow:var(--dc,var(--accent-student));transition:transform .3s var(--ease)}
 .ben{align-content:start}
-.ben::after,.h-main::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--glow),0 26px 50px -22px var(--glow);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.ben::after,.h-main::after,.h-phone::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--glow),0 26px 50px -22px var(--glow);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .ben:hover,.motion .h-row>.rv.in:hover{transform:translateY(-8px) scale(1.02)}
-.h-main:hover{transform:translateY(-4px)}
-.ben:hover::after,.h-main:hover::after{opacity:1}
+.h-main:hover,.h-phone:hover{transform:translateY(-4px)}
+.ben:hover::after,.h-main:hover::after,.h-phone:hover::after{opacity:1}
+.h-phone .phone,.h-phone .stk{transition:transform .3s var(--ease),scale .3s var(--ease)}
+.h-phone:hover .phone{transform:translateY(-6px) scale(1.03)}
+.h-phone:hover .stk{scale:1.12}
 .motion .h-row>.rv{transform:translateY(44px) scale(.92);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d,0ms) * 1.6)}
 .motion .h-row>.rv.in{transform:none}
 .motion .h-row>.rv.done{transition:transform .3s var(--ease),opacity .3s var(--ease)}
@@ -429,6 +432,8 @@ dialog::backdrop{background:var(--backdrop)}
 .motion .tgrid>.rv.in,.motion .tasks>.rv.in{transform:none}
 .motion .tgrid>.rv.done,.motion .tasks>.rv.done{transition:transform .3s var(--ease),opacity .3s var(--ease)}
 @media(prefers-reduced-motion:reduce){
+  .ben:hover,.ben:hover :is(.ico,.big),.h-main:hover,.h-phone:hover,.h-phone:hover .phone{transform:none}
+  .h-phone:hover .stk{scale:none}
   *,*::before,*::after{transition-duration:0s!important;animation:none!important}
   .pcs{transform:none!important}
 }
