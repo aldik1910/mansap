@@ -96,7 +96,7 @@ main:focus{outline:none}
 .who{flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
 .who span{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}.links{gap:0;justify-content:space-between;margin-inline:-8px}.links a,.links button{padding:9px 8px;font-size:15px}}
-@media(max-width:420px){.links a,.links button{padding-inline:4px}}
+@media(max-width:420px){.links a,.links button{padding-inline:4px}.links [data-scroll=tpls]{display:none}}
 
 /* ===== Кнопки и метки ===== */
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;border:0;font-weight:600;text-decoration:none;background:var(--accent-student);color:var(--on-accent);transition:transform .15s var(--ease)}
@@ -892,7 +892,7 @@ function openTask(id){
     <label id="k-link">Ссылка на работу<input id="s-link" type="url" placeholder="https://"><span class="mut" style="font-size:15px;font-weight:400">Файлы и фото загрузите на Google Диск или в Canva, откройте доступ по ссылке и вставьте её сюда.</span></label>
     <label id="k-text" hidden>Текст решения<textarea id="s-text" maxlength="5000" placeholder="Вставьте тексты или опишите решение"></textarea></label>
     <button class="btn" type="submit" id="s-go">Отправить до ${fdate(t.dl)}</button></form>`;
-  else act=`<div class="sub"><p>${u?'Вы вошли как организация. Решения сдают студенты.':'Зарегистрируйтесь как студент, чтобы сдать решение.'}</p>${u?'':'<button class="btn" data-login="student" style="justify-self:start">Зарегистрироваться</button>'}</div>`;
+  else act=u?'<div class="sub"><p>Вы вошли как организация. Решения сдают студенты.</p></div>':`<div class="sub"><p>Чтобы сдать решение, нужен бесплатный аккаунт студента. После входа вы вернётесь к этому заданию.</p><button class="btn" data-login="student" data-back="${esc(t.id)}" style="justify-self:start">Сдать решение</button></div>`;
   $('dlg-body').innerHTML=`<div class="row"><span class="ico tone-${DIR[T.dir].c}">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}<span class="pill">${t.ex?'Пример':t.closed?'Завершено':'до '+fdate(t.dl)}</span></div>
     <div><h2 style="font-size:32px;padding-right:40px">${T.title}</h2><p class="mut" style="margin-top:6px">${esc(t.co)}</p></div>
     <p>${esc(t.about)}</p>
@@ -918,7 +918,7 @@ async function submitSolution(f){
 }
 
 // ---------- регистрация и вход ----------
-let authMode='signup';
+let authMode='signup',backTask=''; // backTask: задание, к которому вернуть студента после входа
 const NAME_PH={student:'Например, Аружан Сапарова',company:'Например, кофейня «Уют»'};
 function login(role,mode){
   if(mode)authMode=mode;
@@ -965,23 +965,25 @@ async function doAuth(f){
     if(!user)throw new Error('error');
     S.user=user;S.subs=[];S.students={};loaded=false;save();
     if(up&&user.role==='company')notify('new_org',user.id);
-    const co=S.user.role==='company';
+    const co=S.user.role==='company',back=co?'':backTask;
     $('dlg').close();
     location.hash=up?(co?'create':'tasks'):(co?'cabinet':'tasks');
     render();
-    toast(up?(co?(S.user.approved?'Готово! Создайте первое задание из шаблона':'Размещение заданий для вашей организации приостановлено'):'Готово! Выберите задание в ленте'):'С возвращением, '+esc(S.user.name));
-    sync(true);
+    toast(up?(co?(S.user.approved?'Готово! Создайте первое задание из шаблона':'Размещение заданий для вашей организации приостановлено'):back?'Готово! Теперь можно сдать решение':'Готово! Выберите задание в ленте'):'С возвращением, '+esc(S.user.name));
+    await sync(true);
+    // Сначала свежие данные: вдруг решение по этому заданию уже сдано.
+    if(back&&S.user?.role==='student'&&location.hash==='#tasks'&&!$('dlg').open)openTask(back);
   }catch(e){show(errText(e));busy(go,false)}
 }
 
 // ---------- кто что видит ----------
-// Гость видит только лендинг, у студента и организации свои разделы.
+// Гость видит лендинг и ленту заданий, у студента и организации свои разделы.
 const VIEWS=['home','tasks','create','cabinet','portfolio'];
 const START={student:'tasks',company:'cabinet'};
-const ALLOW={student:['home','tasks','portfolio'],company:['home','create','cabinet','portfolio']};
-const NEED={tasks:'student',portfolio:'student',create:'company',cabinet:'company'};
+const ALLOW={guest:['home','tasks'],student:['home','tasks','portfolio'],company:['home','create','cabinet','portfolio']};
+const NEED={portfolio:'student',create:'company',cabinet:'company'};
 const MENU={
-  guest:[['scroll','how','Как это работает'],['scroll','tpls','Шаблоны'],['scroll','prices','Тарифы'],['scroll','faq','Вопросы']],
+  guest:[['view','tasks','Задания'],['scroll','how','Как это работает'],['scroll','tpls','Шаблоны'],['scroll','prices','Тарифы'],['scroll','faq','Вопросы']],
   student:[['view','tasks','Задания'],['view','portfolio','Моё портфолио']],
   company:[['view','create','Разместить задание'],['view','cabinet','Мои задания'],['view','portfolio','Студенты'],['scroll','prices','Тарифы']]
 };
@@ -991,7 +993,7 @@ function render(){
   let view=location.hash.slice(1)||'home',pub=null;
   if(view.startsWith('p/')){pub=view.slice(2);view='portfolio'}
   else if(!VIEWS.includes(view))view='home';
-  if(!pub&&!u&&view!=='home'){goTo('home');const need=NEED[view];view='home';setTimeout(()=>login(need,'signup'),0)}
+  if(!pub&&!u&&!ALLOW.guest.includes(view)){goTo('home');const need=NEED[view];view='home';setTimeout(()=>login(need,'signup'),0)}
   else if(!pub&&u&&!ALLOW[role].includes(view)){goTo(START[role]);toast(role==='company'?'Этот раздел для студентов':'Этот раздел для организаций');view=START[role]}
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));
   $('links').innerHTML=MENU[role].map(([k,t,l])=>k==='view'?`<a href="#${t}" class="${t===view&&!pub?'on':''}"${t===view&&!pub?' aria-current="page"':''}>${l}</a>`:`<button type="button" data-scroll="${t}">${l}</button>`).join('');
@@ -1010,7 +1012,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.tpl){selTpl=b.dataset.tpl;if(location.hash!=='#create')location.hash='create';else renderCreate()}
   else if(b.dataset.f){filter=b.dataset.f;renderFeed()}
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
-  else if(b.dataset.login){login(b.dataset.login,'signup')}
+  else if(b.dataset.login){backTask=b.dataset.back||'';login(b.dataset.login,'signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
   else if(b.id==='logout'){await sb.auth.signOut().catch(()=>{});S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
   else if(b.id==='l-eye'){const inp=$('l-pass'),show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Скрыть':'Показать';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');inp.focus()}
@@ -1066,6 +1068,7 @@ $('tt').addEventListener('click',()=>{const l=document.documentElement.classList
 $('who').addEventListener('click',()=>login(S.user?.role||'student','signin'));
 try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e){$('cookie').hidden=false}
 $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
+$('dlg').addEventListener('close',()=>{backTask=''});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();$('main').scrollIntoView()});
