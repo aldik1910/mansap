@@ -693,6 +693,7 @@ function fail(e,ctx){
   else if(c==='email_not_confirmed')k='not confirmed';
   else if(c==='email_address_invalid'||/email.*invalid|invalid.*email/i.test(m))k='email';
   else if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||/rate limit/i.test(m))k='rate';
+  else if(c==='PGRST204'||c==='42703')k='not ready';
   else if(c==='23505')k='already sent';
   else if(c==='23514')k=ctx==='submit'?'bad link':'bad data';
   else if(c==='42501'||/row-level security/i.test(m))k=ctx==='submit'?'task closed':ctx==='task'?'not approved':'not allowed';
@@ -718,6 +719,7 @@ const ERR={
   'bad data':'Заполните все поля',
   'bad deadline':'Срок не может быть в прошлом',
   'not approved':'Размещение заданий для вашей организации приостановлено. Напишите нам в Telegram @magnus1910',
+  'not ready':'Задания с чистого листа ещё подключаются. Пока выберите готовый шаблон',
   'not found':'Не найдено',
   network:'Нет связи с сервером. Проверьте интернет и попробуйте снова',
   error:'Не получилось. Попробуйте ещё раз'

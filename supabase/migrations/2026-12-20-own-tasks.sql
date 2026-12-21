@@ -1,6 +1,7 @@
 -- Задания «с чистого листа»: организация сама задаёт название, направление, результат и чек-лист.
 -- Выполнить один раз в Supabase: SQL Editor → вставить весь файл → Run.
 -- Данные не меняются и не удаляются, старые задания работают как раньше.
+-- Файл можно запускать повторно: если что-то уже сделано, оно не сломается.
 begin;
 
 -- Чек-лист задания «с чистого листа»: 2–8 непустых пунктов до 200 символов.
@@ -10,8 +11,20 @@ language sql immutable set search_path = '' as $$
      and not exists (select 1 from unnest(c) x where x is null or char_length(trim(x)) not between 1 and 200)
 $$;
 
-alter table public.tasks add column dir text, add column res text, add column criteria text[];
-alter table public.tasks drop constraint tasks_tpl_check;
+alter table public.tasks add column if not exists dir text,
+  add column if not exists res text,
+  add column if not exists criteria text[];
+-- Старую проверку списка шаблонов удаляем, как бы она ни называлась.
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+           where conrelid = 'public.tasks'::regclass and contype = 'c'
+             and (conname = 'tasks_own_check' or pg_get_constraintdef(oid) ~ '\mtpl\M.*smm')
+  loop
+    execute format('alter table public.tasks drop constraint %I', c.conname);
+  end loop;
+end $$;
 alter table public.tasks add constraint tasks_tpl_check check (tpl in ('smm', 'logo', 'site', 'table', 'text', 'photo', 'own'));
 alter table public.tasks add constraint tasks_own_check check (
     case when tpl = 'own' then
