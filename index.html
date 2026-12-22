@@ -210,6 +210,28 @@ main:focus{outline:none}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
 .head p{max-width:36em;color:var(--mut);font-size:19px}
 
+/* ===== Проблема: две стороны и пути ===== */
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.side h3{display:flex;align-items:center;gap:12px;font-size:22px}
+.side .lead{margin-top:14px;font-size:17px;color:var(--mut)}
+.side ul{list-style:none;margin:22px 0 0;padding:0}
+.side li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px;align-items:center;padding-block:18px;border-top:1px solid var(--line)}
+.side li:last-child{padding-bottom:0}
+.side .big{font-size:clamp(32px,3.1vw,44px);font-weight:800;line-height:1;letter-spacing:-.045em;color:var(--dct);white-space:nowrap}
+.side li p{font-size:17px;line-height:1.4}
+.side small{font-size:13px;color:var(--mut)}
+.side small a{display:inline-block;padding-block:6px;text-decoration:underline;text-underline-offset:3px}
+.ways-h{margin:48px 0 16px;font-size:24px}
+.ways{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:16px}
+.ways li{padding:22px;border-radius:24px;border:1px dashed var(--line)}
+.ways b{display:flex;align-items:center;gap:10px;font-size:18px}
+.ways p{margin-top:8px;color:var(--mut)}
+.ways .us{border:1.5px solid var(--dc);background:var(--dcs)}
+.ways .us p{color:var(--ink)}.ways .us .i{color:var(--dct)}
+.h-row.under{margin-top:16px}
+@media(max-width:860px){.sides,.ways{grid-template-columns:1fr}}
+@media(max-width:480px){.side li{grid-template-columns:1fr;gap:8px}}
+
 /* ===== Как это работает: две дорожки ===== */
 .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .path h3{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:24px}
@@ -475,13 +497,13 @@ dialog::backdrop{background:var(--backdrop)}
       <div class="card h-main">
         <div class="row"><span class="pill tone-biz" style="white-space:normal">Для студентов и малого бизнеса Казахстана</span></div>
         <h1>Опыт, который видно ещё до первой работы</h1>
-        <p>Бизнес создаёт задание из шаблона или с чистого листа, студенты присылают решения, компания оценивает по чек-листу. Лучшие получают оплату или стажировку, а все — кейс в портфолио.</p>
+        <p>Без опыта не берут на работу, а без работы его не получить. На Mansap студенты решают реальные задачи малого бизнеса и собирают портфолио с отзывами.</p>
         <div class="row">
           <a class="btn" href="#tasks"><svg class="i" aria-hidden="true"><use href="img/icons.svg#search"/></svg>Найти задание</a>
           <a class="btn biz" href="#create"><svg class="i" aria-hidden="true"><use href="img/icons.svg#layout-template"/></svg>Разместить задание</a>
         </div>
         <ul class="facts" aria-label="Первая работа в Казахстане: цифры">
-          <li class="tone-stu"><span class="big">68%</span><p>выпускников вузов Казахстана имеют стабильную работу</p><small><a href="https://kapital.kz/economic/144218/posle-okonchaniya-vuzov-stabilnuyu-zanyatost-imeyut-68percent-vypusknikov-rejting.html" target="_blank" rel="noopener">Рейтинг НПП «Атамекен», 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
+          <li class="tone-stu"><span class="big">32%</span><p>выпускников вузов Казахстана не имеют стабильной занятости</p><small><a href="https://kapital.kz/economic/144218/posle-okonchaniya-vuzov-stabilnuyu-zanyatost-imeyut-68percent-vypusknikov-rejting.html" target="_blank" rel="noopener">Рейтинг НПП «Атамекен», 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
           <li class="tone-stu"><span class="big">≈16</span><p>резюме приходится на одну вакансию на hh.kz</p><small><a href="https://hh.kz/article/34296" target="_blank" rel="noopener">hh.kz, I квартал 2026<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
           <li class="tone-biz"><span class="big">46%</span><p>работодателей проверяют навыки кандидата на реальном рабочем кейсе</p><small><a href="https://hh.kz/article/34039" target="_blank" rel="noopener">Опрос hh.kz, более 150 компаний, октябрь 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
         </ul>
@@ -528,41 +550,69 @@ dialog::backdrop{background:var(--backdrop)}
         </div>
         </div>
       </div>
-      <div class="h-row">
-        <div class="card ben tone-biz rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#clock"/></svg></span><span class="big"><span data-count="5">5</span> минут</span><p>чтобы создать задание из шаблона: меняете пару строк о своём бизнесе</p></div>
-        <div class="card ben tone-biz rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#trophy"/></svg></span><span class="big"><span data-count="3">3</span> вида</span><p>награды за лучшее решение: оплата, стажировка или отзыв. Выбирает компания</p></div>
-        <div class="card ben tone-stu rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#graduation-cap"/></svg></span><span class="big">0 ₸</span><p>для студентов: участие бесплатное</p></div>
-      </div>
     </div>
   </div>
 
   <div class="band alt"><div class="wrap">
+    <div class="head rv" id="why"><h2>Две проблемы, <em>одна задача</em></h2><p>Студентам не хватает опыта, малому бизнесу не хватает рук. Mansap сводит их на короткой реальной задаче.</p></div>
+    <div class="sides">
+      <div class="card side tone-stu rv">
+        <h3><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#graduation-cap"/></svg></span>Студенту негде взять опыт</h3>
+        <p class="lead">Практика нужна ещё до диплома, а в профессию попадают не все.</p>
+        <ul>
+          <li><span class="big">41%</span><div><p>студентов ждут от работодателя стажировок и практики</p><small><a href="https://hh.kz/article/33995" target="_blank" rel="noopener">Опрос hh.kz, около 580 человек, сентябрь 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></div></li>
+          <li><span class="big">36%</span><div><p>лишь каждый третий казахстанец работает строго по своей специальности</p><small><a href="https://hh.kz/article/33735" target="_blank" rel="noopener">Опрос hh.kz, более 600 человек, июнь 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></div></li>
+        </ul>
+      </div>
+      <div class="card side tone-biz rv">
+        <h3><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#briefcase"/></svg></span>Бизнесу некому отдать задачу</h3>
+        <p class="lead">Нужны посты, тексты, логотип или сайт, но не каждый может нанять ради этого специалиста.</p>
+        <ul>
+          <li><span class="big">1,56 млн</span><div><p>ИП работают в Казахстане, это 72% малого и среднего бизнеса</p><small><a href="https://stat.gov.kz/ru/industries/business-statistics/stat-org/publications/473784/" target="_blank" rel="noopener">Бюро национальной статистики, 1 октября 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></div></li>
+          <li><span class="big">94%</span><div><p>предпринимателей говорят, что внедрять цифровые решения дорого</p><small><a href="https://kpmg.com/kz/kk/insights/2026/04/mastercard-and-kpmg-study.html" target="_blank" rel="noopener">Исследование Mastercard и KPMG, 2026<span class="sr"> (откроется в новой вкладке)</span></a></small></div></li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="ways-h rv">Куда идти, если опыта ещё нет</h3>
+    <ul class="ways">
+      <li class="rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#file-text"/></svg>Сайт вакансий</b><p>Нужно резюме, а писать в нём пока нечего.</p></li>
+      <li class="rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#star"/></svg>Фриланс-биржа</b><p>Заказы есть, но выбирают тех, у кого уже есть рейтинг.</p></li>
+      <li class="us tone-stu rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg>Mansap</b><p>Решаете задачу реальной компании. Она оценивает работу по чек-листу, а отзыв остаётся в вашем портфолио.</p></li>
+    </ul>
+  </div></div>
+
+  <div class="band"><div class="wrap">
     <div class="head rv" id="how"><h2>Как это <em>работает</em></h2><p>Компании не нужно придумывать задание с нуля, а студенту — писать резюме. Всё решает сделанная работа.</p></div>
     <div class="paths" id="paths" data-show="biz">
       <div class="seg pswitch" role="group" aria-label="Чей путь показать"><button type="button" class="on tone-biz" data-path="biz" aria-pressed="true">Я компания</button><button type="button" class="tone-stu" data-path="stu" aria-pressed="false">Я студент</button></div>
       <div class="card path tone-biz"><h3><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#briefcase"/></svg></span>Путь компании</h3><ol class="track"><span class="fill" aria-hidden="true"></span><li class="step"><span class="num">1</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#layout-template"/></svg>Создаёт задание</b><p>из готового шаблона или с чистого листа</p></div></li><li class="step"><span class="num">2</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#pencil-line"/></svg>Заполняет детали</b><p>что нужно сделать, материалы, срок и награда</p></div></li><li class="step"><span class="num">3</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#list-checks"/></svg>Оценивает решения</b><p>по чек-листу, готовому или своему</p></div></li><li class="step"><span class="num">4</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#trophy"/></svg>Выбирает лучшего</b><p>оплачивает или зовёт на стажировку</p></div></li></ol></div>
       <div class="card path tone-stu"><h3><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#graduation-cap"/></svg></span>Путь студента</h3><ol class="track"><span class="fill" aria-hidden="true"></span><li class="step"><span class="num">1</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#user-round"/></svg>Создаёт профиль</b><p>учёба, навыки, интересы</p></div></li><li class="step"><span class="num">2</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#search"/></svg>Находит задание</b><p>в ленте с фильтром по направлению</p></div></li><li class="step"><span class="num">3</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#send"/></svg>Сдаёт решение</b><p>ссылкой, файлом или текстом</p></div></li><li class="step"><span class="num">4</span><div><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#award"/></svg>Получает отзыв</b><p>и кейс в публичное портфолио</p></div></li></ol></div>
     </div>
+    <div class="h-row under">
+      <div class="card ben tone-biz rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#clock"/></svg></span><span class="big"><span data-count="5">5</span> минут</span><p>чтобы создать задание из шаблона: меняете пару строк о своём бизнесе</p></div>
+      <div class="card ben tone-biz rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#trophy"/></svg></span><span class="big"><span data-count="3">3</span> вида</span><p>награды за лучшее решение: оплата, стажировка или отзыв. Выбирает компания</p></div>
+      <div class="card ben tone-stu rv"><span class="ico lg"><svg class="i s24" aria-hidden="true"><use href="img/icons.svg#graduation-cap"/></svg></span><span class="big">0 ₸</span><p>для студентов: участие бесплатное</p></div>
+    </div>
   </div></div>
 
-  <div class="band"><div class="wrap">
+  <div class="band alt"><div class="wrap">
     <div class="head rv" id="tpls"><h2>Библиотека <em>шаблонов</em></h2><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
     <div class="tgrid" id="home-tpl"></div>
   </div></div>
 
-  <div class="band alt"><div class="wrap">
+  <div class="band"><div class="wrap">
     <div class="head rv"><h2>Свежие задания</h2><a class="btn ghost" href="#tasks">Все задания<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-right"/></svg></a></div>
     <div class="tasks" id="home-tasks"></div>
   </div></div>
 
-  <div class="band"><div class="wrap">
+  <div class="band alt"><div class="wrap">
     <div class="money">
       <div class="card soft tone-stu rv"><h2>Студентам — <em>бесплатно</em></h2><p>Откликайтесь на любые задания, собирайте отзывы и прикладывайте ссылку на портфолио к резюме на hh.kz.</p><a class="btn" href="#tasks" style="align-self:start"><svg class="i" aria-hidden="true"><use href="img/icons.svg#search"/></svg>Смотреть задания</a></div>
       <div class="card soft tone-biz rv"><h2>Бизнесу — <em>первое</em> задание бесплатно</h2><p>Сейчас все задания бесплатны. Платные тарифы появятся позже, а первое задание останется бесплатным.</p><a class="btn biz" href="#create" style="align-self:start"><svg class="i" aria-hidden="true"><use href="img/icons.svg#layout-template"/></svg>Разместить задание</a></div>
     </div>
   </div></div>
 
-  <div class="band alt"><div class="wrap">
+  <div class="band"><div class="wrap">
     <div class="head rv" id="prices"><h2>Тарифы для <em>компаний</em></h2><p>Сейчас все задания бесплатны. Платные тарифы появятся позже.</p></div>
     <div class="plans">
       <div class="card tone-biz rv hot"><div class="row" style="justify-content:space-between"><h3>Первое задание</h3></div><span class="price">0 ₸</span><ul><li><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>любой шаблон из библиотеки</span></li><li><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>оценка по чек-листу</span></li><li><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>без привязки карты</span></li></ul><a class="btn biz sm" href="#create">Попробовать</a></div>
@@ -572,7 +622,7 @@ dialog::backdrop{background:var(--backdrop)}
     </div>
   </div></div>
 
-  <div class="band"><div class="wrap">
+  <div class="band alt"><div class="wrap">
     <h2 style="margin-bottom:24px" id="faq" class="rv">Частые вопросы</h2>
     <div class="faq">
       <div><details><summary>Зачем бизнесу тратить время на студентов?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Задание по шаблону создаётся за 5 минут, а можно написать своё с чистого листа. Взамен компания получает несколько вариантов работы и выбирает лучший.</p></div></details><details><summary>Сколько это стоит бизнесу?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Сейчас размещение заданий бесплатное. Позже появятся платные тарифы: оплата за задание, пакет из 5 со скидкой и подписка. Первое задание останется бесплатным. Если тариф интересен уже сейчас, оставьте заявку в Telegram.</p></div></details><details><summary>Это не бесплатный труд?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Задания короткие, на несколько часов. Победитель получает оплату или стажировку, а все участники — отзыв организации и кейс в портфолио. Невыбранные работы остаются у авторов: организация не может их использовать.</p></div></details><details><summary>Кому принадлежат работы?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Каждая работа принадлежит студенту, который её сделал. Права на решение победителя переходят организации только после того, как она выдала награду. Остальные работы организация не может публиковать или использовать без отдельной договорённости и оплаты автору. Все работы студент может показывать в своём портфолио.</p></div></details><details><summary>Как проверяется качество?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Чек-лист оценки в каждом шаблоне и отзыв организации к каждой работе. Если организация публикует фейковые задания, мы блокируем её.</p></div></details><details><summary>Как с вами связаться?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>Напишите в Telegram <a href="https://t.me/magnus1910" target="_blank" rel="noopener">@magnus1910</a>. Поможем составить первое задание, ответим на вопросы о тарифах и пилоте для вуза или школы.</p></div></details><details><summary>Чем это отличается от hh.kz?<svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg></summary><div class="ans"><p>На hh.kz нужно резюме. Здесь студент показывает, что умеет, делом — и получает портфолио, которое можно приложить к резюме.</p></div></details></div>
