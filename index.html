@@ -332,6 +332,18 @@ input[type=checkbox]{accent-color:var(--accent-student)}
 @media(max-width:900px){.create{grid-template-columns:1fr}}
 .create ul,.ticks ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .create ul li,.ticks li{display:flex;gap:8px;align-items:flex-start}.create ul .i,.ticks .i{color:var(--accent-student-text);margin-top:2px}
+.mats{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+.mats legend{padding:0;margin-bottom:6px;font-weight:500;font-size:15px}
+.mats fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 48px;gap:8px}
+.mrow .btn{padding:0;min-height:48px}
+@media(max-width:480px){.mrow{grid-template-columns:minmax(0,1fr) 48px}.mrow input{grid-column:1/-1;grid-row:2}}
+.matl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.matl a{display:inline-flex;gap:8px;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.award{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:12px;background:var(--bg)}
+.steps3{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.reject{border-radius:16px;padding:14px 18px;background:var(--s2);border:1.5px solid var(--danger);overflow-wrap:anywhere}
+.checks+.note{font-weight:500}
 .cab{display:grid;gap:16px}
 .cabt{display:grid;gap:16px}
 .cabt .big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.04em}
@@ -561,13 +573,14 @@ dialog::backdrop{background:var(--backdrop)}
 <!-- TASKS -->
 <section class="view" id="v-tasks"><div class="wrap">
   <div class="vhead"><h2>Лента <em>заданий</em></h2><p>Реальные задачи малого бизнеса со всего Казахстана. Выберите направление, откройте задание и сдайте решение до срока.</p></div>
+  <div id="win-note" hidden></div>
   <div class="filters" id="filters"></div>
   <div class="tasks" id="feed"></div>
 </div></section>
 
 <!-- CREATE -->
 <section class="view" id="v-create"><div class="wrap">
-  <div class="vhead"><h2>Новое <em>задание</em></h2><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
+  <div class="vhead"><h2 id="c-head">Новое <em>задание</em></h2><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
   <div class="create">
     <div class="tgrid compact" id="c-tpl"></div>
     <form class="panel form" id="c-form">
@@ -580,6 +593,12 @@ dialog::backdrop{background:var(--backdrop)}
       </fieldset>
       <label>Название бизнеса<input id="c-co" required placeholder="Например, кофейня «Уют»"></label>
       <label>О бизнесе и задаче<textarea id="c-about" required placeholder="Кто вы, для кого работаете, что важно учесть"></textarea></label>
+      <fieldset class="mats"><legend>Материалы для студентов</legend>
+        <fieldset id="c-mats" aria-label="Ссылки на материалы"><div id="c-mrows" class="mats"></div>
+          <button type="button" class="btn sm ghost" data-madd="c-mrows" style="justify-self:start">Добавить ссылку</button></fieldset>
+        <div class="checks"><label><input type="checkbox" id="c-nomat">Материалов нет</label></div>
+        <span class="mut" style="font-size:15px">До 5 ссылок на https://. Откройте доступ «всем, у кого есть ссылка», иначе студенты ничего не увидят. Ссылки видят все посетители сайта, поэтому не выкладывайте секретные документы.</span>
+      </fieldset>
       <div class="two">
         <label>Срок сдачи<input type="date" id="c-dl" required></label>
         <label>Награда<select id="c-rw"><option value="money">Оплата</option><option value="intern">Стажировка</option><option value="review">Отзыв и кейс</option></select></label>
@@ -589,7 +608,9 @@ dialog::backdrop{background:var(--backdrop)}
       <p id="c-wait" class="note tone-biz" role="status" hidden>Размещение заданий для вашей организации приостановлено. Если это ошибка, напишите нам в Telegram @magnus1910.</p>
       <p class="mut" style="font-size:15px;margin:0">Публикуя задание, вы соглашаетесь: права на решение победителя переходят вам после выдачи награды, остальные работы остаются у авторов, и использовать их без согласия и оплаты нельзя.</p>
       <p id="c-cost" class="note tone-biz"></p>
+      <p id="c-rev" class="note tone-stu" hidden>Первое задание новой организации мы проверяем вручную. После одобрения его увидят студенты, а следующие будут публиковаться сразу.</p>
       <button class="btn" id="c-go" type="submit">Опубликовать задание</button>
+      <button class="btn ghost" id="c-cancel" type="button" data-act="cancel" hidden>Отменить изменения</button>
     </form>
   </div>
 </div></section>
@@ -625,7 +646,7 @@ dialog::backdrop{background:var(--backdrop)}
 const SB_URL='https://uakprtdtgjsewfgarxbu.supabase.co';
 const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
-const CONSENT_VER='2026-12-16';
+const CONSENT_VER='2026-12-22';
 const KEY='mansap-v3';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
@@ -687,13 +708,14 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 function fail(e,ctx){
   const m=String(e?.message||e||''),c=String(e?.code||'');
   let k='error';
-  if(c==='user_already_exists'||/already (been )?registered/i.test(m))k='exists';
+  if(Object.hasOwn(ERR,m))k=m; // база сама назвала причину
+  else if(c==='user_already_exists'||/already (been )?registered/i.test(m))k='exists';
   else if(c==='invalid_credentials'||/invalid login/i.test(m))k='invalid login';
   else if(c==='weak_password'||/password/i.test(m))k='password';
   else if(c==='email_not_confirmed')k='not confirmed';
   else if(c==='email_address_invalid'||/email.*invalid|invalid.*email/i.test(m))k='email';
   else if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||/rate limit/i.test(m))k='rate';
-  else if(c==='PGRST204'||c==='42703')k='not ready';
+  else if(c==='PGRST204'||c==='PGRST202'||c==='42703')k='not ready';
   else if(c==='23505')k='already sent';
   else if(c==='23514')k=ctx==='submit'?'bad link':'bad data';
   else if(c==='42501'||/row-level security/i.test(m))k=ctx==='submit'?'task closed':ctx==='task'?'not approved':'not allowed';
@@ -719,23 +741,38 @@ const ERR={
   'bad data':'Заполните все поля',
   'bad deadline':'Срок не может быть в прошлом',
   'not approved':'Размещение заданий для вашей организации приостановлено. Напишите нам в Telegram @magnus1910',
-  'not ready':'Задания с чистого листа ещё подключаются. Пока выберите готовый шаблон',
+  'not ready':'Эта функция ещё подключается. Попробуйте позже',
+  'has submissions':'По заданию уже есть решения: условия менять нельзя, удалить его тоже нельзя',
+  'only extend':'Когда есть решения, срок можно только продлить',
+  'only add materials':'Когда есть решения, материалы можно только добавлять',
+  'no materials':'Добавьте ссылку на материалы или отметьте «Материалов нет»',
+  'bad material':'Ссылка на материал должна быть полной и начинаться с https://',
+  'not evaluated':'Сначала оцените решение, затем выбирайте победителя',
+  'reward given':'Награда уже отмечена выданной, сменить победителя нельзя',
+  'bad status':'Статус уже изменился. Обновите страницу',
+  'bad contact':'Укажите Telegram, например @aruzhan, или телефон, например +7 701 123 45 67',
   'not found':'Не найдено',
   network:'Нет связи с сервером. Проверьте интернет и попробуйте снова',
   error:'Не получилось. Попробуйте ещё раз'
 };
 const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:ERR.error)};
-function dropSession(){if(!S.user)return;S=blank();save();location.hash='home';render();toast(ERR.auth)}
+// Сменился аккаунт: в форме и скрытых разделах не должно остаться данных прошлого человека.
+function wipe(){contact=null;claims={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;resetForm();$('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=''}
+function dropSession(){if(!S.user)return;S=blank();wipe();save();location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
 // Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
 const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const isId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
-const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,dir:t.dir,res:t.res,criteria:t.criteria,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0});
-const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner}:null});
+const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,dir:t.dir,res:t.res,criteria:t.criteria,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,mat:t.materials,rev:t.review||'approved',note:t.review_note,shut:t.closed,closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0});
+const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner,rwd:s.reward}:null});
+// Студенты видят только одобренные задания с открытым приёмом.
+const live=t=>!t.closed&&(t.rev||'approved')==='approved';
+// Свой контакт и обращения не сохраняем в браузере: только на время открытой страницы.
+let contact=null,claims={};
 async function loadUser(session){
   if(!session)return null;
   const p=await q(sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle());
-  return p?{id:p.id,role:p.role,name:p.name,study:p.study||'',approved:p.approved,email:session.user.email}:null;
+  return p?{id:p.id,role:p.role,name:p.name,study:p.study||'',approved:p.approved,verified:p.verified!==false,email:session.user.email}:null;
 }
 const sid=async()=>(await sb.auth.getSession()).data.session?.user.id||'';
 async function sync(force){
@@ -743,11 +780,13 @@ async function sync(force){
     const {data:{session}}=await sb.auth.getSession();
     const uid=session?.user.id||'';
     if(S.user&&!uid){dropSession();return}
-    const [user,tasks,counts,subs]=await Promise.all([
+    const [user,tasks,counts,subs,mine,cl]=await Promise.all([
       loadUser(session),
       q(sb.from('tasks').select('*').order('created_at')),
       q(sb.rpc('task_counts')),
-      uid?q(sb.from('submissions').select('*, profiles(name, study)').order('created_at')):Promise.resolve([])
+      uid?q(sb.from('submissions').select('*, profiles(name, study)').order('created_at')):Promise.resolve([]),
+      uid?q(sb.rpc('my_contact')).catch(()=>null):null,
+      uid?q(sb.from('reward_claims').select('submission_id,resolved_at')).catch(()=>[]):[]
     ]);
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
     if(await sid()!==uid)return;
@@ -756,7 +795,8 @@ async function sync(force){
     S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
     if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
     else if(user)S.students[user.id]={name:user.name,study:user.study};
-    loaded=true;save();for(const k in pubCache)delete pubCache[k];
+    contact=mine;claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
+    loaded=true;save();for(const k in pubCache)delete pubCache[k];for(const k in wcCache)delete wcCache[k];
     if(force||!typing())render();
   }catch(e){if(e.message==='auth'){await sb.auth.signOut();dropSession();return}if(!loaded)toast(errText(e))}
 }
@@ -767,7 +807,7 @@ async function notify(kind,id){
     await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'notify',kind,id,jwt:session.access_token})});
   }catch(e){}
 }
-const busy=(btn,on,label)=>{if(!btn)return;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'Отправляем…';btn.disabled=true}else{btn.textContent=btn.dataset.l||btn.textContent;btn.disabled=false}};
+const busy=(btn,on,label)=>{if(!btn)return;if(on){btn.dataset.busy='1';btn.dataset.l=btn.textContent;btn.textContent=label||'Отправляем…';btn.disabled=true}else{delete btn.dataset.busy;btn.textContent=btn.dataset.l||btn.textContent;btn.disabled=false}};
 
 // ---------- карточки и разделы ----------
 const score=ev=>ev?Math.round(ev.c.reduce((a,b)=>a+b,0)/ev.c.length*50)/10:null;
@@ -809,15 +849,19 @@ function taskCard(t){
 
 function renderHome(){
   $('home-tpl').innerHTML=TPL.map(t=>tplCard(t,false)).join('');
-  const real=S.tasks.filter(t=>!t.closed).slice(-3).reverse();
+  const real=S.tasks.filter(live).slice(-3).reverse();
   const open=loaded&&real.length<3?real.concat(EXAMPLES.slice(0,3-real.length)):real;
   $('home-tasks').innerHTML=open.length?open.map(taskCard).join(''):waiting();
   window.reveal?.($('home-tpl'));if(open.length)window.reveal?.($('home-tasks'))
 }
 function renderFeed(){
-  $('filters').innerHTML=DIRS.filter(d=>d!=='Другое'||d===filter||S.tasks.some(t=>!t.closed&&tplOf(t).dir===d)).map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}" aria-pressed="${d===filter}">${DIR[d]?ic(DIR[d].i,'s16'):''}${d}</button>`).join('');
+  // Победитель без открытого контакта: просим открыть, иначе компания не сможет написать.
+  const won=S.user?.role==='student'&&loaded&&!contact?.share&&S.subs.find(x=>x.ev?.win&&x.ev.rwd!=='received'),wt=won&&S.tasks.find(t=>t.id===won.task);
+  $('win-note').hidden=!wt;
+  $('win-note').innerHTML=wt?`<div class="panel share" style="margin-bottom:16px"><div><b>Вы победили в задании «${tplOf(wt).title}»</b><p class="mut" style="font-size:15px">Компания ещё не видит ваш контакт. Откройте его, чтобы получить награду.</p></div><button type="button" class="btn sm" data-act="contact">Открыть контакт</button></div>`:'';
+  $('filters').innerHTML=DIRS.filter(d=>d!=='Другое'||d===filter||S.tasks.some(t=>live(t)&&tplOf(t).dir===d)).map(d=>`<button type="button" class="${d===filter?'on':''}" data-f="${d}" aria-pressed="${d===filter}">${DIR[d]?ic(DIR[d].i,'s16'):''}${d}</button>`).join('');
   const byDir=t=>filter==='Все'||tplOf(t).dir===filter;
-  const list=S.tasks.filter(t=>!t.closed&&byDir(t)).slice().reverse();
+  const list=S.tasks.filter(t=>live(t)&&byDir(t)).slice().reverse();
   const ex=EXAMPLES.filter(byDir);
   $('feed').innerHTML=list.length?list.map(taskCard).join(''):loaded?(filter==='Все'?empty('inbox','Настоящих заданий пока нет','Компании Казахстана скоро разместят первые. Ниже примеры: по ним видно, какими будут задания.'):empty('search','В направлении «'+filter+'» пока нет заданий','Загляните в другие направления или посмотрите примеры ниже.','<button type="button" class="btn sm ghost" data-f="Все">Показать все направления</button>'))+ex.map(taskCard).join(''):waiting();
   if(loaded)window.reveal?.($('feed'));
@@ -829,25 +873,167 @@ function renderCreate(){
   $('c-own').hidden=$('c-own').disabled=!own;
   $('c-checks').innerHTML=critHtml(own?critList().map(c=>esc(c)):T.checks);$('c-checks-w').hidden=own&&!critList().length;
   if(S.user?.role==='company'&&!$('c-co').value)$('c-co').value=S.user.name;
-  if(!$('c-dl').value)$('c-dl').value=addDays(7);
+  if(!$('c-dl').value&&!form.rep)$('c-dl').value=addDays(7);
   $('c-dl').min=ymd(new Date());
   $('c-amt-l').style.display=$('c-rw').value==='money'?'':'none';
   const n=S.user?.role==='company'?S.tasks.filter(t=>t.coId===S.user.id).length:0;
   const wait=S.user?.role==='company'&&S.user.approved===false;
   $('c-wait').hidden=!wait;$('c-go').disabled=wait;
   $('c-cost').innerHTML=n?'Сейчас размещение бесплатное':'Ваше первое задание — бесплатно';
+  const ed=form.id&&S.tasks.find(t=>t.id===form.id),check=S.user?.role==='company'&&(ed?ed.rev!=='approved':!S.user.verified);
+  $('c-head').innerHTML=ed?'Изменить <em>задание</em>':form.rep?'Повторить <em>задание</em>':'Новое <em>задание</em>';
+  $('c-cost').hidden=!!ed;$('c-rev').hidden=!check;$('c-cancel').hidden=!ed;
+  if(!$('c-go').dataset.busy)$('c-go').textContent=ed?(ed.rev==='rejected'?'Исправить и отправить снова':'Сохранить изменения'):check?'Отправить на проверку':'Опубликовать задание';
+}
+// Что сейчас в форме: новое задание, правка (id) или повтор (rep, срок пустой).
+let form={};
+const MATS=['Логотип','Брендбук','Фото','Примеры','Другое'];
+const matRow=m=>`<div class="mrow"><select aria-label="Что по ссылке">${[...new Set([m?.label||MATS[0],...MATS])].map(x=>`<option>${esc(x)}</option>`).join('')}</select><input type="url" maxlength="1000" aria-label="Ссылка на материал" placeholder="https://" value="${esc(m?.url||'')}"><button type="button" class="btn ghost" data-mdel aria-label="Убрать ссылку">${ic('x','s16')}</button></div>`;
+// Ссылки из строк формы. Пустые пропускаем, неверные не пускаем.
+function readMats(box){
+  return [...box.querySelectorAll('.mrow')].map(w=>({label:w.querySelector('select').value,url:w.querySelector('input').value.trim()})).filter(m=>m.url).map(m=>{
+    let u;try{u=new URL(m.url)}catch(e){throw new Error('bad material')}
+    if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.href.length>1000)throw new Error('bad material');
+    return {label:m.label,url:u.href.replace(/'/g,'%27')};
+  });
+}
+const matList=a=>`<ul class="matl">${a.map(m=>`<li><a href="${/^https:\/\//i.test(m.url)?esc(m.url):'#'}" target="_blank" rel="noopener noreferrer nofollow">${ic('external-link','s16')}<span>${esc(m.label)}</span></a></li>`).join('')}</ul>`;
+function setMats(a){
+  $('c-mrows').innerHTML=(a&&a.length?a:[null]).map(matRow).join('');
+  $('c-nomat').checked=!!a&&!a.length;$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked;
+}
+function resetForm(){form={};$('c-form').reset();selTpl='smm';setMats(null)}
+function fillForm(t,rep){
+  resetForm();form=rep?{rep:true}:{id:t.id};selTpl=t.tpl;
+  if(t.tpl==='own'){$('c-name').value=t.title;$('c-dir').value=tplOf(t).dir;$('c-res').value=t.res||'';$('c-crit').value=(t.criteria||[]).join('\n')}
+  $('c-co').value=t.co;$('c-about').value=t.about;$('c-dl').value=rep?'':t.dl;$('c-rw').value=t.rw;$('c-amt').value=t.amt||10000;setMats(t.mat);
+  if(location.hash!=='#create')location.hash='create';else renderCreate();
 }
 function renderCabinet(){
   const u=S.user;
   const mine=S.tasks.filter(t=>t.coId===u.id).slice().reverse();
   if(!mine.length){$('cab').innerHTML=loaded?empty('layout-template','Заданий пока нет','Возьмите шаблон и поменяйте пару строк о бизнесе или создайте задание с чистого листа.','<a class="btn biz" href="#create">'+ic('layout-template')+'Создать задание</a>'):waiting();return}
-  $('cab').innerHTML=mine.map(t=>{
-    const T=tplOf(t),ss=subsOf(t.id);
+  $('cab').innerHTML=contactPanel()+mine.map(t=>{
+    const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved';
     return `<div class="panel cabt tone-${DIR[T.dir].c}">
-      <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.closed?'Завершено':'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div><span class="big">${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
-      ${ss.length?ss.map(s=>subBlock(s,T,t)).join(''):empty('clock','Решений пока нет','Задание уже в ленте. Решения студентов появятся здесь до '+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+'Разместить ещё задание</a>')}
+      <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.shut?'Приём закрыт':t.closed?'Срок прошёл '+fdate(t.dl):'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?'На проверке':'Отклонено'}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
+      ${t.rev==='rejected'?`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
+      ${t.mat?.length?`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
+      ${taskActs(t,ss.length)}
+      ${ss.length?ss.map(s=>subBlock(s,T,t)).join(''):t.rev==='pending'?empty('clock','Проверяем задание','Студенты его пока не видят. Когда проверим, пришлём письмо.'):t.rev==='rejected'?'':t.closed?empty('inbox','Решений нет','Приём завершён. Задание можно повторить с новым сроком.'):empty('clock','Решений пока нет','Задание уже в ленте. Решения студентов появятся здесь до '+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+'Разместить ещё задание</a>')}
     </div>`;
   }).join('');
+  fillContacts();
+}
+const actBtn=(a,id,l,i,c)=>`<button type="button" class="btn sm ${c||'ghost'}" data-act="${a}" data-id="${esc(id)}">${i?ic(i,'s16'):''}${l}</button>`;
+function taskActs(t,n){
+  const ok=t.rev==='approved',a=[];
+  if(!t.shut){
+    a.push(n?actBtn('mats',t.id,'Дополнить материалы','plus'):actBtn('edit',t.id,'Изменить','pencil-line'));
+    if(ok)a.push(actBtn('extend',t.id,'Продлить срок','calendar'),actBtn('close',t.id,'Закрыть приём','x'));
+  }
+  if(ok)a.push(actBtn('repeat',t.id,'Повторить','copy'));
+  if(!n)a.push(actBtn('del',t.id,'Удалить'));
+  return `<div class="row">${a.join('')}</div>${n&&!t.shut?'<p class="mut" style="font-size:15px">Уже есть решения, поэтому условия, чек-лист и награду менять нельзя.</p>':''}`;
+}
+// ---------- контакты и награда ----------
+const contactLink=c=>c[0]==='@'?`<a href="https://t.me/${esc(c.slice(1))}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>`:`<a href="tel:${esc(c)}">${esc(c)}</a>`;
+function contactPanel(){
+  if(!loaded)return '';
+  const co=S.user.role==='company';
+  return `<div class="panel share"><div><b>${co?'Контакт для победителей':'Контакт для компаний'}</b><p class="mut" style="font-size:15px">${co?'Его увидит только победитель вашего задания.':contact&&!contact.share?'Контакт сохранён, но компании его не увидят: вы не дали согласие.':'Его увидит только компания, которая выберет вас победителем. В портфолио контакта нет.'}</p>${contact?`<p style="overflow-wrap:anywhere"><b>${esc(contact.contact)}</b></p>`:''}</div><button type="button" class="btn sm${contact?' ghost':''}" data-act="contact">${contact?'Изменить':'Указать контакт'}</button></div>`;
+}
+const wcCache={};
+// Контакт второй стороны отдаёт только функция базы: владельцу задания и победителю.
+function fillContacts(){
+  document.querySelectorAll('[data-wc]').forEach(async el=>{
+    const id=el.dataset.wc,co=S.user?.role==='company';
+    try{
+      const d=wcCache[id]||(wcCache[id]=await q(sb.rpc('winner_contact',{p_task:id})));
+      el.innerHTML=d.contact?(co?'Контакт победителя: ':'Контакт компании: ')+contactLink(d.contact):co?'Студент ещё не открыл контакт':'Компания ещё не указала контакт';
+    }catch(e){el.textContent=e.message==='not approved'?'Контакт недоступен: ваша организация приостановлена':'Не удалось загрузить контакт. '+(e.message==='network'?ERR.network:'Обновите страницу')}
+  });
+}
+const RWST=[['waiting','Ожидает награды'],['given','Компания выдала'],['received','Студент подтвердил']];
+function awardBox(s,t){
+  const co=S.user.role==='company',k=Math.max(0,RWST.findIndex(x=>x[0]===s.ev.rwd)),cl=claims[s.id],open=cl&&!cl.resolved_at;
+  const acts=co?(k===0?actBtn('given',s.id,'Отметить: награда выдана','check','biz'):''):(k===1?actBtn('got',s.id,'Награду получил(а)','check',' '):'')+(k<2&&!open?actBtn('miss',s.id,'Награду не получил(а)','flag'):'');
+  return `<div class="award"><b>Награда: ${esc(rwText(t))}</b>
+    <ol class="steps3" aria-label="Статус награды">${RWST.map((x,i)=>`<li class="pill ${i<=k?'tone-stu':''}"${i===k?' aria-current="step"':''}>${i<=k?ic('check','s16'):''}${x[1]}</li>`).join('')}</ol>
+    <p data-wc="${esc(s.task)}" style="overflow-wrap:anywhere">Загружаем контакт…</p>
+    ${!co&&!contact?.share&&k<2?`<p>Компания не видит ваш контакт. <button type="button" class="swap" data-act="contact">Открыть контакт</button></p>`:''}
+    ${open?'<p class="note tone-biz">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>':cl&&k<2?'<p class="mut" style="font-size:15px">Обращение рассмотрено. Если награды всё ещё нет, напишите снова.</p>':''}
+    ${acts?`<div class="row">${acts}</div>`:''}
+    <p class="mut" style="font-size:15px">Награду выдаёт компания. Mansap деньги не принимает и не переводит.</p></div>`;
+}
+// Окно с вопросом: подтверждение или короткая форма. run получает форму, ошибка остаётся в окне.
+let askNow=null;
+function ask(o){
+  askNow=o;
+  $('dlg-body').innerHTML=`<h2 style="font-size:28px;padding-right:40px">${o.title}</h2><form class="form" id="ask-form">${o.body||''}<p class="err" id="a-err" role="alert" hidden></p>
+    <div class="row"><button type="submit" class="btn${o.danger?' danger':''}">${o.ok}</button><button type="button" class="btn ghost" data-act="cancel-dlg">Отмена</button></div></form>`;
+  $('dlg').dataset.cur='';if(!$('dlg').open)$('dlg').showModal();
+  ($('ask-form').querySelector('input,textarea')||$('ask-form').querySelector('[data-act]')).focus();
+}
+async function runAsk(f){
+  const o=askNow,go=f.querySelector('[type=submit]');$('a-err').hidden=true;busy(go,true,'Сохраняем…');
+  try{await o.run(f)}catch(e){busy(go,false);if($('a-err')){$('a-err').textContent=errText(e);$('a-err').hidden=false}return}
+  if(askNow===o)$('dlg').close();
+  await sync(true);toast(o.done);o.after?.();
+}
+const one=async r=>{if(!(await q(r,'task')).length)throw new Error('not allowed')};
+// Telegram или телефон в одном виде: @имя или +77011234567. Не похоже ни на что: null.
+function normContact(v){
+  v=v.trim();const tg=v.match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]+)\/?$/i)||v.match(/^@?([A-Za-z][A-Za-z0-9_]*)$/);
+  if(tg)return tg[1].length>=4&&tg[1].length<=32?'@'+tg[1]:null;
+  let d=v.replace(/[\s()-]/g,'');
+  if(/^8\d{10}$/.test(d))d='+7'+d.slice(1);else if(/^7\d{10}$/.test(d))d='+'+d;else if(/^7\d{9}$/.test(d))d='+7'+d;
+  return /^\+\d{10,15}$/.test(d)?d:null;
+}
+function askContact(){
+  const co=S.user.role==='company',c=contact||{};
+  ask({title:co?'Контакт для победителей':'Ваш контакт',ok:'Сохранить',done:'Контакт сохранён',
+    body:`<label>Telegram или телефон<input id="a-con" maxlength="60" autocomplete="off" value="${esc(c.contact||'')}" placeholder="@name или +7 701 123 45 67"><span class="mut" style="font-weight:400">${co?'Увидит только победитель вашего задания.':'Не показываем в ленте и портфолио.'} Чтобы удалить контакт, очистите поле.</span></label>
+    ${co?'':`<div class="checks"><label><input type="checkbox" id="a-share" ${c.share?'checked':''}>Согласен(на) передать контакт компании, если она выберет меня победителем</label><label><input type="checkbox" id="a-minor" ${c.minor?'checked':''}>Мне нет 18 лет</label></div>
+    <p class="note tone-biz" id="a-parent" ${c.minor?'':'hidden'}>Вам нет 18: сначала покажите это родителям или законному представителю. Передавать контакт можно только с их согласия.</p>`}`,
+    run:async f=>{
+      const v=$('a-con').value.trim(),share=!!$('a-share')?.checked,n=v?normContact(v):'';
+      if(n===null||!v&&share)throw new Error('bad contact');
+      await q(sb.rpc('save_contact',{p_contact:n,p_share:share,p_minor:!!$('a-minor')?.checked}));
+    }});
+}
+function askTask(a,t){
+  const T=tplOf(t),up=x=>one(sb.from('tasks').update(x).eq('id',t.id).select('id'));
+  if(a==='edit')return fillForm(t);
+  if(a==='repeat')return fillForm(t,true);
+  if(a==='del')return ask({title:'Удалить задание?',danger:true,ok:'Удалить',done:'Задание удалено',body:`<p>«${T.title}» исчезнет навсегда. Вернуть его будет нельзя.</p>`,run:()=>one(sb.from('tasks').delete().eq('id',t.id).select('id'))});
+  if(a==='close')return ask({title:'Закрыть приём решений?',ok:'Закрыть приём',done:'Приём решений закрыт',body:`<p>Студенты больше не смогут сдать решение по заданию «${T.title}». Открыть приём снова нельзя.</p><p class="mut">Присланные решения останутся, их можно оценить.</p>`,run:()=>up({closed:true})});
+  if(a==='extend'){
+    const d=new Date(t.dl+'T12:00:00');d.setDate(d.getDate()+1);const min=[ymd(d),todayKZ()].sort()[1];
+    return ask({title:'Продлить срок',ok:'Продлить',done:'Срок продлён',body:`<label>Новый срок сдачи<input type="date" id="a-dl" required min="${min}" value="${min}"><span class="mut" style="font-weight:400">Сейчас: до ${fdate(t.dl)}</span></label>`,run:()=>{const v=$('a-dl').value;if(v<min)throw new Error('only extend');return up({dl:v})}});
+  }
+  const old=t.mat||[];
+  if(old.length>=5)return toast('В задании уже 5 ссылок, это максимум');
+  ask({title:'Дополнить материалы',ok:'Добавить',done:'Материалы добавлены',body:`${old.length?`<div><b>Уже есть</b>${matList(old)}</div>`:''}<div id="a-mrows" class="mats" data-max="${5-old.length}">${matRow()}</div><button type="button" class="btn sm ghost" data-madd="a-mrows" style="justify-self:start">Добавить ссылку</button><p class="mut" style="font-size:15px">Откройте доступ «всем, у кого есть ссылка». Ссылки видят все посетители сайта, не выкладывайте секретные документы.</p>`,
+    run:()=>{const m=readMats($('a-mrows'));if(!m.length)throw new Error('bad material');return up({materials:[...old,...m]})}});
+}
+function askSub(a,s){
+  const t=S.tasks.find(x=>x.id===s.task),T=tplOf(t),rpc=(f,x)=>q(sb.rpc(f,{p_sub:s.id,...x}));
+  const cur=S.subs.find(x=>x.task===s.task&&x.ev?.win);
+  if(a==='win')return ask({title:cur?'Сменить победителя?':'Выбрать победителя?',ok:cur?'Сменить':'Выбрать',done:'Победитель выбран. Студент получит письмо',after:()=>window.confetti?.(),
+    body:`<p>Победитель: <b>${esc(s.st)}</b><br>Награда: <b>${esc(rwText(t))}</b><br>Задание: «${T.title}»</p>${cur?`<p>Сейчас выбран(а) ${esc(cur.st)}. Этот студент перестанет быть победителем.</p>`:''}<p class="mut">Сменить победителя можно, пока вы не отметите награду выданной. Награду выдаёте вы: Mansap деньги не принимает и не переводит.</p>`,
+    run:async()=>{await rpc('choose_winner');notify('winner',s.id)}});
+  if(a==='given')return ask({title:'Награда выдана?',ok:'Да, выдана',done:'Отметили. Студент получит письмо и подтвердит',body:`<p><b>${esc(s.st)}</b> получит просьбу подтвердить: ${esc(rwText(t))}.</p><p class="mut">После этого сменить победителя нельзя.</p>`,run:async()=>{await rpc('reward_given');notify('reward',s.id)}});
+  if(a==='got')return ask({title:'Награду получили?',ok:'Да, получил(а)',done:'Спасибо, отметили',body:`<p>${esc(t.co)}: ${esc(rwText(t))}. Отменить подтверждение нельзя.</p>`,run:()=>rpc('reward_received')});
+  ask({title:'Награду не получили?',ok:'Отправить',done:'Обращение отправлено. Мы разберёмся',body:`<label>Что случилось<textarea id="a-txt" maxlength="1000" placeholder="Например, компания не отвечает уже неделю"></textarea><span class="mut" style="font-weight:400">Обращение увидит только администратор Mansap, компания его не увидит.</span></label>`,run:()=>rpc('reward_missing',{p_comment:$('a-txt').value})});
+}
+function onAct(b){
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='cancel-dlg')return $('dlg').close();
+  if(a==='cancel'){resetForm();location.hash='cabinet';return}
+  if(a==='contact')return askContact();
+  const s=S.subs.find(x=>x.id===id),t=S.tasks.find(x=>x.id===id);
+  if(s)askSub(a,s);else if(t)askTask(a,t);
 }
 function subContent(s){
   if(s.kind==='link'){const url=String(s.content).split(/\s/)[0];return `<div class="content"><a href="${/^https?:\/\//i.test(url)?esc(url):'#'}" target="_blank" rel="noopener noreferrer">${esc(s.content)}</a></div>`}
@@ -859,13 +1045,12 @@ function subBlock(s,T,t){
   if(s.ev&&reeval!==s.id)return `<div class="sub">${head}${subContent(s)}
     <div class="row" style="justify-content:space-between"><span class="row">${scoreHtml(score(s.ev))}${stars(score(s.ev))}</span>${s.ev.win?winPill(s.id):''}</div>
     <p class="quote">«${esc(s.ev.txt)}»</p>
-    <div class="row"><button class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button><button class="btn sm ghost" data-reeval="${esc(s.id)}">Изменить оценку</button></div></div>`;
-  const ev=s.ev||{c:[],txt:'',win:false};
+    <div class="row"><button class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button><button class="btn sm ghost" data-reeval="${esc(s.id)}">Изменить оценку</button>${!s.ev.win&&!subsOf(t.id).some(x=>x.ev?.win&&x.ev.rwd!=='waiting')?actBtn('win',s.id,'Выбрать победителем','trophy','biz'):''}</div>${s.ev.win?awardBox(s,t):''}</div>`;
+  const ev=s.ev||{c:[],txt:''};
   return `<form class="sub" data-eval="${esc(s.id)}">${head}${subContent(s)}
     <div class="checks">${T.checks.map((c,i)=>`<label><input type="checkbox" name="c${i}" ${ev.c[i]?'checked':''}>${c}</label>`).join('')}</div>
     <div class="live" aria-live="polite"><span class="mut" style="font-size:15px">Оценка сейчас</span><span class="score" data-live="${score({c:T.checks.map((_,i)=>ev.c[i]?1:0)})}">${score({c:T.checks.map((_,i)=>ev.c[i]?1:0)})}<small>/ 5</small></span>${stars(score({c:T.checks.map((_,i)=>ev.c[i]?1:0)}))}</div>
     <label class="form" style="gap:6px;font-size:15px;font-weight:500">Отзыв студенту<textarea name="txt" required placeholder="Что получилось хорошо, что улучшить">${esc(ev.txt)}</textarea></label>
-    <div class="checks"><label><input type="checkbox" name="win" ${ev.win?'checked':''}>Выбрать победителем — ${esc(rwText(t))}</label></div>
     <button class="btn" type="submit" style="justify-self:start">Сохранить оценку</button></form>`;
 }
 // Карточка студента и его оценённые работы. works: [{s, t}] где t = {tpl, co}.
@@ -881,7 +1066,7 @@ function pfHtml(p,works,i,extra){
       <h3>${T.title}</h3><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span>
       ${subContent(s)}
       <div class="row" style="justify-content:space-between">${scoreHtml(score(s.ev))}${stars(score(s.ev))}</div>
-      <p class="quote">«${esc(s.ev.txt)}»</p><span class="mut" style="font-size:15px">— ${esc(t.co)}</span></article>`}).join(''):extra.none}</div>`;
+      <p class="quote">«${esc(s.ev.txt)}»</p><span class="mut" style="font-size:15px">— ${esc(t.co)}</span>${extra.me&&s.ev.win?awardBox(s,t):''}</article>`}).join(''):extra.none}</div>`;
 }
 const pubUrl=id=>location.origin+location.pathname+'#p/'+id;
 function renderPortfolio(){
@@ -901,7 +1086,8 @@ function renderPortfolio(){
   const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(w=>w.t);
   const pend=me?S.subs.filter(s=>s.stId===pfId&&!s.ev).length:0;
   const share=`<div class="panel share"><div><b>Публичная ссылка на портфолио</b><p class="mut" style="font-size:15px">Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.</p><code>${esc(pubUrl(pfId))}</code></div><div class="row"><button type="button" class="btn sm" data-copy="${esc(pubUrl(pfId))}">${ic('copy','s16')}Скопировать</button><a class="btn sm ghost" href="#p/${esc(pfId)}">${ic('external-link','s16')}Открыть</a></div></div>`;
-  $('pf').innerHTML=pfHtml(p,works,i,{pend,share:me?share:'',none:me?empty('folder-open','Портфолио пока пустое','Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.','<a class="btn" href="#tasks">'+ic('search')+'Найти задание</a>'):empty('clock','Работ пока нет','Работы этого студента ещё не оценены.')});
+  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?contactPanel()+share:'',none:me?empty('folder-open','Портфолио пока пустое','Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.','<a class="btn" href="#tasks">'+ic('search')+'Найти задание</a>'):empty('clock','Работ пока нет','Работы этого студента ещё не оценены.')});
+  fillContacts();
 }
 // Публичное портфолио по ссылке #p/<id>: доступно всем, без входа.
 const pubCache={};
@@ -944,7 +1130,8 @@ function openTask(id){
     <p>${esc(t.about)}</p>
     <div class="two"><div class="tnote" style="background:var(--s2)"><span class="mut" style="font-size:15px">Результат</span><p>${T.res}</p></div>
     <div class="tnote tone-biz"><span class="mut" style="font-size:15px">Награда победителю</span><p class="rew">${ic(RWI[t.rw]||RWI.review,'s24')}${rwText(t)}</p><span style="font-size:15px">все участники получают отзыв, невыбранные работы остаются у авторов</span></div></div>
-    <div class="ticks"><b>Как оценят</b><ul class="mut">${T.checks.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('')}</ul></div>${act}`;
+    <div class="ticks"><b>Как оценят</b><ul class="mut">${T.checks.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('')}</ul></div>
+    ${t.mat?`<div><b>Материалы</b>${t.mat.length?matList(t.mat):'<p class="mut">Дополнительных материалов нет, всё нужное в описании.</p>'}</div>`:''}${act}`;
   $('dlg').dataset.cur=id;
   if(!$('dlg').open)$('dlg').showModal();
 }
@@ -1044,7 +1231,7 @@ async function doAuth(f){
     }
     const user=await loadUser((await sb.auth.getSession()).data.session);
     if(!user)throw new Error('error');
-    S.user=user;S.subs=[];S.students={};loaded=false;save();
+    S.user=user;S.subs=[];S.students={};wipe();loaded=false;save();
     if(up&&user.role==='company')notify('new_org',user.id);
     const co=S.user.role==='company',back=co?'':backTask;
     $('dlg').close();
@@ -1076,6 +1263,7 @@ function render(){
   else if(!VIEWS.includes(view))view='home';
   if(!pub&&!u&&!ALLOW.guest.includes(view)){goTo('home');const need=NEED[view];view='home';setTimeout(()=>login(need,'signup'),0)}
   else if(!pub&&u&&!ALLOW[role].includes(view)){goTo(START[role]);toast(role==='company'?'Этот раздел для студентов':'Этот раздел для организаций');view=START[role]}
+  if(view!=='create'&&(form.id||form.rep))resetForm();
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));
   $('links').innerHTML=MENU[role].map(([k,t,l])=>k==='view'?`<a href="#${t}" class="${t===view&&!pub?'on':''}"${t===view&&!pub?' aria-current="page"':''}>${l}</a>`:`<button type="button" data-scroll="${t}">${l}</button>`).join('');
   $('logo').setAttribute('href','#'+(u?START[role]:'home'));
@@ -1085,18 +1273,21 @@ function render(){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],#logout,#l-eye,#m-again');
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],[data-act],[data-madd],[data-mdel],#logout,#l-eye,#m-again');
   const sc=e.target.closest('[data-prices],[data-scroll]');
   if(sc){e.preventDefault();const id=sc.dataset.scroll||'prices';if(location.hash.slice(1)!=='home'&&location.hash){location.hash='home'}setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),60);return}
   if(!b)return;
   if(b.dataset.task){openTask(b.dataset.task)}
+  else if(b.dataset.act)onAct(b);
+  else if(b.dataset.madd){const x=$(b.dataset.madd);if(x.children.length>=(+x.dataset.max||5))return toast('Больше ссылок добавить нельзя: всего до 5');x.insertAdjacentHTML('beforeend',matRow());x.lastElementChild.querySelector('input').focus()}
+  else if('mdel' in b.dataset){const w=b.closest('.mrow'),x=w.parentNode;w.remove();if(!x.children.length)x.innerHTML=matRow()}
   else if(b.dataset.tpl){selTpl=b.dataset.tpl;if(location.hash!=='#create')location.hash='create';else renderCreate()}
   else if(b.dataset.f){filter=b.dataset.f;renderFeed()}
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();if(location.hash!=='#portfolio')location.hash='portfolio';else renderPortfolio();window.scrollTo({top:0})}
   else if(b.dataset.login){backTask=b.dataset.back||'';login(b.dataset.login,'signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
   else if(b.id==='m-again')mailAgain(b);
-  else if(b.id==='logout'){await sb.auth.signOut().catch(()=>{});S=blank();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
+  else if(b.id==='logout'){await sb.auth.signOut().catch(()=>{});S=blank();wipe();loaded=false;save();$('dlg').close();location.hash='home';render();window.scrollTo({top:0});toast('Вы вышли из аккаунта');sync(true)}
   else if(b.id==='l-eye'){const inp=$('l-pass'),show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'Скрыть':'Показать';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');inp.focus()}
   else if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Ссылка скопирована')}catch(err){toast('Не получилось скопировать. Выделите ссылку и скопируйте вручную')}}
   else if(b.dataset.reeval){reeval=b.dataset.reeval;renderCabinet()}
@@ -1115,6 +1306,7 @@ document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();
   if(f.id==='sub-form')submitSolution(f);
   else if(f.id==='login-form')doAuth(f);
+  else if(f.id==='ask-form')runAsk(f);
   else if(f.id==='c-form'){
     if(S.user?.role!=='company')return login('company','signup');
     const own=selTpl==='own',T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go'),crit=critList();
@@ -1122,40 +1314,47 @@ document.addEventListener('submit',async e=>{
     if(own&&(!title||!res))return toast(ERR['bad data']);
     if(own&&(crit.length<2||crit.length>8)){$('c-crit').focus();return toast('В чек-листе должно быть от 2 до 8 пунктов, каждый с новой строки')}
     if(own&&crit.some(c=>c.length>200)){$('c-crit').focus();return toast('Пункт чек-листа длиннее 200 символов. Сократите его')}
-    busy(go,true,'Публикуем…');
+    busy(go,true,form.id?'Сохраняем…':'Публикуем…');
     try{
       if(!S.user.approved)throw new Error('not approved');
       const dl=$('c-dl').value;
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<todayKZ())throw new Error('bad deadline');
-      await q(sb.from('tasks').insert({tpl:selTpl,title,...(own?{dir:$('c-dir').value,res,criteria:crit}:{}),co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0}),'task');
-      f.reset();$('c-about').value='';selTpl='smm';busy(go,false);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<todayKZ()&&!(form.id&&dl===S.tasks.find(t=>t.id===form.id)?.dl))throw new Error('bad deadline');
+      const materials=$('c-nomat').checked?[]:readMats($('c-mrows'));
+      if(!materials.length&&!$('c-nomat').checked)throw new Error('no materials');
+      const row={tpl:selTpl,title,dir:own?$('c-dir').value:null,res:own?res:null,criteria:own?crit:null,materials,co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0};
+      const id=form.id,T0=sb.from('tasks'),done=(await q((id?T0.update(row).eq('id',id):T0.insert(row)).select('id,review'),'task'))[0];
+      if(!done)throw new Error('not allowed');
+      if(done.review==='pending')notify('pending',done.id);
+      busy(go,false);resetForm();
       await sync(true);location.hash='cabinet';
-      toast('Задание «'+esc(title)+'» опубликовано в ленте');
+      toast(done.review==='pending'?'Задание «'+esc(title)+'» на проверке. Мы пришлём письмо с решением':id?'Изменения сохранены':'Задание «'+esc(title)+'» опубликовано в ленте');
     }catch(err){toast(errText(err));busy(go,false)}
   }
   else if(f.dataset.eval){
     const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tplOf(t);
-    const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim(),win=f.elements.win.checked;
+    const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim();
     const go=f.querySelector('[type=submit]');busy(go,true,'Сохраняем…');
     try{
       if(!txt)throw new Error('bad data');
-      const r=await q(sb.from('submissions').update({checks:c,feedback:txt,winner:win}).eq('id',s.id).select('id'),'eval');
+      const r=await q(sb.from('submissions').update({checks:c,feedback:txt}).eq('id',s.id).select('id'),'eval');
       if(!r.length)throw new Error('not allowed');
       notify('evaluated',s.id);
-      const first=win&&!s.ev?.win;
-      reeval=null;await sync(true);if(first)window.confetti?.();
+      reeval=null;await sync(true);
       toast(`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#portfolio" data-pf="${esc(s.stId)}">Открыть</a>`);
     }catch(err){toast(errText(err));busy(go,false)}
   }
 });
 
 $('c-crit').addEventListener('input',()=>{const a=critList();$('c-checks').innerHTML=critHtml(a.map(c=>esc(c)));$('c-checks-w').hidden=!a.length});
+$('c-nomat').addEventListener('change',()=>{$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked});
+setMats(null);
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
 $('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('mansap-theme',l?'light':'dark')}catch(e){}});
 $('who').addEventListener('click',()=>login(S.user?.role||'student','signin'));
 try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e){$('cookie').hidden=false}
 $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
-$('dlg').addEventListener('close',()=>{backTask=''});
+$('dlg').addEventListener('close',()=>{backTask='';askNow=null});
+$('dlg').addEventListener('change',e=>{if(e.target.id==='a-minor')$('a-parent').hidden=!e.target.checked});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();$('main').scrollIntoView()});

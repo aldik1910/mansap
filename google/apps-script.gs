@@ -6,7 +6,9 @@
  * Данные сайта живут в Supabase. Этот скрипт только отправляет письма:
  *   - организации, когда студент прислал решение;
  *   - студенту, когда организация оценила работу;
- *   - вам, когда зарегистрировалась новая организация (если в Supabase указана почта администратора).
+ *   - студенту, когда его выбрали победителем и когда компания отметила, что выдала награду;
+ *   - организации, когда её задание одобрено или отклонено;
+ *   - вам, когда зарегистрировалась новая организация или задание ждёт проверки (если в Supabase указана почта администратора).
  *
  * Кому и что отправить, решает база Supabase (функция notify_payload): она проверяет, что действие
  * совершил этот пользователь, и отдаёт каждое письмо только один раз. Написать кому-то другому
@@ -26,7 +28,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.action !== 'notify') return reply_({ ok: false, error: 'unknown action' });
-    if (['submitted', 'evaluated', 'new_org'].indexOf(d.kind) < 0) return reply_({ ok: false, error: 'bad data' });
+    if (['submitted', 'evaluated', 'new_org', 'winner', 'reward', 'review', 'pending'].indexOf(d.kind) < 0) return reply_({ ok: false, error: 'bad data' });
     if (!/^[0-9a-f-]{36}$/i.test(String(d.id || '')) || !d.jwt) return reply_({ ok: false, error: 'bad data' });
 
     const p = PropertiesService.getScriptProperties();

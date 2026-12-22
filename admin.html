@@ -56,8 +56,9 @@ input:focus,select:focus{border-color:var(--accent-student-text);outline:none}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--s2);white-space:nowrap}
 .pill.ok{color:var(--accent-student-text)}.pill.bad{color:var(--danger-text)}.pill.y{color:var(--accent-business-text)}
-.item .acts{margin-top:auto;padding-top:6px}
+.item .acts{margin-top:auto;padding-top:6px;display:flex;gap:10px;flex-wrap:wrap}
 .about{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.about.full{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 .empty{color:var(--mut);padding:30px 0;text-align:center}
 .card{max-width:420px;margin:40px auto;background:var(--s1);border-radius:24px;padding:28px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:14px}
 .card label{display:grid;gap:6px;font-size:15px;color:var(--mut)}
@@ -65,6 +66,8 @@ input:focus,select:focus{border-color:var(--accent-student-text);outline:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}
 code{font-size:14px;background:var(--s2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
 @media(max-width:400px){.list{grid-template-columns:1fr}}
+.why{width:100%;min-height:80px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.item ul{margin:4px 0 0;padding-left:20px}.item,.item a{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -96,6 +99,8 @@ code{font-size:14px;background:var(--s2);padding:2px 6px;border-radius:6px;overf
   <div id="app" hidden>
     <div class="tabs" role="tablist" aria-label="Разделы">
       <button role="tab" data-t="over" aria-selected="true">Обзор</button>
+      <button role="tab" data-t="review" aria-selected="false">На проверке<b id="n-review"></b></button>
+      <button role="tab" data-t="claims" aria-selected="false">Обращения<b id="n-claims"></b></button>
       <button role="tab" data-t="orgs" aria-selected="false">Организации<b id="n-orgs"></b></button>
       <button role="tab" data-t="studs" aria-selected="false">Студенты<b id="n-studs"></b></button>
       <button role="tab" data-t="tasks" aria-selected="false">Задания<b id="n-tasks"></b></button>
@@ -113,15 +118,19 @@ code{font-size:14px;background:var(--s2);padding:2px 6px;border-radius:6px;overf
 <script>
 {
 const SB_URL='https://uakprtdtgjsewfgarxbu.supabase.co',SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
+const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'—';
 const TPL={smm:'SMM',logo:'Дизайн',site:'Сайт',table:'Таблицы',text:'Тексты',photo:'Фото',own:'Своё задание'};
 const RW={money:'Оплата',intern:'Стажировка',review:'Отзыв'};
-let D={over:null,users:[],tasks:[],subs:[]},tab='over',toastT;
+const RST={waiting:'Ожидает награды',given:'Компания выдала',received:'Студент подтвердил'};
+let D={over:null,users:[],tasks:[],subs:[],claims:[]},tab='over',toastT;
 const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)};
 const rpc=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args);if(error)throw error;return data};
+// Письмо организации: скрипт Google сам спросит у базы, кому и что отправить.
+async function notify(kind,id){try{const{data:{session}}=await sb.auth.getSession();if(session)await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'notify',kind,id,jwt:session.access_token})})}catch(e){}}
 const show=s=>{['login','denied','app'].forEach(id=>$(id).hidden=id!==s);$('out').hidden=s==='login';$('reload').hidden=s!=='app'};
 
 async function start(){
@@ -134,15 +143,17 @@ async function start(){
 }
 async function load(){
   try{
-    const[o,u,t,s]=await Promise.all([rpc('admin_overview'),rpc('admin_users'),rpc('admin_tasks'),rpc('admin_subs')]);
-    D={over:o,users:u||[],tasks:t||[],subs:s||[]};
+    const[o,u,t,s,c]=await Promise.all([rpc('admin_overview'),rpc('admin_users'),rpc('admin_tasks'),rpc('admin_subs'),rpc('admin_claims')]);
+    D={over:o,users:u||[],tasks:t||[],subs:s||[],claims:c||[]};
   }catch(e){toast('Не удалось загрузить данные');return}
   $('n-orgs').textContent=D.users.filter(x=>x.role==='company').length;
   $('n-studs').textContent=D.users.filter(x=>x.role==='student').length;
+  $('n-review').textContent=D.tasks.filter(waits).length;$('n-claims').textContent=D.claims.filter(x=>!x.resolved_at).length;
   $('n-tasks').textContent=D.tasks.length;$('n-subs').textContent=D.subs.length;
   render();
 }
-const FILTERS={orgs:[['all','Все'],['ok','Активные'],['bad','Заблокированные']],tasks:[['all','Все'],['open','Открытые'],['hidden','Скрытые'],['expired','Срок прошёл']],subs:[['all','Все'],['new','Без оценки'],['rated','Оценены'],['win','Победители']]};
+const waits=t=>t.review==='pending'&&!t.closed;
+const FILTERS={claims:[['new','Новые'],['done','Решённые'],['all','Все']],orgs:[['all','Все'],['ok','Активные'],['bad','Приостановленные']],tasks:[['all','Все'],['open','Открытые'],['pending','На проверке'],['rejected','Отклонённые'],['hidden','Скрытые'],['expired','Срок прошёл']],subs:[['all','Все'],['new','Без оценки'],['rated','Оценены'],['win','Победители']]};
 function setTab(t){
   tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t?'true':'false'));
   $('bar').hidden=t==='over';const fl=FILTERS[t];$('f').hidden=!fl;
@@ -150,25 +161,52 @@ function setTab(t){
   $('q').value='';render();
 }
 const has=(q,...v)=>!q||v.some(x=>String(x??'').toLowerCase().includes(q));
-const taskState=t=>t.closed?['hidden','Скрыто','bad']:t.expired?['expired','Срок прошёл','y']:['open','Открыто','ok'];
+const taskState=t=>t.review==='pending'&&!t.closed?['pending','На проверке','y']:t.review==='rejected'&&!t.closed?['rejected','Отклонено','bad']:t.closed?['hidden','Скрыто','bad']:t.expired?['expired','Срок прошёл','y']:['open','Открыто','ok'];
 function render(){
   const v=$('view'),q=$('q').value.trim().toLowerCase(),f=$('f').value||'all';
   if(tab==='over'){
     const o=D.over||{};
     const st=(n,l,w)=>`<div class="stat"><div class="n">${n??0}</div><div class="l">${l}</div>${w!=null?`<div class="w">+${w} за 7 дней</div>`:''}</div>`;
-    v.innerHTML=`<div class="stats">${st(o.companies,'организаций',o.w_companies)}${st(o.students,'студентов',o.w_students)}${st(o.tasks,'заданий',o.w_tasks)}${st(o.subs,'решений',o.w_subs)}${st(o.tasks_open,'открытых заданий')}${st(o.subs_rated,'оценённых решений')}${st(o.blocked,'заблокировано организаций')}</div>`;
+    v.innerHTML=`<div class="stats">${st(o.companies,'организаций',o.w_companies)}${st(o.students,'студентов',o.w_students)}${st(o.tasks,'заданий',o.w_tasks)}${st(o.subs,'решений',o.w_subs)}${st(o.tasks_open,'открытых заданий')}${st(o.subs_rated,'оценённых решений')}${st(o.pending,'заданий на проверке')}${st(o.claims,'новых обращений')}${st(o.blocked,'приостановлено организаций')}</div>`;
     return;
   }
   let html='';
+  if(tab==='review'){
+    html=D.tasks.filter(t=>waits(t)&&has(q,t.title,t.co,t.org_name,t.org_email,t.about)).map(t=>`<div class="item">
+      <div class="row" style="justify-content:space-between"><span class="pill">${TPL[t.tpl]||esc(t.tpl)}</span><span class="pill y">Ждёт с ${fd(t.pending_at)}</span></div>
+      <h3>${esc(t.title)}</h3>
+      <div class="meta">Организация: <b style="color:var(--ink)">${esc(t.org_name)}</b>${t.co!==t.org_name?' · в задании «'+esc(t.co)+'»':''} · <a href="mailto:${esc(t.org_email)}">${esc(t.org_email||'')}</a> · с ${fd(t.org_created_at)}</div>
+      ${t.org_approved?'':'<div class="meta">Организация приостановлена</div>'}
+      <div class="about full">${esc(t.about)}</div>
+      ${t.res?`<div class="meta">Результат: ${esc(t.res)}</div>`:''}
+      ${t.criteria?`<div class="meta">Чек-лист:<ul>${t.criteria.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+      <div class="meta">${t.materials?.length?`Материалы:<ul>${t.materials.map(m=>`<li>${esc(m.label)}: ${/^https:\/\//i.test(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(m.url)}</a>`:esc(m.url)}</li>`).join('')}</ul>`:'Материалов нет'}</div>
+      <div class="row"><span class="pill ${t.expired?'bad':''}">${t.expired?'срок прошёл':'до'} ${fd(t.dl)}</span><span class="pill">${RW[t.rw]||esc(t.rw||'')}${t.amt?' · '+Number(t.amt).toLocaleString('ru-RU')+' ₸':''}</span></div>
+      <label class="meta">Причина, если отклоняете<textarea class="why" maxlength="500" placeholder="Что исправить организации"></textarea></label>
+      <div class="acts"><button class="btn" data-rv="${esc(t.id)}" data-v="1" data-n="${esc(t.title)}">Одобрить</button><button class="btn warn" data-rv="${esc(t.id)}" data-v="0" data-n="${esc(t.title)}">Отклонить</button></div>
+    </div>`).join('');
+    v.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">Нет заданий на проверке</p>';return;
+  }
+  if(tab==='claims'){
+    html=D.claims.filter(c=>has(q,c.student,c.student_email,c.title,c.co,c.org_email,c.comment)&&(f==='all'||f==='done'===!!c.resolved_at)).map(c=>`<div class="item">
+      <div class="row" style="justify-content:space-between"><h3>${esc(c.title)}</h3><span class="pill ${c.resolved_at?'ok':'bad'}">${c.resolved_at?'Решено':'Награду не получил(а)'}</span></div>
+      <div class="meta">Студент: <b style="color:var(--ink)">${esc(c.student)}</b> · <a href="mailto:${esc(c.student_email)}">${esc(c.student_email||'')}</a></div>
+      <div class="meta">Компания: <b style="color:var(--ink)">${esc(c.co)}</b> · <a href="mailto:${esc(c.org_email)}">${esc(c.org_email||'')}</a></div>
+      <div class="about full">${esc(c.comment||'Без комментария')}</div>
+      <div class="row"><span class="pill">${RW[c.rw]||esc(c.rw||'')}${c.amt?' · '+Number(c.amt).toLocaleString('ru-RU')+' ₸':''}</span><span class="pill">${c.winner?RST[c.reward]||'':'Компания выбрала другого победителя'}</span><span class="pill">Обращение ${fd(c.created_at)}</span></div>
+      <div class="acts"><button class="btn" data-cd="${esc(c.id)}" data-v="${c.resolved_at?'0':'1'}">${c.resolved_at?'Открыть снова':'Отметить решённым'}</button></div>
+    </div>`).join('');
+    v.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">Обращений нет</p>';return;
+  }
   if(tab==='orgs'||tab==='studs'){
     const role=tab==='orgs'?'company':'student';
     const list=D.users.filter(u=>u.role===role&&has(q,u.name,u.email,u.study)&&(f==='all'||f==='ok'&&u.approved||f==='bad'&&!u.approved));
     html=list.map(u=>`<div class="item">
-      <div class="row" style="justify-content:space-between"><h3>${esc(u.name)}</h3>${role==='company'?`<span class="pill ${u.approved?'ok':'bad'}">${u.approved?'Активна':'Заблокирована'}</span>`:''}</div>
+      <div class="row" style="justify-content:space-between"><h3>${esc(u.name)}</h3>${role==='company'?`<span class="pill ${u.approved?u.verified?'ok':'y':'bad'}">${u.approved?u.verified?'Проверена':'Первое задание на проверку':'Приостановлена'}</span>`:''}</div>
       <div class="meta"><a href="mailto:${esc(u.email)}">${esc(u.email)}</a>${u.study?' · '+esc(u.study):''}</div>
       <div class="meta">Регистрация ${fd(u.created_at)} · последний вход ${fd(u.last_sign_in_at)}</div>
       <div class="row">${role==='company'?`<span class="pill">Заданий: ${u.tasks}</span><span class="pill">Получено решений: ${u.received}</span>`:`<span class="pill">Решений: ${u.subs}</span><a class="pill" href="./#p/${esc(u.id)}" target="_blank" rel="noopener">Портфолио ↗</a>`}</div>
-      ${role==='company'?`<div class="acts"><button class="btn ${u.approved?'warn':''}" data-ap="${esc(u.id)}" data-v="${u.approved?'0':'1'}" data-n="${esc(u.name)}">${u.approved?'Заблокировать':'Разблокировать'}</button></div>`:''}
+      ${role==='company'?`<div class="acts"><button class="btn ${u.approved?'warn':''}" data-ap="${esc(u.id)}" data-v="${u.approved?'0':'1'}" data-n="${esc(u.name)}">${u.approved?'Приостановить':'Вернуть доступ'}</button></div>`:''}
     </div>`).join('');
   }else if(tab==='tasks'){
     const list=D.tasks.filter(t=>has(q,t.title,t.co,t.org_email,t.about)&&(f==='all'||taskState(t)[0]===f));
@@ -178,7 +216,7 @@ function render(){
       <div class="meta">${esc(t.co)} · ${esc(t.org_email||'')}</div>
       <div class="about">${esc(t.about)}</div>
       <div class="row"><span class="pill">до ${fd(t.dl)}</span><span class="pill">${RW[t.rw]||esc(t.rw||'')}${t.amt?' · '+Number(t.amt).toLocaleString('ru-RU')+' ₸':''}</span><span class="pill">Решений: ${t.subs}</span></div>
-      <div class="meta">Создано ${fd(t.created_at)}</div>
+      <div class="meta">Создано ${fd(t.created_at)}${t.review==='rejected'?' · причина отказа: '+esc(t.review_note):''}</div>
       <div class="acts"><button class="btn ${t.closed?'':'warn'}" data-cl="${esc(t.id)}" data-v="${t.closed?'0':'1'}" data-n="${esc(t.title)}">${t.closed?'Вернуть в ленту':'Скрыть из ленты'}</button></div>
     </div>`}).join('');
   }else if(tab==='subs'){
@@ -189,7 +227,7 @@ function render(){
       <div class="meta">Задание: <b style="color:var(--ink)">${esc(s.title)}</b> · ${esc(s.co)}</div>
       <div class="meta">${link?`<a href="${esc(s.content)}" target="_blank" rel="noopener nofollow">${esc(s.content)}</a>`:esc(String(s.content).slice(0,300))}</div>
       ${s.feedback?`<div class="about">Отзыв: ${esc(s.feedback)}</div>`:''}
-      <div class="row">${s.winner?'<span class="pill ok">Победитель</span>':''}<span class="pill">Сдано ${fd(s.created_at)}</span></div>
+      <div class="row">${s.winner?`<span class="pill ok">Победитель</span><span class="pill">${RST[s.reward]||''}</span>`:''}<span class="pill">Сдано ${fd(s.created_at)}</span></div>
     </div>`}).join('');
   }
   v.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">Ничего не найдено</p>';
@@ -197,10 +235,26 @@ function render(){
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 $('q').oninput=render;$('f').onchange=render;
 $('view').onclick=async e=>{
+  const rb=e.target.closest('button[data-rv],button[data-cd]');
+  if(rb){
+    const yes=rb.dataset.v==='1',box=rb.closest('.item');
+    if(rb.dataset.rv){
+      const t=D.tasks.find(x=>x.id===rb.dataset.rv),why=box.querySelector('.why');
+      if(!yes&&!why.value.trim()){why.focus();return toast('Напишите причину: организация её увидит')}
+      if(!confirm(yes?`Одобрить «${rb.dataset.n}»? Задание увидят студенты, следующие задания организации будут публиковаться сразу.`:`Отклонить «${rb.dataset.n}»? Организация увидит причину и сможет исправить задание.`))return;
+      box.querySelectorAll('button').forEach(b=>b.disabled=true);
+      try{await rpc('admin_review_task',{p_id:t.id,p_ok:yes,p_reason:why.value.trim(),p_seen:t.updated_at});notify('review',t.id);toast(yes?'Одобрено':'Отклонено');await load()}
+      catch(x){if(x.message==='changed'){toast('Организация изменила задание. Посмотрите новую версию');await load()}else{toast('Не получилось сохранить');box.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+    }else{
+      rb.disabled=true;
+      try{await rpc('admin_claim_done',{p_id:rb.dataset.cd,p_value:yes});toast('Сохранено');await load()}catch(x){toast('Не получилось сохранить');rb.disabled=false}
+    }
+    return;
+  }
   const b=e.target.closest('button[data-ap],button[data-cl]');if(!b)return;
   const on=b.dataset.v==='1',n=b.dataset.n;
   const ap=!!b.dataset.ap;
-  const msg=ap?(on?`Разблокировать «${n}»? Организация снова сможет размещать задания.`:`Заблокировать «${n}»? Она не сможет размещать новые задания.`):(on?`Скрыть «${n}» из ленты? Студенты не смогут его увидеть и сдать решение.`:`Вернуть «${n}» в ленту?`);
+  const msg=ap?(on?`Вернуть доступ «${n}»? Организация снова сможет размещать задания.`:`Приостановить «${n}»? Она не сможет размещать и менять задания и видеть контакты победителей.`):(on?`Скрыть «${n}» из ленты? Студенты не смогут его увидеть и сдать решение.`:`Вернуть «${n}» в ленту?`);
   if(!confirm(msg))return;
   b.disabled=true;
   try{
