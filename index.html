@@ -127,7 +127,7 @@ main:focus{outline:none}
 
 /* ===== Первый экран ===== */
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding-block:24px 16px}
-.h-main{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:520px}
+.h-main{display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:520px}
 .h-main p{font-size:20px;color:var(--mut);max-width:34em}
 .h-phone{display:grid;place-items:center;min-height:520px;padding:28px 16px;background:radial-gradient(90% 70% at 50% 0%,var(--accent-student-soft),transparent 70%),var(--s1)}
 .stk{position:absolute;padding:8px 16px;border-radius:99px;font-weight:700;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3);white-space:nowrap;z-index:2}
@@ -200,13 +200,13 @@ main:focus{outline:none}
 .band.alt{background:linear-gradient(to bottom,transparent,var(--band) 72px,var(--band) calc(100% - 72px),transparent)}
 @media(min-width:900px){.band{padding-block:96px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.fact{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.fact .big{font-size:clamp(44px,5vw,68px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--dct)}
-.fact p{font-size:18px}
-.fact small{margin-top:auto;font-size:14px;color:var(--mut)}
-.fact small a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding-block:6px}
-@media(max-width:860px){.facts{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--line)}
+.facts li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.facts .big{font-size:clamp(32px,3vw,42px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--dct)}
+.h-main .facts p{font-size:14px;line-height:1.4;color:var(--mut)}
+.facts small{margin-top:auto;font-size:12px;color:var(--mut)}
+.facts small a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding-block:6px}
+@media(max-width:560px){.facts{grid-template-columns:1fr}.facts li{display:grid;grid-template-columns:86px 1fr;gap:2px 12px}.facts .big{grid-row:span 2}}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
 .head p{max-width:36em;color:var(--mut);font-size:19px}
 
@@ -445,8 +445,6 @@ dialog::backdrop{background:var(--backdrop)}
 .ben .big{transform-origin:left center}
 .ben:hover .ico{transform:scale(1.18) rotate(-8deg)}
 .ben:hover .big{transform:scale(1.06)}
-.h-main h1 em{transition:color .3s var(--ease)}
-.h-main:hover h1 em{color:var(--accent-student-text)}
 /* Карточки шаблонов и заданий: появление крупнее и дольше, по очереди */
 .motion .tgrid>.rv,.motion .tasks>.rv{transform:translateY(44px) scale(.92);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--d,0ms) * 1.6)}
 .motion .tgrid>.rv.in,.motion .tasks>.rv.in{transform:none}
@@ -476,12 +474,17 @@ dialog::backdrop{background:var(--backdrop)}
     <div class="hero">
       <div class="card h-main">
         <div class="row"><span class="pill tone-biz" style="white-space:normal">Для студентов и малого бизнеса Казахстана</span></div>
-        <h1>Опыт, который <em>видно</em> ещё до первой работы</h1>
+        <h1>Опыт, который видно ещё до первой работы</h1>
         <p>Бизнес создаёт задание из шаблона или с чистого листа, студенты присылают решения, компания оценивает по чек-листу. Лучшие получают оплату или стажировку, а все — кейс в портфолио.</p>
         <div class="row">
           <a class="btn" href="#tasks"><svg class="i" aria-hidden="true"><use href="img/icons.svg#search"/></svg>Найти задание</a>
           <a class="btn biz" href="#create"><svg class="i" aria-hidden="true"><use href="img/icons.svg#layout-template"/></svg>Разместить задание</a>
         </div>
+        <ul class="facts" aria-label="Первая работа в Казахстане: цифры">
+          <li class="tone-stu"><span class="big">68%</span><p>выпускников вузов Казахстана имеют стабильную работу</p><small><a href="https://kapital.kz/economic/144218/posle-okonchaniya-vuzov-stabilnuyu-zanyatost-imeyut-68percent-vypusknikov-rejting.html" target="_blank" rel="noopener">Рейтинг НПП «Атамекен», 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
+          <li class="tone-stu"><span class="big">≈16</span><p>резюме приходится на одну вакансию на hh.kz</p><small><a href="https://hh.kz/article/34296" target="_blank" rel="noopener">hh.kz, I квартал 2026<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
+          <li class="tone-biz"><span class="big">46%</span><p>работодателей проверяют навыки кандидата на реальном рабочем кейсе</p><small><a href="https://hh.kz/article/34039" target="_blank" rel="noopener">Опрос hh.kz, более 150 компаний, октябрь 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></li>
+        </ul>
       </div>
       <div class="card h-phone">
         <span class="stk s1">SMM</span>
@@ -532,15 +535,6 @@ dialog::backdrop{background:var(--backdrop)}
       </div>
     </div>
   </div>
-
-  <div class="band"><div class="wrap">
-    <div class="head rv"><h2>Диплом есть, <em>а опыт?</em></h2><p>Первую работу найти трудно, а работодатели всё чаще смотрят на то, что человек уже сделал.</p></div>
-    <div class="facts">
-        <div class="card fact tone-stu rv"><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#graduation-cap"/></svg></span><span class="big"><span data-count="68">68</span>%</span><p>выпускников вузов Казахстана имеют стабильную работу</p><small><a href="https://kapital.kz/economic/144218/posle-okonchaniya-vuzov-stabilnuyu-zanyatost-imeyut-68percent-vypusknikov-rejting.html" target="_blank" rel="noopener">Рейтинг НПП «Атамекен», 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></div>
-        <div class="card fact tone-stu rv"><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#users"/></svg></span><span class="big">≈<span data-count="16">16</span></span><p>резюме приходится на одну вакансию на hh.kz</p><small><a href="https://hh.kz/article/34296" target="_blank" rel="noopener">hh.kz, I квартал 2026<span class="sr"> (откроется в новой вкладке)</span></a></small></div>
-        <div class="card fact tone-biz rv"><span class="ico"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list-checks"/></svg></span><span class="big"><span data-count="46">46</span>%</span><p>работодателей проверяют навыки кандидата на реальном рабочем кейсе</p><small><a href="https://hh.kz/article/34039" target="_blank" rel="noopener">Опрос hh.kz, более 150 компаний, октябрь 2025<span class="sr"> (откроется в новой вкладке)</span></a></small></div>
-    </div>
-  </div></div>
 
   <div class="band alt"><div class="wrap">
     <div class="head rv" id="how"><h2>Как это <em>работает</em></h2><p>Компании не нужно придумывать задание с нуля, а студенту — писать резюме. Всё решает сделанная работа.</p></div>
