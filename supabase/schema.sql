@@ -8,7 +8,8 @@
 --   организация — размещает задания: первое проверяет админ, после одобрения (verified) следующие публикуются сразу;
 --                 approved = false приостанавливает её; видит и оценивает решения на свои задания, выбирает одного победителя,
 --                 видит имена студентов, приславших ей решения. Почты студентов не видит никто.
---   контакты    — лежат в private.contacts, их отдаёт только функция winner_contact компании и победителю её задания.
+--   контакты    — лежат в private.contacts, компания видит контакт студента, который сдал ей решение (student_contacts)
+--                 или победил (winner_contact), если он дал согласие; контакт компании видит только победитель.
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -57,6 +58,9 @@ begin
     case when m ->> 'consent_at' ~ '^\d{4}-\d{2}-\d{2}T' then (m ->> 'consent_at')::timestamptz end,
     left(m ->> 'consent_version', 40)
   );
+  if r = 'student' and m ->> 'contact' ~ '^(@[A-Za-z0-9_]{4,32}|\+[0-9]{10,15})$' then
+    insert into private.contacts (user_id, contact, share, on_submit, shared_at) values (new.id, m ->> 'contact', true, true, now());
+  end if;
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users
@@ -128,7 +132,9 @@ create table public.submissions (
   created_at timestamptz not null default now(),
   task_id uuid not null references public.tasks (id) on delete cascade,
   student_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  kind text not null check (kind in ('link', 'text')),
+  -- link: ссылка, text: текст, file: файл (content — имя файла, file — путь в хранилище works).
+  kind text not null check (kind in ('link', 'text', 'file')),
+  file text,
   content text not null check (char_length(content) between 1 and 5000),
   checks smallint[],
   score numeric(2, 1),
@@ -144,6 +150,10 @@ create table public.submissions (
   received_at timestamptz,
   notified_win_at timestamptz,
   notified_reward_at timestamptz,
+  constraint submissions_file_check check (
+    case when kind = 'file' then coalesce(char_length(content) <= 200
+      and file ~ ('^' || student_id || '/' || task_id || '/[0-9a-f-]{36}\.(pdf|docx?|xlsx?|pptx?|png|jpe?g|webp)$'), false)
+    else file is null end),
   constraint submissions_reward_check check (
     case when winner then coalesce(reward in ('waiting', 'given', 'received'), false) else reward is null end),
   unique (task_id, student_id),
@@ -204,6 +214,8 @@ create table if not exists private.contacts (
   contact text not null check (contact ~ '^(@[A-Za-z0-9_]{4,32}|\+[0-9]{10,15})$'),
   share boolean not null default false,
   minor boolean not null default false,
+  -- Согласие показать контакт компании, которой студент сдал решение (иначе только при победе).
+  on_submit boolean not null default false,
   shared_at timestamptz,
   updated_at timestamptz not null default now()
 );
@@ -212,12 +224,19 @@ revoke all on private.contacts from public, anon, authenticated;
 
 create or replace function public.my_contact() returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('contact', c.contact, 'share', c.share, 'minor', c.minor)
+  select jsonb_build_object('contact', c.contact, 'share', c.share, 'on_submit', c.on_submit, 'minor', c.minor)
   from private.contacts c where c.user_id = (select auth.uid())
 $$;
 
+-- Контакты студентов, которые сдали решения этой организации: {id студента: контакт}.
+create or replace function public.student_contacts() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(c.user_id, c.contact), '{}'::jsonb) from private.contacts c
+  where c.share and c.on_submit and public.is_approved_company() and public.applied_to_me(c.user_id)
+$$;
+
 -- Пустой контакт удаляет запись: так студент отзывает и контакт, и согласие.
-create or replace function public.save_contact(p_contact text, p_share boolean, p_minor boolean) returns void
+create or replace function public.save_contact(p_contact text, p_share boolean, p_minor boolean, p_on_submit boolean default false) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
@@ -231,9 +250,9 @@ begin
     return;
   end if;
   if c !~ '^(@[A-Za-z0-9_]{4,32}|\+[0-9]{10,15})$' then raise exception 'bad contact'; end if;
-  insert into private.contacts as x (user_id, contact, share, minor, shared_at)
-  values (me, c, sh, r = 'student' and coalesce(p_minor, false), case when sh then now() end)
-  on conflict (user_id) do update set contact = excluded.contact, share = excluded.share, minor = excluded.minor,
+  insert into private.contacts as x (user_id, contact, share, minor, on_submit, shared_at)
+  values (me, c, sh, r = 'student' and coalesce(p_minor, false), r = 'student' and sh and coalesce(p_on_submit, false), case when sh then now() end)
+  on conflict (user_id) do update set contact = excluded.contact, share = excluded.share, minor = excluded.minor, on_submit = excluded.on_submit,
     shared_at = case when excluded.share then case when x.share then x.shared_at else now() end end, updated_at = now();
 end $$;
 
@@ -334,6 +353,9 @@ begin
   if t.id is null or t.review <> 'approved' or t.closed or t.dl < public.today_kz() then
     raise exception 'task closed';
   end if;
+  if new.kind = 'file' and not exists (select 1 from storage.objects o where o.bucket_id = 'works' and o.name = new.file) then
+    raise exception 'no file';
+  end if;
   return new;
 end $$;
 create trigger guard_submission before insert on public.submissions
@@ -418,7 +440,7 @@ grant update (co, title, tpl, about, dl, rw, amt, dir, res, criteria, materials,
 grant delete on public.tasks to authenticated;
 grant select on public.profiles to authenticated;
 grant select on public.submissions to authenticated;
-grant insert (task_id, kind, content) on public.submissions to authenticated;
+grant insert (task_id, kind, content, file) on public.submissions to authenticated;
 grant update (checks, feedback) on public.submissions to authenticated;
 
 create policy "одобренные задания видны всем, свои — организации" on public.tasks for select to anon, authenticated
@@ -443,6 +465,39 @@ create policy "студент сдаёт решение на открытое з
 create policy "организация оценивает решения на свои задания" on public.submissions for update to authenticated
   using (public.owns_task(task_id)) with check (public.owns_task(task_id));
 
+-- ---------- файлы решений ----------
+-- Хранилище: до 10 МБ, только документы и картинки. Файл открывается по ссылке со случайным именем,
+-- списка файлов посторонним хранилище не отдаёт.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('works', 'works', true, 10485760, array[
+  'application/pdf', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- Загружать может только студент, в свою папку открытого задания, пока решение не сдано, не больше 5 попыток.
+create or replace function public.can_upload_work(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(p_name ~ ('^' || (select auth.uid()) || '/[0-9a-f-]{36}/[0-9a-f-]{36}\.(pdf|docx?|xlsx?|pptx?|png|jpe?g|webp)$')
+    and public.is_student()
+    and exists (select 1 from public.tasks t where t.id::text = split_part(p_name, '/', 2) and public.task_open(t.id))
+    and not exists (select 1 from public.submissions s where s.student_id = (select auth.uid()) and s.task_id::text = split_part(p_name, '/', 2))
+    and (select count(*) from storage.objects o where o.bucket_id = 'works'
+         and o.name like (select auth.uid()) || '/' || split_part(p_name, '/', 2) || '/%') < 5, false)
+$$;
+drop policy if exists "студент загружает файл решения" on storage.objects;
+create policy "студент загружает файл решения" on storage.objects for insert to authenticated
+  with check (bucket_id = 'works' and public.can_upload_work(name));
+drop policy if exists "студент видит свои файлы" on storage.objects;
+create policy "студент видит свои файлы" on storage.objects for select to authenticated
+  using (bucket_id = 'works' and (storage.foldername(name))[1] = (select auth.uid())::text);
+-- Сданный файл удалить нельзя, несданный можно.
+drop policy if exists "студент убирает несданный файл" on storage.objects;
+create policy "студент убирает несданный файл" on storage.objects for delete to authenticated
+  using (bucket_id = 'works' and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not exists (select 1 from public.submissions s where s.file = objects.name));
+
 -- ---------- открытые функции для сайта ----------
 -- Число решений по каждому заданию (без самих решений).
 create or replace function public.task_counts() returns table (task_id uuid, n bigint)
@@ -457,7 +512,7 @@ language sql stable security definer set search_path = '' as $$
     'student', jsonb_build_object('name', p.name, 'study', coalesce(p.study, '')),
     'works', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'id', s.id, 'at', to_char(s.created_at at time zone 'Asia/Aqtobe', 'YYYY-MM-DD'), 'kind', s.kind, 'content', s.content,
+        'id', s.id, 'at', to_char(s.created_at at time zone 'Asia/Aqtobe', 'YYYY-MM-DD'), 'kind', s.kind, 'content', s.content, 'file', s.file,
         'ev', jsonb_build_object('c', s.checks, 'txt', s.feedback, 'win', s.winner),
         'task', jsonb_build_object('title', t.title, 'tpl', t.tpl, 'co', t.co, 'dir', t.dir)) order by s.evaluated_at desc)
       from public.submissions s join public.tasks t on t.id = s.task_id
@@ -594,6 +649,6 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant execute on function public.today_kz(), public.task_counts(), public.public_portfolio(uuid) to anon, authenticated;
 grant execute on function public.is_approved_company(), public.is_student(), public.owns_task(uuid),
   public.task_open(uuid), public.applied_to_me(uuid), public.notify_payload(text, text, uuid), public.criteria_ok(text[]),
-  public.materials_ok(jsonb), public.my_contact(), public.save_contact(text, boolean, boolean), public.winner_contact(uuid),
+  public.materials_ok(jsonb), public.my_contact(), public.save_contact(text, boolean, boolean, boolean), public.student_contacts(), public.can_upload_work(text), public.winner_contact(uuid),
   public.has_subs(uuid), public.choose_winner(uuid), public.reward_given(uuid), public.reward_received(uuid),
   public.reward_missing(uuid, text) to authenticated;

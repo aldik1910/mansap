@@ -78,7 +78,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.admin_check();
   return coalesce((select jsonb_agg(x order by x.created_at desc) from (
-    select s.id, s.created_at, s.kind, s.content, s.score, s.feedback, s.winner, s.reward, s.evaluated_at,
+    select s.id, s.created_at, s.kind, s.content, s.file, s.score, s.feedback, s.winner, s.reward, s.evaluated_at,
       s.task_id, t.title, t.co, s.student_id, p.name as student, u.email as student_email
     from public.submissions s
     join public.tasks t on t.id = s.task_id

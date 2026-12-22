@@ -225,7 +225,7 @@ function render(){
       <div class="row" style="justify-content:space-between"><h3>${esc(s.student||'—')}</h3>${s.score!=null?`<span class="pill ok">${Number(s.score).toFixed(1)} / 5</span>`:'<span class="pill y">Без оценки</span>'}</div>
       <div class="meta">${esc(s.student_email||'')}</div>
       <div class="meta">Задание: <b style="color:var(--ink)">${esc(s.title)}</b> · ${esc(s.co)}</div>
-      <div class="meta">${link?`<a href="${esc(s.content)}" target="_blank" rel="noopener nofollow">${esc(s.content)}</a>`:esc(String(s.content).slice(0,300))}</div>
+      <div class="meta">${link?`<a href="${esc(s.content)}" target="_blank" rel="noopener nofollow">${esc(s.content)}</a>`:s.kind==='file'&&/^[0-9a-f\/-]+\.[a-z]{3,4}$/.test(s.file||'')?`<a href="${SB_URL}/storage/v1/object/public/works/${s.file}" target="_blank" rel="noopener nofollow">${esc(s.content)}</a>`:esc(String(s.content).slice(0,300))}</div>
       ${s.feedback?`<div class="about">Отзыв: ${esc(s.feedback)}</div>`:''}
       <div class="row">${s.winner?`<span class="pill ok">Победитель</span><span class="pill">${RST[s.reward]||''}</span>`:''}<span class="pill">Сдано ${fd(s.created_at)}</span></div>
     </div>`}).join('');
