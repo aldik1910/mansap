@@ -585,7 +585,7 @@ begin
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: зарегистрировалась организация «' || p.name || '»',
       'body', 'Зарегистрировалась организация «' || p.name || '» (' || (select email from auth.users where id = me) || ').'
-        || E'\n\nЕё первое задание придёт вам на проверку: ' || site || 'admin.html');
+        || case when p.verified then E'\n\nЕё задания публикуются сразу, без проверки. Админка: ' else E'\n\nЕё первое задание придёт вам на проверку: ' end || site || 'admin.html');
   end if;
   return null;
 end $$;
