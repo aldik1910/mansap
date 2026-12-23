@@ -378,6 +378,8 @@ begin
     update public.submissions set winner = false, reward = null, won_at = null where id = w.id;
   end if;
   update public.submissions set winner = true, reward = 'waiting', won_at = now() where id = p_sub;
+  -- Победитель выбран: задание завершено, новые решения не принимаем.
+  update public.tasks set closed = true, updated_at = now() where id = tid and not closed;
 end $$;
 
 create or replace function public.reward_given(p_sub uuid) returns void

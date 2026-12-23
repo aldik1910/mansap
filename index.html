@@ -840,11 +840,13 @@ async function loadUser(session){
   return p?{id:p.id,role:p.role,name:p.name,study:p.study||'',approved:p.approved,verified:p.verified!==false,email:session.user.email}:null;
 }
 const sid=async()=>(await sb.auth.getSession()).data.session?.user.id||'';
-async function sync(force){
+// again: повтор уже как гость после сброса сессии, не больше одного раза.
+async function sync(force,again){
   try{
     const {data:{session}}=await sb.auth.getSession();
     const uid=session?.user.id||'';
-    if(S.user&&!uid){dropSession();return}
+    // Сессия закончилась: выходим из аккаунта, но задания всё равно загружаем как гость.
+    if(S.user&&!uid)dropSession();
     const [user,tasks,counts,subs,mine,cl,sc]=await Promise.all([
       loadUser(session),
       q(sb.from('tasks').select('*').order('created_at')),
@@ -856,15 +858,15 @@ async function sync(force){
     ]);
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
     if(await sid()!==uid)return;
-    if(uid&&!user){await sb.auth.signOut();dropSession();return}
+    if(uid&&!user){await sb.auth.signOut();dropSession();return again?undefined:sync(true,true)}
     const n={};(counts||[]).forEach(r=>{n[r.task_id]=Number(r.n)});
     S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
     if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
     else if(user)S.students[user.id]={name:user.name,study:user.study};
     contact=mine;stContacts=sc||{};claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
-    loaded=true;save();for(const k in pubCache)delete pubCache[k];for(const k in wcCache)delete wcCache[k];
+    loaded=true;loadErr=false;save();for(const k in pubCache)delete pubCache[k];for(const k in wcCache)delete wcCache[k];
     if(force||!typing())render();
-  }catch(e){if(e.message==='auth'){await sb.auth.signOut();dropSession();return}if(!loaded)toast(errText(e))}
+  }catch(e){if(e.message==='auth'&&!again){await sb.auth.signOut();dropSession();return sync(true,true)}if(!loaded){loadErr=true;toast(errText(e));if(!typing())render()}}
 }
 // Письмо через скрипт Google: он сам спросит у базы, кому и что отправить.
 async function notify(kind,id){
@@ -883,7 +885,8 @@ const scoreHtml=r=>`<span class="score">${r}<small>/ 5</small></span>`;
 const shown=new Set();
 const winPill=id=>{const f=!shown.has(id);shown.add(id);return `<span class="pill solid tone-biz win${f&&window.MOTION?' shine':''}">${ic('trophy','s16')}Победитель</span>`};
 const rwText=t=>t.rw==='money'?money(t.amt):RW[t.rw]||RW.review;
-const waiting=()=>`<div class="empty" style="grid-column:1/-1">Загружаем задания…</div>`;
+let loadErr=false;
+const waiting=()=>loadErr?empty('inbox','Не удалось загрузить задания','Проверьте интернет и попробуйте ещё раз.','<button type="button" class="btn sm ghost" data-act="reload">Повторить</button>'):`<div class="empty load" role="status" style="grid-column:1/-1">Загружаем задания…</div>`;
 
 function tplCard(t,btn){
   const D=DIR[t.dir],sel=btn&&selTpl===t.id,n=t.checks.length;
@@ -982,7 +985,7 @@ function renderCabinet(){
   $('cab').innerHTML=contactPanel()+mine.map(t=>{
     const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved';
     return `<div class="panel cabt tone-${DIR[T.dir].c}">
-      <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.shut?'Приём закрыт':t.closed?'Срок прошёл '+fdate(t.dl):'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?'На проверке':'Отклонено'}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
+      <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.shut&&ss.some(x=>x.ev?.win)?'Завершено, победитель выбран':t.shut?'Приём закрыт':t.closed?'Срок прошёл '+fdate(t.dl):'Срок до '+fdate(t.dl)} · ${rwText(t)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?'На проверке':'Отклонено'}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,'решение','решения','решений')}</span></span></div>
       ${t.rev==='rejected'?`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
       ${t.mat?.length?`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
       ${taskActs(t,ss.length)}
@@ -1086,8 +1089,8 @@ function askTask(a,t){
 function askSub(a,s){
   const t=S.tasks.find(x=>x.id===s.task),T=tplOf(t),rpc=(f,x)=>q(sb.rpc(f,{p_sub:s.id,...x}));
   const cur=S.subs.find(x=>x.task===s.task&&x.ev?.win);
-  if(a==='win')return ask({title:cur?'Сменить победителя?':'Выбрать победителя?',ok:cur?'Сменить':'Выбрать',done:'Победитель выбран. Студент получит письмо',after:()=>window.confetti?.(),
-    body:`<p>Победитель: <b>${esc(s.st)}</b><br>Награда: <b>${esc(rwText(t))}</b><br>Задание: «${T.title}»</p>${cur?`<p>Сейчас выбран(а) ${esc(cur.st)}. Этот студент перестанет быть победителем.</p>`:''}<p class="mut">Сменить победителя можно, пока вы не отметите награду выданной. Награду выдаёте вы: Mansap деньги не принимает и не переводит.</p>`,
+  if(a==='win')return ask({title:cur?'Сменить победителя?':'Выбрать победителя?',ok:cur?'Сменить':'Выбрать',done:cur?'Победитель изменён. Студент получит письмо':'Победитель выбран, задание завершено. Студент получит письмо',after:()=>window.confetti?.(),
+    body:`<p>Победитель: <b>${esc(s.st)}</b><br>Награда: <b>${esc(rwText(t))}</b><br>Задание: «${T.title}»</p>${cur?`<p>Сейчас выбран(а) ${esc(cur.st)}. Этот студент перестанет быть победителем.</p>`:''}${t.shut?'':'<p>Задание завершится: новые решения сдать будет нельзя. Уже присланные можно оценить.</p>'}<p class="mut">Сменить победителя можно, пока вы не отметите награду выданной. Награду выдаёте вы: Mansap деньги не принимает и не переводит.</p>`,
     run:async()=>{await rpc('choose_winner');notify('winner',s.id)}});
   if(a==='given')return ask({title:'Награда выдана?',ok:'Да, выдана',done:'Отметили. Студент получит письмо и подтвердит',body:`<p><b>${esc(s.st)}</b> получит просьбу подтвердить: ${esc(rwText(t))}.</p><p class="mut">После этого сменить победителя нельзя.</p>`,run:async()=>{await rpc('reward_given');notify('reward',s.id)}});
   if(a==='got')return ask({title:'Награду получили?',ok:'Да, получил(а)',done:'Спасибо, отметили',body:`<p>${esc(t.co)}: ${esc(rwText(t))}. Отменить подтверждение нельзя.</p>`,run:()=>rpc('reward_received')});
@@ -1096,6 +1099,7 @@ function askSub(a,s){
 function onAct(b){
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='cancel-dlg')return $('dlg').close();
+  if(a==='reload'){loadErr=false;render();return sync(true)}
   if(a==='cancel'){resetForm();location.hash='cabinet';return}
   if(a==='contact'){const back=$('dlg').open&&$('dlg').dataset.cur;return askContact(back?()=>openTask(back):undefined)}
   const s=S.subs.find(x=>x.id===id),t=S.tasks.find(x=>x.id===id);
