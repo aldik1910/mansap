@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Mansap: опыт, который видно ещё до первой работы">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Тёмный сайт-прототип платформы, где малый бизнес публикует задания из готовых шаблонов, а студенты сдают решения и собирают портфолио. Можно войти как компания или студент, создать задание, отправить решение, оценить его по чек-листу и увидеть отзыв в портфолио. Есть тарифы для компаний: первое задание бесплатно, разовая оплата, пакет и подписка. Яркие сиреневые, лаймовые и оранжевые карточки-бенто с наклейками; есть тёмная и светлая тема с переключателем. Похоже на биржу фриланса или платформу стажировок.">
-<script>try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}window.MOTION=!matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.MOTION)document.documentElement.classList.add("motion")</script>
+<script>try{var t=localStorage.getItem("mansap-theme");if(t==="light"||t==="system"&&matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}window.MOTION=!matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.MOTION)document.documentElement.classList.add("motion")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -91,11 +91,20 @@ main:focus{outline:none}
 .links a:hover,.links button:hover{color:var(--ink)}
 .links a.on{background:var(--s2);color:var(--ink)}
 .logo,.tt{flex-shrink:0}
-.tt{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;display:grid;place-items:center}
-.tt .sun{display:none}.light .tt .sun{display:block}.light .tt .moon{display:none}
+.tt{--w:36px;flex:none;position:relative;display:inline-flex;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1)}
+.tt button{position:relative;width:var(--w);height:100%;padding:0;border:0;border-radius:12px;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:color .2s var(--ease)}
+.tt button:hover,.tt button[aria-checked=true]{color:var(--ink)}
+.tt .i{width:18px;height:18px}
+.tt-on{position:absolute;left:3px;top:3px;bottom:3px;width:calc(var(--w) - 6px);border-radius:10px;border:1.5px solid var(--mut);background:var(--s2);transform:translateX(calc(var(--n,2)*var(--w)));transition:transform .55s cubic-bezier(.3,1.25,.5,1)}
+/* смена темы: новая тема раскрывается кругом от нажатой кнопки */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.theming *:not(.tt-on),.theming *::before,.theming *::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){.tt-on{transition:none}}
 .who{flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:99px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:600;min-height:44px}
 .who span{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}.links{gap:0;justify-content:space-between;margin-inline:-8px}.links a,.links button{padding:9px 8px;font-size:15px}}
+@media(max-width:760px){.who{max-width:min(44vw,calc(100vw - 286px))}}
+@media(max-width:389px){.logo{font-size:0;gap:0}.who{max-width:calc(100vw - 190px)}}
 @media(max-width:420px){.links a,.links button{padding-inline:4px}.links [data-scroll=tpls]{display:none}}
 
 /* ===== Кнопки и метки ===== */
@@ -487,7 +496,7 @@ dialog::backdrop{background:var(--backdrop)}
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" id="logo" href="#home"><i>m</i>Mansap</a>
   <nav class="links" id="links" aria-label="Разделы"></nav>
-  <button class="tt" id="tt" aria-label="Переключить тему" title="Светлая / тёмная тема"><svg class="i moon" aria-hidden="true"><use href="img/icons.svg#moon"/></svg><svg class="i sun" aria-hidden="true"><use href="img/icons.svg#sun"/></svg></button>
+  <div class="tt" id="tt" role="radiogroup" aria-label="Тема сайта"><span class="tt-on" aria-hidden="true"></span><button type="button" role="radio" data-theme-set="system" aria-checked="false" aria-label="Как в системе" title="Как в системе"><svg class="i" aria-hidden="true"><use href="img/icons.svg#monitor-cog"/></svg></button><button type="button" role="radio" data-theme-set="light" aria-checked="false" aria-label="Светлая тема" title="Светлая тема"><svg class="i" aria-hidden="true"><use href="img/icons.svg#sun"/></svg></button><button type="button" role="radio" data-theme-set="dark" aria-checked="false" aria-label="Тёмная тема" title="Тёмная тема"><svg class="i" aria-hidden="true"><use href="img/icons.svg#moon-star"/></svg></button></div>
   <button class="who" id="who">Войти</button>
 </div></header>
 
@@ -1436,7 +1445,28 @@ $('c-crit').addEventListener('input',()=>{const a=critList();$('c-checks').inner
 $('c-nomat').addEventListener('change',()=>{$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked});
 setMats(null);
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
-$('tt').addEventListener('click',()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('mansap-theme',l?'light':'dark')}catch(e){}});
+// ---------- тема: система / светлая / тёмная ----------
+(()=>{
+  const R=document.documentElement,box=$('tt'),btn=[...box.querySelectorAll('button')],sys=matchMedia('(prefers-color-scheme: light)');
+  let cur='dark',token=0;try{const t=localStorage.getItem('mansap-theme');if(t==='light'||t==='system')cur=t}catch(e){}
+  const light=()=>cur==='light'||cur==='system'&&sys.matches;
+  const mark=()=>btn.forEach((b,i)=>{const on=b.dataset.themeSet===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on)box.style.setProperty('--n',i)});
+  const paint=()=>{R.classList.toggle('light',light());document.querySelector('meta[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--bg').trim()};
+  function change(from){
+    if(light()===R.classList.contains('light')||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){mark();paint();return}
+    const id=++token,r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,max=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    R.classList.add('theming');
+    const vt=document.startViewTransition(()=>{mark();paint()});
+    vt.ready.then(()=>R.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${max}px at ${x}px ${y}px)`]},{duration:700,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+    vt.finished.finally(()=>{if(id===token)R.classList.remove('theming')});
+  }
+  const pick=b=>{if(b.dataset.themeSet===cur)return;cur=b.dataset.themeSet;try{localStorage.setItem('mansap-theme',cur)}catch(e){}change(b)};
+  // пока идёт анимация, браузер отдаёт клики всей странице, поэтому кнопку ищем по координатам
+  document.addEventListener('click',e=>{const b=e.target===R?btn.find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom}):e.target.closest?.('#tt button');if(b)pick(b)});
+  box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const b=btn[(btn.indexOf(document.activeElement)+d+btn.length)%btn.length];b.focus();pick(b)});
+  sys.addEventListener('change',()=>{if(cur==='system')change(btn[0])});
+  mark();paint();
+})();
 $('who').addEventListener('click',()=>login(S.user?.role||'student','signin'));
 try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e){$('cookie').hidden=false}
 $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});

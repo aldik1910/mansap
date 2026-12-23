@@ -10,7 +10,7 @@
 // GitHub Pages показывает эту страницу для любого неизвестного адреса, в том числе вложенного,
 // поэтому ссылки строим от корня сайта: /mansap/ на GitHub Pages и / локально.
 window.ROOT=location.hostname.endsWith('github.io')?'/mansap/':'/';
-try{if(localStorage.getItem("mansap-theme")==="light")document.documentElement.classList.add("light")}catch(e){}
+try{var t=localStorage.getItem("mansap-theme");if(t==="light"||t==="system"&&matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}
 document.write('<link rel="icon" href="'+ROOT+'img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="'+ROOT+'manifest.webmanifest">');
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
