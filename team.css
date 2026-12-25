@@ -1,0 +1,35 @@
+/* Команда под проект. Логика в team.js, цвета из ролей сайта. */
+#teams{margin-bottom:16px}
+#teams[hidden],#c-solo[hidden],#t-new[hidden],#c-mode[hidden],.tm-amt[hidden],#t-mats[hidden]{display:none}
+.tm-sub{margin:6px 0 16px}
+.tm-next{margin-top:34px}
+.tm-dots{display:flex;flex-wrap:wrap;gap:6px}
+.tm-card h3,.tm-p h3,.tm-r b,.tm-list b{overflow-wrap:anywhere}
+#c-mode{margin-bottom:20px}
+#t-new{max-width:760px}
+/* роли в окне проекта */
+.tm-roles,.tm-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tm-roles h3{font-size:20px;overflow-wrap:anywhere}
+.tm-roles p{overflow-wrap:anywhere}
+.tm-end{justify-content:space-between}
+/* команда в портфолио и кабинете */
+.tm-mine{display:grid;gap:16px;margin:16px 0;scroll-margin-top:132px}
+.tm-p{display:grid;gap:18px}
+.tm-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.tm-top>div{flex:1 1 180px;min-width:0}
+.tm-list li>div{min-width:0}
+.tm-list small,.tm-top small{display:block;font-size:15px;color:var(--mut);line-height:1.4;overflow-wrap:anywhere}
+.tm-mine .tm-list{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tm-mine .tm-list li{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--s2)}
+.tm-p a{color:var(--accent-student-text)}
+.tm-p a.btn{color:inherit}
+.tm-r{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.tm-r p{margin:0;overflow-wrap:anywhere}
+/* форма проекта */
+.tm-forms{display:grid;gap:14px}
+.tm-role{border:1.5px solid var(--line);border-radius:20px;margin:0;padding:16px;min-width:0;display:grid;gap:14px;background:var(--s2)}
+.tm-role legend{padding:0 8px;font-weight:700}
+.tm-role textarea{min-height:88px}
+#t-ai-out{display:grid;gap:10px;overflow-wrap:anywhere}
+#t-ai-out:empty{display:none}
+#t-new .note a{color:inherit}
