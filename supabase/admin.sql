@@ -100,7 +100,10 @@ create or replace function public.admin_set_closed(p_id uuid, p_value boolean) r
 language plpgsql security definer set search_path = '' as $$
 begin
   perform public.admin_check();
-  update public.tasks set closed = p_value where id = p_id;
+  -- updated_at: от дня закрытия считается срок для итога. Открытое снова задание ждёт нового итога.
+  update public.tasks set closed = p_value, updated_at = case when p_value and not closed then now() else updated_at end,
+      outcome = case when p_value or outcome = 'winner' then outcome end, outcome_note = case when p_value then outcome_note end
+    where id = p_id;
   if not found then raise exception 'not found'; end if;
 end $$;
 
@@ -125,7 +128,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.admin_check();
   return coalesce((select jsonb_agg(x order by x.created_at desc) from (
-    select c.submission_id as id, c.created_at, c.resolved_at, c.comment, s.reward, s.winner, s.given_at,
+    select c.submission_id as id, c.kind, c.created_at, c.resolved_at, c.comment, s.content, s.file, s.created_at as sent_at, t.org_id, t.outcome, s.reward, s.winner, s.given_at,
       t.title, t.co, t.rw, t.amt, p.name as student, su.email as student_email, ou.email as org_email
     from public.reward_claims c
     join public.submissions s on s.id = c.submission_id

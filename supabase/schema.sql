@@ -38,8 +38,11 @@ create table public.profiles (
   consent_version text,
   notified_admin_at timestamptz,
   created_at timestamptz not null default now(),
-  verified boolean not null default false
+  verified boolean not null default false,
+  interests text[],
+  constraint profiles_interests_check check (interests is null or interests <@ array['SMM', 'Дизайн', 'Сайт', 'Таблицы', 'Тексты', 'Фото'])
 );
+comment on column public.profiles.interests is 'Интересы студента для подбора заданий: null — ещё не спрашивали, {} — пропустил опрос';
 comment on column public.profiles.verified is 'Для организаций: админ одобрил первое задание, следующие публикуются сразу';
 comment on column public.profiles.approved is 'Для организаций: true — может размещать задания (по умолчанию), false — заблокирована';
 
@@ -120,6 +123,11 @@ create table public.tasks (
   updated_at timestamptz not null default now(),
   notified_pending_at timestamptz,
   notified_review_at timestamptz,
+  -- Итог: winner (выбран победитель) или none (никто не подошёл, причина в outcome_note).
+  outcome text,
+  outcome_note text,
+  constraint tasks_outcome_check check (case when outcome = 'none' then coalesce(char_length(outcome_note) between 10 and 500, false)
+    else coalesce(outcome, 'winner') = 'winner' and outcome_note is null end),
   constraint tasks_materials_check check (public.materials_ok(materials)),
   constraint tasks_review_check check (
     review in ('pending', 'approved', 'rejected') and (review_note is null or char_length(review_note) <= 500))
@@ -282,6 +290,20 @@ language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.submissions s where s.task_id = t)
 $$;
 
+-- ---------- итог задания ----------
+-- До какого дня организация подводит итог: 7 дней после срока или досрочного закрытия.
+-- Для заданий, которые закончились раньше 25.12.2026 (до появления правила), отсчёт идёт с этой даты.
+create or replace function public.decide_by(t public.tasks) returns date
+language sql stable set search_path = '' as $$
+  select greatest(case when t.closed then least(t.dl, (t.updated_at at time zone 'Asia/Aqtobe')::date) else t.dl end, date '2026-12-25') + 7
+$$;
+-- Есть ли у организации задание с решениями, по которому она не подвела итог вовремя.
+create or replace function public.org_overdue() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.tasks t where t.org_id = (select auth.uid()) and t.review = 'approved' and t.outcome is null
+    and public.decide_by(t) < public.today_kz() and exists (select 1 from public.submissions s where s.task_id = t.id))
+$$;
+
 -- Правила для запросов с сайта. Функции админа и SQL Editor работают от имени владельца базы, их это не касается.
 create or replace function public.guard_task() returns trigger
 language plpgsql set search_path = '' as $$
@@ -298,6 +320,8 @@ begin
 
   if tg_op = 'INSERT' then
     if new.materials is null then raise exception 'no materials'; end if;
+    -- Сначала итог по прошлым заданиям, потом новые.
+    if public.org_overdue() then raise exception 'overdue'; end if;
     -- Первое задание новой организации ждёт проверки.
     if exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.verified) then
       new.review := 'approved';
@@ -327,6 +351,7 @@ begin
       raise exception 'has submissions';
     end if;
     if new.dl < old.dl then raise exception 'only extend'; end if;
+    if new.dl > old.dl and public.decide_by(old) < public.today_kz() then raise exception 'overdue'; end if;
     if old.materials is not null and not (new.materials @> old.materials
        and jsonb_array_length(new.materials) >= jsonb_array_length(old.materials)) then
       raise exception 'only add materials';
@@ -380,6 +405,22 @@ begin
   update public.submissions set winner = true, reward = 'waiting', won_at = now() where id = p_sub;
   -- Победитель выбран: задание завершено, новые решения не принимаем.
   update public.tasks set closed = true, updated_at = now() where id = tid and not closed;
+  update public.tasks set outcome = 'winner', outcome_note = null where id = tid;
+end $$;
+
+-- Никто не подошёл: сначала отзыв каждому студенту, затем причина. Причину видят студенты.
+create or replace function public.finish_without_winner(p_task uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare r text := trim(coalesce(p_reason, ''));
+begin
+  perform 1 from public.tasks t where t.id = p_task and t.org_id = (select auth.uid()) for update;
+  if not found then raise exception 'not allowed' using errcode = '42501'; end if;
+  if char_length(r) not between 10 and 500 then raise exception 'short reason'; end if;
+  if not public.has_subs(p_task) or exists (select 1 from public.submissions where task_id = p_task and winner) then
+    raise exception 'bad status';
+  end if;
+  if exists (select 1 from public.submissions where task_id = p_task and evaluated_at is null) then raise exception 'evaluate all'; end if;
+  update public.tasks set updated_at = case when closed then updated_at else now() end, closed = true, outcome = 'none', outcome_note = r where id = p_task;
 end $$;
 
 create or replace function public.reward_given(p_sub uuid) returns void
@@ -393,10 +434,12 @@ begin
   if not found then raise exception 'bad status'; end if;
 end $$;
 
--- Обращения «Награду не получил». Организация их не видит.
+-- Обращения «Награду не получил» и «Мою работу используют». Организация их не видит.
 create table if not exists public.reward_claims (
   submission_id uuid primary key references public.submissions (id) on delete cascade,
   student_id uuid not null references public.profiles (id) on delete cascade,
+  -- reward: победитель не получил награду, use: работу используют без победы и награды.
+  kind text not null default 'reward' constraint reward_claims_kind_check check (kind in ('reward', 'use')),
   comment text check (comment is null or char_length(comment) <= 1000),
   created_at timestamptz not null default now(),
   resolved_at timestamptz
@@ -426,8 +469,32 @@ begin
   end if;
   insert into public.reward_claims as c (submission_id, student_id, comment)
   values (p_sub, me, left(nullif(trim(p_comment), ''), 1000))
-  on conflict (submission_id) do update set comment = excluded.comment, created_at = now(), resolved_at = null
+  on conflict (submission_id) do update set kind = 'reward', comment = excluded.comment, created_at = now(), resolved_at = null
     where c.resolved_at is not null;
+end $$;
+
+-- Студент сообщает, что его работу используют, хотя он не победил.
+create or replace function public.use_claim(p_sub uuid, p_comment text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := (select auth.uid()); c text := trim(coalesce(p_comment, ''));
+begin
+  if not exists (select 1 from public.submissions s where s.id = p_sub and s.student_id = me and not s.winner) then
+    raise exception 'bad status';
+  end if;
+  if char_length(c) not between 10 and 1000 then raise exception 'short reason'; end if;
+  insert into public.reward_claims as x (submission_id, student_id, kind, comment) values (p_sub, me, 'use', c)
+  on conflict (submission_id) do update set kind = 'use', comment = excluded.comment, created_at = now(), resolved_at = null
+    where x.resolved_at is not null;
+end $$;
+
+-- Интересы студента: пустой список значит «показывать всё подряд».
+create or replace function public.save_interests(p_dirs text[]) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_student() then raise exception 'not allowed' using errcode = '42501'; end if;
+  if not coalesce(p_dirs, '{}') <@ array['SMM', 'Дизайн', 'Сайт', 'Таблицы', 'Тексты', 'Фото'] then raise exception 'bad data'; end if;
+  update public.profiles set interests = array(select distinct x from unnest(coalesce(p_dirs, '{}')) x where x is not null order by x)
+    where id = (select auth.uid());
 end $$;
 
 -- ---------- права доступа ----------
@@ -653,4 +720,5 @@ grant execute on function public.is_approved_company(), public.is_student(), pub
   public.task_open(uuid), public.applied_to_me(uuid), public.notify_payload(text, text, uuid), public.criteria_ok(text[]),
   public.materials_ok(jsonb), public.my_contact(), public.save_contact(text, boolean, boolean, boolean), public.student_contacts(), public.can_upload_work(text), public.winner_contact(uuid),
   public.has_subs(uuid), public.choose_winner(uuid), public.reward_given(uuid), public.reward_received(uuid),
-  public.reward_missing(uuid, text) to authenticated;
+  public.reward_missing(uuid, text), public.decide_by(public.tasks), public.org_overdue(),
+  public.finish_without_winner(uuid, text), public.use_claim(uuid, text), public.save_interests(text[]) to authenticated;

@@ -189,11 +189,12 @@ function render(){
   }
   if(tab==='claims'){
     html=D.claims.filter(c=>has(q,c.student,c.student_email,c.title,c.co,c.org_email,c.comment)&&(f==='all'||f==='done'===!!c.resolved_at)).map(c=>`<div class="item">
-      <div class="row" style="justify-content:space-between"><h3>${esc(c.title)}</h3><span class="pill ${c.resolved_at?'ok':'bad'}">${c.resolved_at?'Решено':'Награду не получил(а)'}</span></div>
+      <div class="row" style="justify-content:space-between"><h3>${esc(c.title)}</h3><span class="pill ${c.resolved_at?'ok':'bad'}">${c.resolved_at?'Решено':c.kind==='use'?'Работу используют без награды':'Награду не получил(а)'}</span></div>
       <div class="meta">Студент: <b style="color:var(--ink)">${esc(c.student)}</b> · <a href="mailto:${esc(c.student_email)}">${esc(c.student_email||'')}</a></div>
       <div class="meta">Компания: <b style="color:var(--ink)">${esc(c.co)}</b> · <a href="mailto:${esc(c.org_email)}">${esc(c.org_email||'')}</a></div>
       <div class="about full">${esc(c.comment||'Без комментария')}</div>
-      <div class="row"><span class="pill">${RW[c.rw]||esc(c.rw||'')}${c.amt?' · '+Number(c.amt).toLocaleString('ru-RU')+' ₸':''}</span><span class="pill">${c.winner?RST[c.reward]||'':'Компания выбрала другого победителя'}</span><span class="pill">Обращение ${fd(c.created_at)}</span></div>
+      ${c.kind==='use'?`<div class="meta">Решение сдано ${fd(c.sent_at)}: ${c.file?`<a href="${SB_URL}/storage/v1/object/public/works/${esc(c.file)}" target="_blank" rel="noopener noreferrer">${esc(c.content)}</a>`:esc(c.content)}</div>`:''}
+      <div class="row"><span class="pill">${RW[c.rw]||esc(c.rw||'')}${c.amt?' · '+Number(c.amt).toLocaleString('ru-RU')+' ₸':''}</span><span class="pill">${c.winner?RST[c.reward]||'':c.outcome==='winner'?'Компания выбрала другого победителя':c.outcome==='none'?'Завершено без победителя':'Итог не подведён'}</span><span class="pill">Обращение ${fd(c.created_at)}</span></div>
       <div class="acts"><button class="btn" data-cd="${esc(c.id)}" data-v="${c.resolved_at?'0':'1'}">${c.resolved_at?'Открыть снова':'Отметить решённым'}</button></div>
     </div>`).join('');
     v.innerHTML=html?`<div class="list">${html}</div>`:'<p class="empty">Обращений нет</p>';return;
