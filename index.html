@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="chat.css">
 <style>
 /* ===== Токены. Роли: мятный — студенты, янтарный — бизнес, красный — ошибки, удаление и скидка ===== */
 :root{color-scheme:dark;
@@ -770,6 +771,7 @@ dialog::backdrop{background:var(--backdrop)}
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button><div class="dlg" id="dlg-body"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="chat.js"></script>
 <script>
 {
 // Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
@@ -777,7 +779,7 @@ dialog::backdrop{background:var(--backdrop)}
 const SB_URL='https://uakprtdtgjsewfgarxbu.supabase.co';
 const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
-const CONSENT_VER='2026-12-25-2';
+const CONSENT_VER='2026-12-25-3';
 const KEY='mansap-v3';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
@@ -1052,9 +1054,12 @@ const SURVEY=[
   ['level','Какой у вас опыт?','Новичкам сначала покажем задания покороче',[['new','sparkles','Только начинаю','Работ для других ещё не было'],['some','pencil-line','Есть учебные работы','Для себя, школы или вуза'],['pro','award','Уже были заказы','Есть опыт с настоящими клиентами']]],
   ['pace','Сколько времени есть в неделю?','Подберём задания по сроку',[['low','clock','До 3 часов','Нужен запас по сроку'],['mid','calendar','От 3 до 7 часов','Обычный темп'],['high','flag','Больше 7 часов','Можно брать срочные']]]
 ];
-function askInterests(first){
-  const have=ints(),full=!!prefs,p=prefs||{},n=full?SURVEY.length+1:1;let at=0;
-  const save=async(a,g={})=>{await q(full?sb.rpc('save_survey',{p_dirs:a,p_goal:g.goal||null,p_level:g.level||null,p_pace:g.pace||null}):sb.rpc('save_interests',{p_dirs:a}));filter=null};
+// Чат с помощником (chat.js). Нет файла: остаётся анкета.
+let askChat=null;
+const saveSurvey=async(a,g={})=>{await q(prefs?sb.rpc('save_survey',{p_dirs:a,p_goal:g.goal||null,p_level:g.level||null,p_pace:g.pace||null}):sb.rpc('save_interests',{p_dirs:a}));filter=null};
+// Анкета по шагам. preset: ответы из чата с помощником, если студент решил их поправить.
+function askInterests(first,preset){
+  const have=preset?.dirs||ints(),full=!!prefs,p=preset||prefs||{},n=full?SURVEY.length+1:1;let at=0;
   const picked=f=>[...f.querySelectorAll('[name=int]:checked')].map(x=>x.value);
   const show=(f,to)=>{
     const back=to<at;at=to;
@@ -1065,13 +1070,13 @@ function askInterests(first){
   };
   const go=(f,to)=>{show(f,to);f.querySelectorAll('.sv')[at].querySelector('h3').focus();$('dlg').scrollTop=0};
   ask({title:'Подберём задания под вас',ok:full?'Дальше':'Сохранить',done:'Готово. Подходящие задания теперь первые в ленте',no:first?'Пропустить':'',
-    skip:async()=>{try{await save([]);await sync(true)}catch(e){toast(errText(e))}},
+    skip:async()=>{try{await saveSurvey([]);await sync(true)}catch(e){toast(errText(e))}},
     body:`<div class="sv-top"${full?'':' hidden'}><button type="button" class="btn sm ghost sv-back" data-act="sv-back" hidden>${ic('arrow-left','s16')}Назад</button><span class="sv-n mut" aria-live="polite"></span><span class="sv-bar" aria-hidden="true"><i></i></span></div>
       <section class="sv"><h3 tabindex="-1">Что вам интересно?</h3><p class="mut">Выберите одно или несколько направлений. Остальные задания тоже можно будет брать.</p>${DG.map(([g,o])=>{const l=Object.keys(o).filter(d=>dbDirs.includes(d)||have.includes(d));return l.length?`<fieldset class="chips"><legend>${g}</legend>${l.map(d=>`<label class="tone-${DIR[d].c}"><input type="checkbox" name="int" value="${d}" ${have.includes(d)?'checked':''}>${ic(DIR[d].i,'s16')}${INTL[d]}</label>`).join('')}</fieldset>`:''}).join('')}</section>
       ${full?SURVEY.map(([k,t,h,o])=>`<section class="sv" hidden><h3 tabindex="-1" id="sv-${k}">${t}</h3><p class="mut">${h}. Можно не отвечать.</p><div class="checks pick" role="radiogroup" aria-labelledby="sv-${k}">${o.map(([v,i,a,b],x)=>`<label class="tone-${x%2?'biz':'stu'}"><input type="radio" name="${k}" value="${v}" ${p[k]===v?'checked':''}><span class="ico">${ic(i)}</span><span>${a}<small class="mut">${b}</small></span></label>`).join('')}</div></section>`).join(''):''}`,
     step:f=>{if(first&&!at&&!picked(f).length){$('a-err').textContent=ERR['pick one'];$('a-err').hidden=false;return true}if(at<n-1){go(f,at+1);return true}},
     back:f=>go(f,at-1),
-    run:f=>save(picked(f),Object.fromEntries(SURVEY.map(([k])=>[k,f.querySelector(`[name=${k}]:checked`)?.value])))});
+    run:f=>saveSurvey(picked(f),Object.fromEntries(SURVEY.map(([k])=>[k,f.querySelector(`[name=${k}]:checked`)?.value])))});
   if(full)show($('ask-form'),0);
 }
 // Насколько задание подходит под ответы: награда важнее срока, срок важнее объёма.
@@ -1081,7 +1086,7 @@ const suits=t=>ints().includes(tplOf(t).dir)&&fit(t)>=4;
 // Опрос один раз: когда студент вошёл и ещё не отвечал. Другому открытому окну не мешаем.
 function maybeSurvey(){
   if(surveyed||!loaded||S.user?.role!=='student'||S.user.interests!==null||backTask||$('dlg').open||!['#tasks','#portfolio'].includes(location.hash))return;
-  surveyed=true;askInterests(true);
+  surveyed=true;prefs&&askChat?askChat(true):askInterests(true);
 }
 function renderFeed(){
   // Победитель без открытого контакта: просим открыть, иначе компания не сможет написать.
@@ -1090,7 +1095,7 @@ function renderFeed(){
   $('win-note').innerHTML=wt?`<div class="panel share" style="margin-bottom:16px"><div><b>Вы победили в задании «${tplOf(wt).title}»</b><p class="mut" style="font-size:15px">Компания ещё не видит ваш контакт. Откройте его, чтобы получить награду.</p></div><button type="button" class="btn sm" data-act="contact">Открыть контакт</button></div>`:'';
   const cur=curFilter(),my=ints();
   $('ints').hidden=S.user?.role!=='student'||S.user.interests===undefined||!loaded;
-  $('ints').innerHTML=`<span>${my.length?'Ваши интересы: <b>'+my.slice(0,4).map(esc).join(', ')+(my.length>4?' и ещё '+(my.length-4):'')+'</b>':'Выберите интересы, и подходящие задания будут первыми'}</span><button type="button" class="swap" data-act="interests">${my.length?'Изменить':'Выбрать'}</button>`;
+  $('ints').innerHTML=`<span>${my.length?'Ваши интересы: <b>'+my.slice(0,4).map(esc).join(', ')+(my.length>4?' и ещё '+(my.length-4):'')+'</b>':'Выберите интересы, и подходящие задания будут первыми'}</span><button type="button" class="swap" data-act="interests">${my.length?'Изменить':'Выбрать'}</button>${my.length&&prefs&&askChat?'<button type="button" class="swap" data-act="chat">Спросить помощника</button>':''}`;
   const cnt={};S.tasks.filter(live).forEach(t=>{const d=tplOf(t).dir;cnt[d]=(cnt[d]||0)+1});
   $('filters').innerHTML=(my.length?[MINE]:[]).concat(DIRS).filter(d=>d!=='Другое'||d===cur||cnt[d]).map(d=>`<button type="button" class="${d===cur?'on':''}" data-f="${d}" aria-pressed="${d===cur}">${DIR[d]?ic(DIR[d].i,'s16'):d===MINE?ic('star','s16'):''}${d}${cnt[d]?` <b aria-label="заданий: ${cnt[d]}">${cnt[d]}</b>`:''}</button>`).join('');
   const forMe=t=>my.includes(tplOf(t).dir),byDir=t=>cur==='Все'||(cur===MINE?forMe(t):tplOf(t).dir===cur);
@@ -1204,10 +1209,11 @@ function showLint(){
   return a;
 }
 // ИИ живёт в скрипте Google: ключ хранится там. Пока ключа нет, кнопки на сайте тоже нет.
-let aiOn,aiRes=null;
+let aiOn,aiRes=null,ping=null;
+const aiPing=()=>ping||(ping=fetch(MAIL_URL).then(r=>r.json()).catch(()=>{ping=null;return {}}));
 function aiReady(){
   if(S.user?.role!=='company')return;
-  if(aiOn===undefined){aiOn=false;fetch(MAIL_URL).then(r=>r.json()).then(r=>{aiOn=r.ai===true;aiReady()}).catch(()=>{})}
+  if(aiOn===undefined){aiOn=false;aiPing().then(r=>{aiOn=r.ai===true;aiReady()})}
   $('c-ai').hidden=!aiOn;if(!$('c-ai-go').dataset.busy)$('c-ai-go').innerHTML=ic('sparkles','s16')+'Проверить с ИИ';
 }
 async function aiCheck(){
@@ -1367,7 +1373,8 @@ function onAct(b){
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='cancel-dlg')return $('dlg').close();
   if(a==='no-dlg'){$('dlg').close();return askNow.skip()}
-  if(a==='interests')return askInterests();
+  if(a==='interests')return ints().length||!prefs||!askChat?askInterests():askChat();
+  if(a==='chat')return askChat();
   if(a==='sv-back')return askNow.back($('ask-form'));
   if(a==='own-ex')return ownExample();
   if(a==='lint-dir'){$('c-dir').value=lintDir;ownHints();return showLint()}
@@ -1777,6 +1784,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if(badLink){goTo('home');toast('Ссылка из письма устарела или уже использована. Попробуйте войти: если почта не подтверждена, там можно запросить новое письмо')}
 render();
 sync(true).then(()=>{if(fromMail&&S.user)mailConfirmed()});
+askChat=window.mansapChat?.({$,sb,q,ic,esc,ask,ints,live,tplOf,sync,toast,errText,saveSurvey,askInterests,aiPing,SURVEY,DG,DIR,INTL,INTS,OWN,MAIL_URL,st:()=>({S,prefs,contact,dbDirs})});
 }
 // ---------- движение: появление, шапка, счётчики, FAQ, дорожки, конфетти ----------
 (()=>{

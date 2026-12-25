@@ -1,0 +1,29 @@
+/* Чат-помощник в опросе студента. Логика в chat.js, цвета из ролей сайта. */
+.ch-log{display:flex;flex-direction:column;gap:10px;max-height:min(44vh,380px);overflow-y:auto;overscroll-behavior:contain;padding:4px 2px;outline-offset:2px}
+.ch-m{max-width:88%;padding:11px 15px;border-radius:18px;overflow-wrap:anywhere;line-height:1.45}
+.ch-m.bot{align-self:flex-start;background:var(--s2);border-bottom-left-radius:6px}
+.ch-m.me{align-self:flex-end;background:var(--accent-student-soft);box-shadow:inset 0 0 0 1px var(--accent-student-text);border-bottom-right-radius:6px}
+.ch-m small{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:14px;font-weight:600;color:var(--accent-student-text)}
+.ch-sum{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.ch-sum dt{color:var(--mut)}
+.ch-sum dd{margin:0;font-weight:600}
+.ch-links{display:flex;flex-wrap:wrap;gap:0 20px}
+.ch-links [hidden]{display:none}
+.ch-q{display:flex;flex-wrap:wrap;gap:8px}
+.ch-q:empty{display:none}
+.ch-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer;transition:transform .2s var(--ease),border-color .2s var(--ease),background-color .2s var(--ease)}
+.ch-b .i{color:var(--accent-student-text)}
+.ch-b:hover{border-color:var(--accent-student-text)}
+.ch-b:active{transform:scale(.96)}
+.ch-b[aria-pressed=true],.ch-b.main{border-color:var(--accent-student-text);background:var(--accent-student-soft)}
+.ch-b.quiet{border-color:transparent;background:none;color:var(--mut)}
+.ch-b:disabled{opacity:.55;cursor:default}
+.ch-dots{display:inline-flex;gap:5px;padding:5px 0}
+.ch-dots i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.motion .ch-m{animation:chm .35s var(--ease)}
+.motion .ch-dots i{animation:chd 1s ease-in-out infinite}
+.motion .ch-dots i:nth-child(2){animation-delay:.15s}
+.motion .ch-dots i:nth-child(3){animation-delay:.3s}
+@keyframes chm{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes chd{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.motion .ch-m,.motion .ch-dots i{animation:none}.ch-b{transition:none}}
