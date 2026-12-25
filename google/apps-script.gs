@@ -165,7 +165,8 @@ function aiTeam_(d) {
 
 // Чат-помощник в опросе студента. Контакты из текста убираем: ИИ они не нужны.
 const CHAT_ = { goal: ['money', 'intern', 'review'], level: ['new', 'some', 'pro'], pace: ['low', 'mid', 'high'] };
-const hide_ = v => String(v || '').replace(/\S+@\S+\.\S+/g, '[почта]').replace(/(https?:\/\/|www\.|t\.me\/)\S+/gi, '[ссылка]').replace(/@[A-Za-z]\w{2,}/g, '[контакт]').replace(/\+?\d(?:[\s()-]*\d){8,}/g, '[телефон]');
+// Длина ограничена, а выражения простые: чужой огромный текст не должен занять скрипт надолго.
+const hide_ = v => String(v || '').slice(0, 4000).replace(/[^\s@]{1,64}@[^\s@.]{1,64}\.[^\s@]+/g, '[почта]').replace(/(https?:\/\/|www\.|t\.me\/)\S+/gi, '[ссылка]').replace(/@[A-Za-z]\w{2,}/g, '[контакт]').replace(/\+?\d(?:[\s()-]*\d){8,}/g, '[телефон]');
 
 function aiChat_(d) {
   const c = d.chat || {}, dirs = list_(c.dirs, 40, 40), text = cut_(hide_(cut_(c.text, 500)), 600), st = c.state || {};

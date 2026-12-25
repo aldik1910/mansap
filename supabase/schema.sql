@@ -49,7 +49,7 @@ create table public.profiles (
   interests text[],
   constraint profiles_interests_check check (interests is null or interests <@ public.dirs())
 );
-comment on column public.profiles.interests is 'Интересы студента для подбора заданий: null — ещё не спрашивали, {} — пропустил опрос';
+comment on column public.profiles.interests is 'Отметка опроса: null — ещё не спрашивали, {} — спросили. Сами интересы в private.prefs, компании их не видят';
 comment on column public.profiles.verified is 'Для организаций: админ одобрил первое задание, следующие публикуются сразу';
 comment on column public.profiles.approved is 'Для организаций: true — может размещать задания (по умолчанию), false — заблокирована';
 
@@ -312,6 +312,8 @@ begin
   values (me, c, sh, r = 'student' and coalesce(p_minor, false), r = 'student' and sh and coalesce(p_on_submit, false), case when sh then now() end)
   on conflict (user_id) do update set contact = excluded.contact, share = excluded.share, minor = excluded.minor, on_submit = excluded.on_submit,
     shared_at = case when excluded.share then case when x.share then x.shared_at else now() end end, updated_at = now();
+  -- «Мне нет 18» отзывает и согласие на ИИ: иначе оно вернулось бы, если убрать контакт.
+  if r = 'student' and coalesce(p_minor, false) then update private.prefs set ai_ok_at = null where user_id = me; end if;
 end $$;
 
 -- Контакт второй стороны: только организации-владельцу и действующему победителю её задания.
@@ -371,6 +373,7 @@ begin
 
   if tg_op = 'INSERT' then
     if new.materials is null then raise exception 'no materials'; end if;
+    if new.rw = 'money' and new.amt < 1000 then raise exception 'bad amount'; end if;
     -- Сначала итог по прошлым заданиям, потом новые.
     if public.org_overdue() then raise exception 'overdue'; end if;
     -- Первое задание новой организации ждёт проверки.
@@ -402,6 +405,7 @@ begin
   end if;
   if not public.is_approved_company() then raise exception 'not approved'; end if;
   if new.materials is null and old.materials is not null then raise exception 'no materials'; end if;
+  if new.rw = 'money' and new.amt < 1000 and (new.rw, new.amt) is distinct from (old.rw, old.amt) then raise exception 'bad amount'; end if;
   if new.dl is distinct from old.dl and new.dl < public.today_kz() then raise exception 'bad deadline'; end if;
   if public.has_subs(old.id) then
     if (new.co, new.title, new.tpl, new.about, new.rw, new.amt, new.dir, new.res, new.criteria)
@@ -510,6 +514,7 @@ begin
     values (me, trim(p ->> 'co'), trim(p ->> 'title'), trim(p ->> 'about'), d, public.today_kz() + 7) returning id into pid;
   for r in select * from jsonb_array_elements(p -> 'roles') loop
     if jsonb_typeof(r -> 'criteria') is distinct from 'array' or coalesce(r ->> 'amt', '0') !~ '^[0-9]{1,8}$' then raise exception 'bad data'; end if;
+    if p ->> 'rw' = 'money' and coalesce(r ->> 'amt', '0')::integer < 1000 then raise exception 'bad amount'; end if;
     -- Время у ролей разное: по нему сайт держит порядок, в котором их описала компания.
     insert into public.tasks (created_at, org_id, project_id, co, title, tpl, about, dl, rw, amt, dir, res, criteria, materials)
       values (clock_timestamp(), me, pid, trim(p ->> 'co'), trim(r ->> 'title'), 'own', trim(p ->> 'about'), public.today_kz() + 7 + d, p ->> 'rw',
@@ -525,10 +530,13 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := (select auth.uid()); j public.projects; t public.tasks; d date := public.today_kz();
 begin
   if not public.is_student() then raise exception 'not allowed' using errcode = '42501'; end if;
+  -- Свои вступления идут по очереди: иначе два запроса сразу обошли бы лимит в две команды.
+  perform 1 from public.profiles where id = me for no key update;
   select p.* into j from public.projects p join public.tasks x on x.project_id = p.id where x.id = p_task for update of p;
   if j.id is null then raise exception 'not found'; end if;
   select * into t from public.tasks where id = p_task;
   if j.closed_at is not null or t.closed or t.review <> 'approved'
+     or not exists (select 1 from public.profiles o where o.id = j.org_id and o.approved)
      or j.ready_at is null and exists (select 1 from public.tasks x where x.project_id = j.id and x.closed) then raise exception 'team closed'; end if;
   if exists (select 1 from private.members m where m.project_id = j.id and m.student_id = me and m.off_at is not null) then raise exception 'left team'; end if;
   if exists (select 1 from private.members m where m.project_id = j.id and m.student_id = me) then raise exception 'in team'; end if;
@@ -713,7 +721,9 @@ create table if not exists private.prefs (
   -- Когда студент подтвердил, что ему есть 18 и что его сообщения помощнику прочитает ИИ.
   ai_ok_at timestamptz,
   -- Кем студент хочет стать: ключ профессии из career.js.
-  career text
+  career text,
+  -- Интересные направления: null — ещё не спрашивали, {} — пропустил опрос.
+  interests text[] constraint prefs_interests_check check (interests is null or interests <@ public.dirs())
 );
 alter table private.prefs enable row level security;
 
@@ -723,8 +733,11 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if not public.is_student() then raise exception 'not allowed' using errcode = '42501'; end if;
   if not coalesce(p_dirs, '{}') <@ public.dirs() then raise exception 'bad data'; end if;
-  update public.profiles set interests = array(select distinct x from unnest(coalesce(p_dirs, '{}')) x where x is not null order by x)
-    where id = (select auth.uid());
+  insert into private.prefs as p (user_id, interests)
+    values ((select auth.uid()), array(select distinct x from unnest(coalesce(p_dirs, '{}')) x where x is not null order by x))
+    on conflict (user_id) do update set interests = excluded.interests, updated_at = now();
+  -- Профиль студента видит компания, которой он сдал работу: там остаётся только отметка, что опрос пройден.
+  update public.profiles set interests = '{}' where id = (select auth.uid());
 end $$;
 
 -- Опрос целиком: направления, цель, опыт, время. Ответ null значит «не выбрал».
@@ -738,7 +751,7 @@ end $$;
 create or replace function public.my_prefs() returns jsonb
 language sql stable security definer set search_path = '' as $$
   -- Строка есть всегда: по полю career сайт понимает, что база знает карту профессии.
-  select jsonb_build_object('goal', p.goal, 'level', p.level, 'pace', p.pace, 'ai', p.ai_ok_at is not null, 'career', p.career)
+  select jsonb_build_object('goal', p.goal, 'level', p.level, 'pace', p.pace, 'ai', p.ai_ok_at is not null, 'career', p.career, 'interests', p.interests)
   from (select (select auth.uid()) as id) me left join private.prefs p on p.user_id = me.id
 $$;
 -- Карта профессии: ключ из career.js. Пустое значение убирает карту. Компании выбор не видят.

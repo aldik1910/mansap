@@ -919,6 +919,7 @@ const ERR={
   'already sent':'Вы уже отправили решение по этому заданию',
   'bad link':'Ссылка должна начинаться с https://',
   'bad data':'Заполните все поля',
+  'bad amount':'Награда деньгами не может быть меньше 1 000 ₸',
   'bad deadline':'Срок не может быть в прошлом',
   'not approved':'Размещение заданий для вашей организации приостановлено. Напишите нам в Telegram @magnus1910',
   'not ready':'Эта функция ещё подключается. Попробуйте позже',
@@ -1003,6 +1004,8 @@ async function sync(force,again){
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
     if(await sid()!==uid)return;
     if(uid&&!user){await sb.auth.signOut();dropSession();return again?undefined:sync(true,true)}
+    // Интересы лежат в закрытой таблице. В старой базе они ещё в профиле.
+    if(user?.role==='student'&&pr?.interests)user.interests=pr.interests;
     const n={};(counts||[]).forEach(r=>{n[r.task_id]=Number(r.n)});
     S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
     if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
