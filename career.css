@@ -1,0 +1,37 @@
+/* Карта профессии в портфолио студента. Логика в career.js, цвета из ролей сайта. */
+.cr{scroll-margin-top:132px;margin:16px 0;display:grid;gap:22px}
+.cr-top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.cr-top>div{display:flex;gap:14px;align-items:center;min-width:0}
+.cr-top h3{overflow-wrap:anywhere}
+.cr-pick{display:flex;flex-wrap:wrap;gap:10px}
+.cr-pick .btn .i{color:inherit}
+.cr-map{list-style:none;margin:0;padding:0;display:grid}
+.cr-s{position:relative;display:grid;grid-template-columns:44px 1fr;gap:14px;padding-bottom:20px}
+.cr-s:last-child{padding-bottom:0}
+.cr-s>div{align-self:center;min-width:0}
+.cr-s b{display:block;overflow-wrap:anywhere}
+.cr-s small{display:block;font-size:15px;color:var(--mut);line-height:1.4}
+.cr-s .swap{font-size:15px}
+.cr-dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s1);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line)}
+/* Дорога между точками: серая, а после доказанного шага мятная. */
+.cr-s:not(:last-child)::before,.cr-s.done:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line);transform-origin:top}
+.cr-s.done:not(:last-child)::after{background:var(--accent-student-text)}
+.cr-s.done .cr-dot{background:var(--accent-student);color:var(--on-accent);box-shadow:none}
+.cr-s.wait .cr-dot{color:var(--accent-business-text);box-shadow:inset 0 0 0 2px var(--accent-business-text)}
+.cr-s.next .cr-dot{background:var(--accent-student-soft);color:var(--accent-student-text);box-shadow:inset 0 0 0 2px var(--accent-student-text)}
+.cr-s.done small{color:var(--accent-student-text);font-weight:600}
+.cr-s.wait small{color:var(--accent-business-text);font-weight:600}
+.cr-next{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:18px 20px;border-radius:20px;background:var(--accent-student-soft)}
+.cr-next>div{flex:1 1 300px;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.cr-note{font-size:15px}
+@media(min-width:760px){
+  .cr-map{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .cr-s{grid-template-columns:1fr;align-content:start;gap:12px;padding:0 14px 0 0}
+  .cr-s>div{align-self:start}
+  .cr-s:not(:last-child)::before,.cr-s.done:not(:last-child)::after{left:44px;right:0;top:21px;bottom:auto;width:auto;height:2px;transform-origin:left}
+}
+.motion .cr.draw .cr-s.done::after{animation:crl .5s var(--ease) backwards;animation-delay:calc(var(--n)*.18s + .15s)}
+.motion .cr.draw .cr-dot{animation:crd .4s var(--ease) backwards;animation-delay:calc(var(--n)*.18s)}
+@keyframes crl{from{transform:scale(0)}}
+@keyframes crd{from{opacity:0;transform:scale(.6)}}
+@media(prefers-reduced-motion:reduce){.motion .cr.draw .cr-dot,.motion .cr.draw .cr-s.done::after{animation:none}}

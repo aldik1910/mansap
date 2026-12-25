@@ -502,7 +502,9 @@ create table if not exists private.prefs (
   pace text check (pace in ('low', 'mid', 'high')),
   updated_at timestamptz not null default now(),
   -- Когда студент подтвердил, что ему есть 18 и что его сообщения помощнику прочитает ИИ.
-  ai_ok_at timestamptz
+  ai_ok_at timestamptz,
+  -- Кем студент хочет стать: ключ профессии из career.js.
+  career text
 );
 alter table private.prefs enable row level security;
 
@@ -526,8 +528,19 @@ begin
 end $$;
 create or replace function public.my_prefs() returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('goal', p.goal, 'level', p.level, 'pace', p.pace, 'ai', p.ai_ok_at is not null) from private.prefs p where p.user_id = (select auth.uid())
+  -- Строка есть всегда: по полю career сайт понимает, что база знает карту профессии.
+  select jsonb_build_object('goal', p.goal, 'level', p.level, 'pace', p.pace, 'ai', p.ai_ok_at is not null, 'career', p.career)
+  from (select (select auth.uid()) as id) me left join private.prefs p on p.user_id = me.id
 $$;
+-- Карта профессии: ключ из career.js. Пустое значение убирает карту. Компании выбор не видят.
+create or replace function public.save_career(p_career text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_student() then raise exception 'not allowed' using errcode = '42501'; end if;
+  if p_career !~ '^[a-z0-9-]{1,24}$' then raise exception 'bad data'; end if;
+  insert into private.prefs as p (user_id, career) values ((select auth.uid()), p_career)
+  on conflict (user_id) do update set career = excluded.career;
+end $$;
 
 -- Проверка задания с ИИ. Лимит: 10 в день на организацию и 90 на весь сайт (бесплатный план Groq).
 create table if not exists private.ai_usage (
@@ -808,4 +821,4 @@ grant execute on function public.is_approved_company(), public.is_student(), pub
   public.has_subs(uuid), public.choose_winner(uuid), public.reward_given(uuid), public.reward_received(uuid),
   public.reward_missing(uuid, text), public.decide_by(public.tasks), public.org_overdue(),
   public.finish_without_winner(uuid, text), public.use_claim(uuid, text), public.save_interests(text[]), public.dirs(),
-  public.save_survey(text[], text, text, text), public.my_prefs(), public.ai_gate(text), public.ai_consent(boolean), public.ai_chat_gate(text) to authenticated;
+  public.save_survey(text[], text, text, text), public.my_prefs(), public.ai_gate(text), public.ai_consent(boolean), public.ai_chat_gate(text), public.save_career(text) to authenticated;

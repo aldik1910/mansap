@@ -29,6 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="career.css">
 <style>
 /* ===== Токены. Роли: мятный — студенты, янтарный — бизнес, красный — ошибки, удаление и скидка ===== */
 :root{color-scheme:dark;
@@ -772,6 +773,7 @@ dialog::backdrop{background:var(--backdrop)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="chat.js"></script>
+<script src="career.js"></script>
 <script>
 {
 // Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
@@ -1056,6 +1058,8 @@ const SURVEY=[
 ];
 // Чат с помощником (chat.js). Нет файла: остаётся анкета.
 let askChat=null;
+// Карта профессии (career.js). Нет файла или функции в базе: её просто не видно.
+let career=null;
 const saveSurvey=async(a,g={})=>{await q(prefs?sb.rpc('save_survey',{p_dirs:a,p_goal:g.goal||null,p_level:g.level||null,p_pace:g.pace||null}):sb.rpc('save_interests',{p_dirs:a}));filter=null};
 // Анкета по шагам. preset: ответы из чата с помощником, если студент решил их поправить.
 function askInterests(first,preset){
@@ -1375,6 +1379,8 @@ function onAct(b){
   if(a==='no-dlg'){$('dlg').close();return askNow.skip()}
   if(a==='interests')return ints().length||!prefs||!askChat?askInterests():askChat();
   if(a==='chat')return askChat();
+  if(a==='career')return career.pick();
+  if(a==='career-set')return career.set(id,b);
   if(a==='sv-back')return askNow.back($('ask-form'));
   if(a==='own-ex')return ownExample();
   if(a==='lint-dir'){$('c-dir').value=lintDir;ownHints();return showLint()}
@@ -1453,7 +1459,7 @@ function renderPortfolio(){
   const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(w=>w.t);
   const pend=me?S.subs.filter(s=>s.stId===pfId&&!s.ev).length:0;
   const share=`<div class="panel share"><div><b>Публичная ссылка на портфолио</b><p class="mut" style="font-size:15px">Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.</p><code>${esc(pubUrl(pfId))}</code></div><div class="row"><button type="button" class="btn sm" data-copy="${esc(pubUrl(pfId))}">${ic('copy','s16')}Скопировать</button><a class="btn sm ghost" href="#p/${esc(pfId)}">${ic('external-link','s16')}Открыть</a></div></div>`;
-  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?contactPanel()+share+mySubs():'',none:me?empty('folder-open','Портфолио пока пустое','Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.','<a class="btn" href="#tasks">'+ic('search')+'Найти задание</a>'):empty('clock','Работ пока нет','Работы этого студента ещё не оценены.')});
+  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?(career?.html()||'')+contactPanel()+share+mySubs():'',none:me?empty('folder-open','Портфолио пока пустое','Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.','<a class="btn" href="#tasks">'+ic('search')+'Найти задание</a>'):empty('clock','Работ пока нет','Работы этого студента ещё не оценены.')});
   fillContacts();
 }
 // Публичное портфолио по ссылке #p/<id>: доступно всем, без входа.
@@ -1785,6 +1791,7 @@ if(badLink){goTo('home');toast('Ссылка из письма устарела 
 render();
 sync(true).then(()=>{if(fromMail&&S.user)mailConfirmed()});
 askChat=window.mansapChat?.({$,sb,q,ic,esc,ask,ints,live,tplOf,sync,toast,errText,saveSurvey,askInterests,aiPing,SURVEY,DG,DIR,INTL,INTS,OWN,MAIL_URL,st:()=>({S,prefs,contact,dbDirs})});
+career=window.mansapCareer?.({$,ic,esc,ask,q,sb,ints,live,tplOf,score,fit,rwText,fdate,sync,toast,errText,EXAMPLES,DIR,INTL,st:()=>({S,prefs})});
 }
 // ---------- движение: появление, шапка, счётчики, FAQ, дорожки, конфетти ----------
 (()=>{
