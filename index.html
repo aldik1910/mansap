@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="glass.css">
 <style>
 /* ===== Токены. Роли: мятный — студенты, янтарный — бизнес, красный — ошибки, удаление и скидка ===== */
 :root{color-scheme:dark;
@@ -86,16 +87,16 @@ main:focus{outline:none}
 @media(max-width:760px){.nav.compact::after{opacity:1}}
 .logo{display:flex;min-height:44px;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.03em}
 .logo i{width:30px;height:30px;border-radius:50% 50% 50% 8px;background:var(--accent-student);display:grid;place-items:center;font-style:normal;color:var(--on-accent);font-size:16px}
-.links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;padding-block:4px;margin-block:-4px}
 .links a,.links button{flex:none;text-decoration:none;padding:9px 14px;border-radius:99px;border:0;background:none;color:var(--mut);font-weight:500;min-height:44px}
-.links a:hover,.links button:hover{color:var(--ink)}
-.links a.on{background:var(--s2);color:var(--ink)}
+.links a,.links button{transition:color .2s var(--ease)}
+.links a:hover,.links button:hover,.links .on{color:var(--ink)}
 .logo,.tt{flex-shrink:0}
 .tt{--w:36px;flex:none;position:relative;display:inline-flex;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1)}
 .tt button{position:relative;width:var(--w);height:100%;padding:0;border:0;border-radius:12px;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:color .2s var(--ease)}
 .tt button:hover,.tt button[aria-checked=true]{color:var(--ink)}
 .tt .i{width:18px;height:18px}
-.tt-on{position:absolute;left:3px;top:3px;bottom:3px;width:calc(var(--w) - 6px);border-radius:10px;border:1.5px solid var(--mut);background:var(--s2);transform:translateX(calc(var(--n,2)*var(--w)));transition:transform .55s cubic-bezier(.3,1.25,.5,1)}
+.tt-on{position:absolute;left:3px;top:3px;bottom:3px;width:calc(var(--w) - 6px);border-radius:10px;transform:translateX(calc(var(--n,2)*var(--w)));transition:transform var(--glass-move)}
 /* смена темы: новая тема раскрывается кругом от нажатой кнопки */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .theming *:not(.tt-on),.theming *::before,.theming *::after{transition:none!important}
@@ -105,7 +106,7 @@ main:focus{outline:none}
 @media(max-width:760px){.nav .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px}.links{order:3;flex-basis:100%}.logo{flex:1 0 auto}.who{max-width:44vw;padding-inline:14px}.links{gap:0;justify-content:space-between;margin-inline:-8px}.links a,.links button{padding:9px 8px;font-size:15px}}
 @media(max-width:760px){.who{max-width:min(44vw,calc(100vw - 286px))}}
 @media(max-width:389px){.logo{font-size:0;gap:0}.who{max-width:calc(100vw - 190px)}}
-@media(max-width:420px){.links a,.links button{padding-inline:4px}.links [data-scroll=tpls]{display:none}}
+@media(max-width:420px){.links a,.links button{padding-inline:8px}.links [data-scroll=tpls]{display:none}}
 
 /* ===== Кнопки и метки ===== */
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:99px;border:0;font-weight:600;text-decoration:none;background:var(--accent-student);color:var(--on-accent);transition:transform .15s var(--ease)}
@@ -294,9 +295,11 @@ main:focus{outline:none}
 .task p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .task .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
 .rew{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--accent-business-text)}
-.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:22px;scrollbar-width:none}
-.filters button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:99px;border:1.5px solid var(--line);background:none;font-weight:500}
-.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:4px;padding:5px;margin-bottom:22px;border-radius:28px;border:1.5px solid var(--line);background:var(--s1);scrollbar-width:none}
+.filters button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:99px;border:0;background:none;color:var(--mut);font-weight:500;transition:color .2s var(--ease)}
+.filters button:hover,.filters button.on{color:var(--ink)}
+.filters b{font-weight:600;font-size:14px;color:var(--accent-student-text)}
+@media(max-width:760px){.filters{flex-wrap:nowrap;overflow-x:auto;border-radius:99px}}
 
 /* ===== Выгода, тарифы, FAQ ===== */
 .money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -348,9 +351,8 @@ input[type=checkbox]{accent-color:var(--accent-student)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:600px){.two{grid-template-columns:1fr}}
 .seg{display:flex;gap:6px;background:var(--bg);border-radius:99px;padding:5px;border:1.5px solid var(--line);width:max-content;max-width:100%}
-.seg button{border:0;background:none;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600;color:var(--mut)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.seg button.on.tone-stu,.seg button.on.tone-biz{background:var(--dc);color:var(--on-accent)}
+.seg button{border:0;background:none;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600;color:var(--mut);transition:color .2s var(--ease)}
+.seg button:hover,.seg button.on{color:var(--ink)}
 .share{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:16px 0}
 .share>div:first-child{flex:1 1 280px;display:grid;gap:6px;min-width:0}
 .share code{font-size:15px;overflow-wrap:anywhere;color:var(--mut)}
@@ -394,7 +396,47 @@ input[type=file]{padding:8px;cursor:pointer}input[type=file]::file-selector-butt
 .checks.pick{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .checks.pick label{border:1.5px solid var(--line);gap:10px}
 .checks.pick label:has(:checked){border-color:var(--dct);background:var(--dcs)}
-.checks.pick .ico{width:36px;height:36px}
+.checks.pick .ico{width:36px;height:36px;flex:none}
+.checks.pick small{display:block;font-weight:400;font-size:14px}
+/* опрос по шагам */
+.sv .pick{grid-template-columns:1fr}
+.sv-top{display:flex;align-items:center;gap:12px;min-height:44px}
+.sv-top[hidden]{display:none}
+.sv-n{font-size:15px;white-space:nowrap}
+.sv-bar{flex:1;height:6px;border-radius:99px;background:var(--s2);overflow:hidden}
+.sv-bar i{display:block;height:100%;border-radius:99px;background:var(--accent-student-text);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.3,1.1,.5,1)}
+.sv{display:grid;gap:14px}.sv[hidden]{display:none}
+.sv h3{outline:none}
+.chips{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips legend{padding:0;margin-bottom:8px;font-weight:600;font-size:15px;color:var(--mut)}
+.form .chips label{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .2s var(--ease),border-color .2s var(--ease),background-color .2s var(--ease)}
+.chips label .i{color:var(--dct)}
+.chips label:active{transform:scale(.95)}
+.chips input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.chips label:has(:checked){border-color:var(--dct);background:var(--dcs);box-shadow:inset 0 0 0 1px var(--dct)}
+.chips label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+input[type=radio]{accent-color:var(--accent-student)}
+.motion .sv{animation:sv .4s var(--ease)}
+.motion .sv.back{animation-name:svb}
+.motion .sv .pick label,.motion .sv .chips{animation:svi .45s var(--ease) backwards}
+.motion .sv .pick label:nth-child(2),.motion .sv .chips:nth-of-type(2){animation-delay:.07s}
+.motion .sv .pick label:nth-child(3),.motion .sv .chips:nth-of-type(3){animation-delay:.14s}
+@keyframes sv{from{opacity:0;transform:translateX(28px)}}
+@keyframes svb{from{opacity:0;transform:translateX(-28px)}}
+@keyframes svi{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.sv-bar i{transition:none}}
+/* проверка задания */
+.lint{display:grid;gap:10px;justify-items:start;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.lint[hidden]{display:none}
+.lint ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lint li{display:flex;gap:10px;align-items:flex-start}
+.lint li .i{flex:none;margin-top:3px;color:var(--accent-business-text)}
+.lint li.ok .i,.ai-new li .i{color:var(--accent-student-text)}.lint li.bad .i{color:var(--danger-text)}
+.lint p{margin:0}.lint #c-ai-out{display:grid;gap:10px;overflow-wrap:anywhere}.lint #c-ai-out:empty{display:none}
+.lint .swap,.lint a{min-height:0;padding:0}
+.ai-new{display:grid;gap:8px;justify-items:start;padding:14px;border-radius:14px;background:var(--accent-student-soft)}
+.own .swap{justify-self:start}
+.fit{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--accent-student-text)}
 .ints{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px}
 .ints[hidden]{display:none}
 .feed-h{grid-column:1/-1;margin-top:12px}
@@ -436,8 +478,8 @@ input[type=file]{padding:8px;cursor:pointer}input[type=file]::file-selector-butt
 .work{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;gap:12px;box-shadow:var(--card-shadow)}
 .quote{font-size:18px;line-height:1.45;font-weight:500}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rank button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;border:0;background:var(--s2);text-align:left}
-.rank button.on{background:var(--accent-student);color:var(--on-accent)}
+.rank button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;border:0;background:none;color:var(--mut);font-weight:500;text-align:left;transition:color .2s var(--ease)}
+.rank button:hover,.rank button.on{color:var(--ink)}
 
 /* окно, уведомление */
 dialog{border:0;border-radius:var(--r);padding:0;background:var(--s1);color:var(--ink);width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:var(--shadow)}
@@ -672,12 +714,15 @@ dialog::backdrop{background:var(--backdrop)}
       <h3 id="c-title">Шаблон не выбран</h3>
       <fieldset class="own" id="c-own" hidden disabled>
         <label>Название задания<input id="c-name" required maxlength="120" placeholder="Например, афиша для открытия"></label>
-        <label>Направление<select id="c-dir"><option>SMM</option><option>Дизайн</option><option>Сайт</option><option>Таблицы</option><option>Тексты</option><option>Фото</option><option selected>Другое</option></select></label>
+        <label>Направление<select id="c-dir"><option>Другое</option></select></label>
+        <button type="button" class="swap" id="c-ex" data-act="own-ex">Показать пример для направления</button>
         <label>Что нужно получить<textarea id="c-res" required maxlength="500" placeholder="Например, афиша А3 в PDF и версия для Instagram"></textarea></label>
         <label>Чек-лист оценки<textarea id="c-crit" required aria-describedby="c-crit-h" placeholder="Есть дата и адрес&#10;Читается издалека&#10;В цветах бренда"></textarea><span class="mut" id="c-crit-h" style="font-weight:400">Каждый пункт с новой строки, от 2 до 8. По ним вы оцените решения.</span></label>
       </fieldset>
       <label>Название бизнеса<input id="c-co" required placeholder="Например, кофейня «Уют»"></label>
       <label>О бизнесе и задаче<textarea id="c-about" required placeholder="Кто вы, для кого работаете, что важно учесть"></textarea></label>
+      <div id="c-lint" class="lint" role="status" hidden></div>
+      <div id="c-ai" class="lint" hidden><button type="button" class="btn sm ghost" id="c-ai-go" data-act="ai-check"></button><span class="mut">Текст задания уйдёт в ИИ-сервис Groq. Не пишите в нём телефоны и личные данные.</span><div id="c-ai-out" role="status"></div></div>
       <fieldset class="mats"><legend>Материалы для студентов</legend>
         <fieldset id="c-mats" aria-label="Ссылки на материалы"><div id="c-mrows" class="mats"></div>
           <button type="button" class="btn sm ghost" data-madd="c-mrows" style="justify-self:start">Добавить ссылку</button></fieldset>
@@ -732,7 +777,7 @@ dialog::backdrop{background:var(--backdrop)}
 const SB_URL='https://uakprtdtgjsewfgarxbu.supabase.co';
 const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
-const CONSENT_VER='2026-12-25';
+const CONSENT_VER='2026-12-25-2';
 const KEY='mansap-v3';
 const TPL=[
   {id:'smm',dir:'SMM',title:'3 поста для Instagram',res:'Три готовых поста: картинка и текст к каждому, в стиле бизнеса.',time:'3–5 дней',checks:['Посты в едином стиле с брендом','Тексты понятные и без ошибок','В каждом посте есть призыв к действию','Подходят аудитории бизнеса']},
@@ -742,6 +787,42 @@ const TPL=[
   {id:'text',dir:'Тексты',title:'Описания 10 товаров',res:'Десять коротких продающих описаний для каталога или Kaspi.',time:'3 дня',checks:['Без ошибок и канцелярита','Указаны главные свойства товара','Единый тон во всех текстах']},
   {id:'photo',dir:'Фото',title:'Фото для меню и доставки',res:'10–15 обработанных фото блюд или товаров на однотонном фоне.',time:'5 дней',checks:['Резкие и хорошо освещённые','Единый фон и стиль','Готовы для сайта и доставки','Обработка без пересвета']}
 ];
+// Направления по группам: иконка, цвет (stu — мятный, biz — янтарный), полное название. Тот же список в базе: public.dirs().
+const DG=[
+  ['IT и технологии',{IT:['code','stu','Программирование'],'Сайт':['globe','stu','Сайты'],'Приложения':['smartphone','biz','Мобильные приложения'],'Боты и ИИ':['bot','stu','Чат-боты и ИИ'],'Игры':['gamepad-2','biz','Игры'],'Тестирование':['bug','stu','Тестирование'],'IT-помощь':['wrench','biz','Настройка и IT-помощь'],'Таблицы':['table','biz','Таблицы и учёт'],'Исследования':['chart-column','stu','Аналитика и исследования']}],
+  ['Дизайн и медиа',{'Дизайн':['palette','biz','Дизайн и логотипы'],'Презентации':['presentation','stu','Презентации'],'Фото':['camera','biz','Фото'],'Видео':['video','stu','Видео и монтаж'],'Анимация':['clapperboard','biz','Анимация'],'3D':['box','stu','3D-модели'],'Аудио':['mic','biz','Аудио и озвучка']}],
+  ['Маркетинг и тексты',{SMM:['megaphone','stu','SMM и соцсети'],'Реклама':['target','biz','Реклама и таргет'],SEO:['search','stu','SEO'],'Тексты':['file-text','stu','Тексты'],'Переводы':['languages','biz','Переводы']}]
+];
+const DIR={},INTL={};
+DG.forEach(([,o])=>Object.entries(o).forEach(([d,[i,c,l]])=>{DIR[d]={i,c};INTL[d]=l}));
+const INTS=Object.keys(DIR),DIRS=['Все',...INTS,'Другое'];
+DIR['Другое']={c:'stu',i:'sparkles'};
+// Что знает база. До миграции directions-survey-ai она принимает только первые шесть направлений.
+let dbDirs=['SMM','Дизайн','Сайт','Таблицы','Тексты','Фото'],dirsOk=false,prefs=null;
+// Свои задания: пример для каждого направления и слова, по которым его можно узнать.
+const OWN={
+  IT:{n:'Скрипт для сверки остатков',r:'Программа, которая сравнивает два файла Excel и показывает расхождения. Код и инструкция запуска',c:['Запускается по инструкции','Находит все расхождения в примере','Код понятен и с комментариями'],k:/скрипт|программ(а|у|ы|ист)|парсер|\bapi\b|python|джаваскрипт|javascript|backend|бэкенд|баз[аыу] данных/i},
+  'Сайт':{n:'Страница записи в салон',r:'Страница на Tilda: услуги, цены, форма записи, карта',c:['Удобно с телефона','Форма записи работает','Есть цены, адрес и контакты'],k:/сайт|лендинг|tilda|тильд|вордпресс|wordpress|вёрстк|верстк|интернет-магазин/i},
+  'Приложения':{n:'Прототип приложения доставки',r:'Кликабельный прототип в Figma: каталог, корзина, оформление заказа',c:['Заказ проходится до конца','Экраны в едином стиле','Учтены размеры iPhone и Android'],k:/приложени|android|андроид|\bios\b|flutter|мобильн/i},
+  'Боты и ИИ':{n:'Telegram-бот для записи клиентов',r:'Бот принимает имя, услугу и время, а заявку отправляет владельцу',c:['Запись проходит без ошибок','Заявка приходит владельцу','Есть инструкция запуска'],k:/(^|[^а-яё])бот(а|ы|ов|у|ом)?([^а-яё]|$)|чат-?бот|нейросет|искусственн|chatgpt|(^|[^а-яё])ии([^а-яё]|$)/i},
+  'Игры':{n:'Мини-игра к открытию магазина',r:'Браузерная игра на 1–2 минуты с промокодом в конце',c:['Работает на телефоне','Правила понятны без объяснений','Промокод показывается после победы'],k:/(^|[^а-яё])игр(а|ы|у|ов|ой)([^а-яё]|$)|roblox|unity|геймплей/i},
+  'Тестирование':{n:'Проверить сайт на ошибки',r:'Таблица ошибок: шаги, скриншот, насколько важно. Проверка на телефоне и компьютере',c:['Каждую ошибку можно повторить по шагам','Есть скриншоты','Проверены заказ и формы'],k:/тестиров|протестир|баг(и|ов|а)?([^а-яё]|$)|на ошибки/i},
+  'IT-помощь':{n:'Настроить почту и облако для команды',r:'Рабочая почта на 5 человек, общая папка и инструкция на 1 страницу',c:['Все пять ящиков работают','Доступ к папке настроен','Инструкция понятна новичку'],k:/настро(ить|йк)|установ(ить|к)|принтер|облак|wi-?fi/i},
+  'Таблицы':{n:'Таблица учёта остатков',r:'Google-таблица: приход, расход, остаток по каждому товару',c:['Остатки считаются формулами','Удобно заполнять с телефона','Есть короткая инструкция'],k:/таблиц|excel|эксел|google sheets|учёт|учет/i},
+  'Исследования':{n:'Сравнить цены пяти конкурентов',r:'Таблица и вывод на 1 страницу: цены, услуги, отзывы пяти конкурентов рядом',c:['Есть ссылки на источники','Данные собраны в одной таблице','Есть понятный вывод'],k:/исследован|анализ|аналитик|опрос|конкурент|статистик/i},
+  'Дизайн':{n:'Афиша для открытия',r:'Афиша А3 в PDF и версия для Instagram',c:['Есть дата и адрес','Читается издалека','В цветах бренда'],k:/логотип|дизайн|афиш|баннер|визитк|флаер|листовк|упаковк|этикетк|меню/i},
+  'Презентации':{n:'Презентация для партнёров',r:'10–12 слайдов в PowerPoint или Google Slides и PDF',c:['На каждом слайде одна мысль','Цифры показаны графиками','Единый стиль'],k:/презентац|слайд|powerpoint|pitch/i},
+  'Фото':{n:'Фото витрины и товаров',r:'15 обработанных фото на светлом фоне',c:['Резкие, хорошо освещённые','Единый фон','Подходят для сайта и доставки'],k:/фото|съёмк|съемк|ретуш/i},
+  'Видео':{n:'Три ролика для Reels',r:'Три вертикальных видео по 15–30 секунд с субтитрами',c:['Цепляет в первые 3 секунды','Есть субтитры','Звук чистый'],k:/видео|ролик|reels|рилс|монтаж|tiktok|тикток|youtube/i},
+  'Анимация':{n:'Анимация логотипа',r:'Ролик 3–5 секунд в MP4 и GIF',c:['Логотип читается в конце','Движение плавное','Есть версия с прозрачным фоном'],k:/анимац|анимир|моушн|motion|\bgif\b|гиф/i},
+  '3D':{n:'3D-модель упаковки',r:'Модель коробки и три картинки с разных сторон',c:['Размеры совпадают с настоящими','Логотип не искажён','Приложен исходный файл'],k:/3d|3д|blender|блендер|рендер/i},
+  'Аудио':{n:'Озвучка ролика на казахском',r:'Аудио до 1 минуты в MP3 и WAV',c:['Без шума и эха','Верные ударения','Темп подходит к ролику'],k:/озвуч|аудио|подкаст|джингл|диктор|музык/i},
+  SMM:{n:'Контент-план на месяц',r:'Таблица на 12 публикаций: тема, текст, идея картинки',c:['Темы подходят аудитории','Есть призыв к действию','Тексты без ошибок'],k:/smm|смм|соцсет|instagram|инстаграм|контент-план|(^|[^а-яё])пост(а|ы|ов)?([^а-яё]|$)|сторис/i},
+  'Реклама':{n:'Объявления для Instagram',r:'Пять объявлений: картинка, заголовок, текст и описание аудитории',c:['Выгода видна сразу','Описана аудитория','Соблюдены размеры картинок'],k:/реклам|таргет|объявлени|google ads|воронк/i},
+  SEO:{n:'Ключевые слова для сайта',r:'Таблица: 100 запросов по группам, заголовки и описания для 5 страниц',c:['Запросы сгруппированы','Указана частота','Заголовки не длиннее 60 знаков'],k:/\bseo\b|сео|ключев(ые|ых) (слов|запрос)|продвижени[ея] сайта|поисков/i},
+  'Тексты':{n:'Тексты для главной страницы',r:'Заголовок, описание услуг и ответы на 5 частых вопросов',c:['Коротко и без ошибок','Понятно, чем вы полезны','Единый тон'],k:/текст|стать(я|и|ю|ей)|описани[ея] товар|копирайт|сценари/i},
+  'Переводы':{n:'Перевод меню на казахский и английский',r:'Два готовых файла с тем же оформлением',c:['Названия блюд понятны гостям','Нет ошибок','Оформление сохранено'],k:/перев(од|ести)|на (казахск|английск)/i}
+};
 // Примеры заданий: видны всем, пока настоящих заданий мало. Сдать по ним решение нельзя.
 const EXAMPLES=[
   {id:'ex1',tpl:'smm',co:'Кофейня (пример)',about:'Нужны 3 поста к зимнему меню: горячие напитки и выпечка. Стиль тёплый, уютный, фото есть.',dl:'',rw:'money',amt:15000},
@@ -749,11 +830,14 @@ const EXAMPLES=[
   {id:'ex3',tpl:'text',co:'Магазин одежды (пример)',about:'10 описаний товаров для Kaspi: куртки и свитеры. Коротко, без ошибок, с размерами.',dl:'',rw:'intern'},
   {id:'ex4',tpl:'table',co:'Автомойка (пример)',about:'Хотим вести учёт машин и выручки по дням в Google-таблице, с итогами за месяц.',dl:'',rw:'review'},
   {id:'ex5',tpl:'photo',co:'Пекарня (пример)',about:'Сфотографировать 12 позиций витрины для меню доставки, на светлом фоне.',dl:'',rw:'money',amt:12000},
-  {id:'ex6',tpl:'site',co:'Стоматология (пример)',about:'Сайт-визитка: услуги, цены, адрес на карте и кнопка записи в WhatsApp.',dl:'',rw:'intern'}
+  {id:'ex6',tpl:'site',co:'Стоматология (пример)',about:'Сайт-визитка: услуги, цены, адрес на карте и кнопка записи в WhatsApp.',dl:'',rw:'intern'},
+  {id:'ex7',tpl:'own',dir:'Боты и ИИ',title:OWN['Боты и ИИ'].n,res:OWN['Боты и ИИ'].r,criteria:OWN['Боты и ИИ'].c,co:'Барбершоп (пример)',about:'Клиенты пишут в разные чаты, и мы теряем заявки. Нужен простой бот: имя, услуга, время.',dl:'',rw:'money',amt:30000},
+  {id:'ex8',tpl:'own',dir:'Видео',title:OWN['Видео'].n,res:OWN['Видео'].r,criteria:OWN['Видео'].c,co:'Фитнес-клуб (пример)',about:'Есть съёмки с тренировок. Нужно смонтировать короткие ролики для набора в группы.',dl:'',rw:'money',amt:18000},
+  {id:'ex9',tpl:'own',dir:'Тестирование',title:OWN['Тестирование'].n,res:OWN['Тестирование'].r,criteria:OWN['Тестирование'].c,co:'Магазин книг (пример)',about:'Перед запуском сайта хотим найти ошибки в поиске, корзине и оплате.',dl:'',rw:'review'},
+  {id:'ex10',tpl:'own',dir:'Переводы',title:OWN['Переводы'].n,res:OWN['Переводы'].r,criteria:OWN['Переводы'].c,co:'Ресторан (пример)',about:'Приходят туристы, а меню только на русском. 40 позиций.',dl:'',rw:'intern'}
 ].map(t=>({...t,ex:true,n:0,closed:false}));
-const DIRS=['Все','SMM','Дизайн','Сайт','Таблицы','Тексты','Фото','Другое'];
-// Направления: цвет (stu — мятный, biz — янтарный) и иконка. Красный только для ошибок, удаления и скидки.
-const DIR={SMM:{c:'stu',i:'megaphone'},'Дизайн':{c:'biz',i:'palette'},'Сайт':{c:'stu',i:'globe'},'Таблицы':{c:'biz',i:'table'},'Тексты':{c:'stu',i:'file-text'},'Фото':{c:'biz',i:'camera'},'Другое':{c:'stu',i:'sparkles'}};
+// Остальным направлениям пример из OWN: виден только внутри направления, чтобы не забивать ленту.
+INTS.filter(d=>!EXAMPLES.some(t=>(t.dir||TPL.find(x=>x.id===t.tpl).dir)===d)).forEach((d,i)=>EXAMPLES.push({id:'ex-d'+i,tpl:'own',dir:d,title:OWN[d].n,res:OWN[d].r,criteria:OWN[d].c,co:'Компания (пример)',about:'Так может выглядеть задание в этом направлении.',dl:'',rw:'review',ex:true,only:true,n:0,closed:false}));
 const RWI={money:'banknote',intern:'briefcase',review:'message-square-text'};
 const ic=(n,c)=>`<svg class="i${c?' '+c:''}" aria-hidden="true"><use href="img/icons.svg#${n}"/></svg>`;
 const dirPill=d=>`<span class="pill tone-${DIR[d].c}">${d}</span>`;
@@ -849,7 +933,7 @@ const ERR={
 };
 const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:ERR.error)};
 // Сменился аккаунт: в форме и скрытых разделах не должно остаться данных прошлого человека.
-function wipe(){filter=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;resetForm();$('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=''}
+function wipe(){filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;resetForm();$('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=''}
 function dropSession(){if(!S.user)return;S=blank();wipe();save();location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
 // Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
@@ -879,14 +963,16 @@ async function sync(force,again){
     const uid=session?.user.id||'';
     // Сессия закончилась: выходим из аккаунта, но задания всё равно загружаем как гость.
     if(S.user&&!uid)dropSession();
-    const [user,tasks,counts,subs,mine,cl,sc]=await Promise.all([
+    const [user,tasks,counts,subs,mine,cl,sc,pr]=await Promise.all([
       loadUser(session),
       q(sb.from('tasks').select('*').order('created_at')),
       q(sb.rpc('task_counts')),
       uid?q(sb.from('submissions').select('*, profiles(name, study)').order('created_at')):Promise.resolve([]),
       uid?q(sb.rpc('my_contact')).catch(()=>null):null,
       uid?q(sb.from('reward_claims').select('submission_id,resolved_at')).catch(()=>[]):[],
-      uid&&S.user?.role!=='student'?q(sb.rpc('student_contacts')).catch(()=>({})):{}
+      uid&&S.user?.role!=='student'?q(sb.rpc('student_contacts')).catch(()=>({})):{},
+      uid?q(sb.rpc('my_prefs')).then(p=>p||{}).catch(()=>null):null,
+      uid&&!dirsOk?q(sb.rpc('dirs')).then(a=>{dbDirs=a;dirsOk=true}).catch(()=>{}):null
     ]);
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
     if(await sid()!==uid)return;
@@ -895,7 +981,7 @@ async function sync(force,again){
     S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
     if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
     else if(user)S.students[user.id]={name:user.name,study:user.study};
-    contact=mine;stContacts=sc||{};claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
+    contact=mine;prefs=pr;stContacts=sc||{};claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
     loaded=true;loadErr=false;save();for(const k in pubCache)delete pubCache[k];for(const k in wcCache)delete wcCache[k];
     if(force||!typing())render();
   }catch(e){if(e.message==='auth'&&!again){await sb.auth.signOut();dropSession();return sync(true,true)}if(!loaded){loadErr=true;toast(errText(e));if(!typing())render()}}
@@ -943,7 +1029,7 @@ function taskCard(t){
   const T=tplOf(t),D=DIR[T.dir],n=t.n??subsOf(t.id).length;
   return `<button type="button" class="task tone-${D.c}" data-task="${esc(t.id)}">
     <span class="top"><span><span class="ico">${ic(D.i)}</span>${dirPill(T.dir)}</span><span class="mut" style="font-size:15px">${t.ex?'Пример':t.closed?'Завершено':'до '+fdate(t.dl)}</span></span>
-    <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>
+    <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>${suits(t)?`<span class="fit">${ic('star','s16')}Вам подходит</span>`:''}
     <p>${esc(t.about)}</p>
     <span class="meta"><span class="rew">${ic(RWI[t.rw]||RWI.review)}${rwText(t)}</span><span class="mut">${t.ex?'для примера':n+' '+plural(n,'решение','решения','решений')}</span></span></button>`;
 }
@@ -957,17 +1043,41 @@ function renderHome(){
 }
 // ---------- интересы студента ----------
 // interests: undefined — база ещё без этой функции, null — не спрашивали, [] — пропустил, иначе список направлений.
-const MINE='Для вас',INTS=DIRS.filter(d=>d!=='Все'&&d!=='Другое');
+const MINE='Для вас';
 const ints=()=>S.user?.role==='student'&&S.user.interests||[];
 const curFilter=()=>filter===null||filter===MINE&&!ints().length?(ints().length?MINE:'Все'):filter;
+// Шаги опроса после выбора направлений. Ответы только меняют порядок заданий в «Для вас».
+const SURVEY=[
+  ['goal','Что для вас важнее?','Такие задания поднимем выше',[['money','banknote','Заработать','Задания с оплатой победителю'],['intern','briefcase','Попасть на стажировку','Компании, которые зовут к себе'],['review','message-square-text','Собрать портфолио','Отзывы и настоящие проекты']]],
+  ['level','Какой у вас опыт?','Новичкам сначала покажем задания покороче',[['new','sparkles','Только начинаю','Работ для других ещё не было'],['some','pencil-line','Есть учебные работы','Для себя, школы или вуза'],['pro','award','Уже были заказы','Есть опыт с настоящими клиентами']]],
+  ['pace','Сколько времени есть в неделю?','Подберём задания по сроку',[['low','clock','До 3 часов','Нужен запас по сроку'],['mid','calendar','От 3 до 7 часов','Обычный темп'],['high','flag','Больше 7 часов','Можно брать срочные']]]
+];
 function askInterests(first){
-  const have=ints(),save=async a=>{await q(sb.rpc('save_interests',{p_dirs:a}));filter=null};
-  ask({title:'Что вам интересно?',ok:'Сохранить',done:'Сохранили. Подходящие задания теперь первые в ленте',no:first?'Пропустить':'',
+  const have=ints(),full=!!prefs,p=prefs||{},n=full?SURVEY.length+1:1;let at=0;
+  const save=async(a,g={})=>{await q(full?sb.rpc('save_survey',{p_dirs:a,p_goal:g.goal||null,p_level:g.level||null,p_pace:g.pace||null}):sb.rpc('save_interests',{p_dirs:a}));filter=null};
+  const picked=f=>[...f.querySelectorAll('[name=int]:checked')].map(x=>x.value);
+  const show=(f,to)=>{
+    const back=to<at;at=to;
+    f.querySelectorAll('.sv').forEach((x,i)=>{x.hidden=i!==at;x.classList.toggle('back',back)});
+    f.querySelector('.sv-bar i').style.transform=`scaleX(${(at+1)/n})`;f.querySelector('.sv-n').textContent=`Шаг ${at+1} из ${n}`;
+    f.querySelector('.sv-back').hidden=!at;f.querySelector('[type=submit]').textContent=at===n-1?'Готово':'Дальше';
+    $('a-err').hidden=true;
+  };
+  const go=(f,to)=>{show(f,to);f.querySelectorAll('.sv')[at].querySelector('h3').focus();$('dlg').scrollTop=0};
+  ask({title:'Подберём задания под вас',ok:full?'Дальше':'Сохранить',done:'Готово. Подходящие задания теперь первые в ленте',no:first?'Пропустить':'',
     skip:async()=>{try{await save([]);await sync(true)}catch(e){toast(errText(e))}},
-    body:`<p class="mut">Выберите одно или несколько направлений. Задания по ним покажем первыми, а остальные тоже можно будет брать.</p><div class="checks pick">${INTS.map(d=>`<label class="tone-${DIR[d].c}"><input type="checkbox" name="int" value="${d}" ${have.includes(d)?'checked':''}><span class="ico">${ic(DIR[d].i)}</span>${INTL[d]}</label>`).join('')}</div>`,
-    run:async f=>{const a=[...f.querySelectorAll('[name=int]:checked')].map(x=>x.value);if(first&&!a.length)throw new Error('pick one');await save(a)}});
+    body:`<div class="sv-top"${full?'':' hidden'}><button type="button" class="btn sm ghost sv-back" data-act="sv-back" hidden>${ic('arrow-left','s16')}Назад</button><span class="sv-n mut" aria-live="polite"></span><span class="sv-bar" aria-hidden="true"><i></i></span></div>
+      <section class="sv"><h3 tabindex="-1">Что вам интересно?</h3><p class="mut">Выберите одно или несколько направлений. Остальные задания тоже можно будет брать.</p>${DG.map(([g,o])=>{const l=Object.keys(o).filter(d=>dbDirs.includes(d)||have.includes(d));return l.length?`<fieldset class="chips"><legend>${g}</legend>${l.map(d=>`<label class="tone-${DIR[d].c}"><input type="checkbox" name="int" value="${d}" ${have.includes(d)?'checked':''}>${ic(DIR[d].i,'s16')}${INTL[d]}</label>`).join('')}</fieldset>`:''}).join('')}</section>
+      ${full?SURVEY.map(([k,t,h,o])=>`<section class="sv" hidden><h3 tabindex="-1" id="sv-${k}">${t}</h3><p class="mut">${h}. Можно не отвечать.</p><div class="checks pick" role="radiogroup" aria-labelledby="sv-${k}">${o.map(([v,i,a,b],x)=>`<label class="tone-${x%2?'biz':'stu'}"><input type="radio" name="${k}" value="${v}" ${p[k]===v?'checked':''}><span class="ico">${ic(i)}</span><span>${a}<small class="mut">${b}</small></span></label>`).join('')}</div></section>`).join(''):''}`,
+    step:f=>{if(first&&!at&&!picked(f).length){$('a-err').textContent=ERR['pick one'];$('a-err').hidden=false;return true}if(at<n-1){go(f,at+1);return true}},
+    back:f=>go(f,at-1),
+    run:f=>save(picked(f),Object.fromEntries(SURVEY.map(([k])=>[k,f.querySelector(`[name=${k}]:checked`)?.value])))});
+  if(full)show($('ask-form'),0);
 }
-const INTL={SMM:'SMM и соцсети','Дизайн':'Дизайн и логотипы','Сайт':'Сайты','Таблицы':'Таблицы и учёт','Тексты':'Тексты','Фото':'Фото'};
+// Насколько задание подходит под ответы: награда важнее срока, срок важнее объёма.
+const daysTo=d=>Math.round((new Date(d)-new Date(todayKZ()))/864e5);
+const fit=t=>{if(!prefs||t.ex)return 0;const d=daysTo(t.dl);return (prefs.goal===t.rw?4:0)+(prefs.pace==='low'&&d>=7||prefs.pace==='high'&&d<7?2:0)+(prefs.level==='new'&&tplOf(t).checks.length<=4?1:0)};
+const suits=t=>ints().includes(tplOf(t).dir)&&fit(t)>=4;
 // Опрос один раз: когда студент вошёл и ещё не отвечал. Другому открытому окну не мешаем.
 function maybeSurvey(){
   if(surveyed||!loaded||S.user?.role!=='student'||S.user.interests!==null||backTask||$('dlg').open||!['#tasks','#portfolio'].includes(location.hash))return;
@@ -980,11 +1090,13 @@ function renderFeed(){
   $('win-note').innerHTML=wt?`<div class="panel share" style="margin-bottom:16px"><div><b>Вы победили в задании «${tplOf(wt).title}»</b><p class="mut" style="font-size:15px">Компания ещё не видит ваш контакт. Откройте его, чтобы получить награду.</p></div><button type="button" class="btn sm" data-act="contact">Открыть контакт</button></div>`:'';
   const cur=curFilter(),my=ints();
   $('ints').hidden=S.user?.role!=='student'||S.user.interests===undefined||!loaded;
-  $('ints').innerHTML=`<span>${my.length?'Ваши интересы: <b>'+my.map(esc).join(', ')+'</b>':'Выберите интересы, и подходящие задания будут первыми'}</span><button type="button" class="swap" data-act="interests">${my.length?'Изменить':'Выбрать'}</button>`;
-  $('filters').innerHTML=(my.length?[MINE]:[]).concat(DIRS).filter(d=>d!=='Другое'||d===cur||S.tasks.some(t=>live(t)&&tplOf(t).dir===d)).map(d=>`<button type="button" class="${d===cur?'on':''}" data-f="${d}" aria-pressed="${d===cur}">${DIR[d]?ic(DIR[d].i,'s16'):d===MINE?ic('star','s16'):''}${d}</button>`).join('');
+  $('ints').innerHTML=`<span>${my.length?'Ваши интересы: <b>'+my.slice(0,4).map(esc).join(', ')+(my.length>4?' и ещё '+(my.length-4):'')+'</b>':'Выберите интересы, и подходящие задания будут первыми'}</span><button type="button" class="swap" data-act="interests">${my.length?'Изменить':'Выбрать'}</button>`;
+  const cnt={};S.tasks.filter(live).forEach(t=>{const d=tplOf(t).dir;cnt[d]=(cnt[d]||0)+1});
+  $('filters').innerHTML=(my.length?[MINE]:[]).concat(DIRS).filter(d=>d!=='Другое'||d===cur||cnt[d]).map(d=>`<button type="button" class="${d===cur?'on':''}" data-f="${d}" aria-pressed="${d===cur}">${DIR[d]?ic(DIR[d].i,'s16'):d===MINE?ic('star','s16'):''}${d}${cnt[d]?` <b aria-label="заданий: ${cnt[d]}">${cnt[d]}</b>`:''}</button>`).join('');
   const forMe=t=>my.includes(tplOf(t).dir),byDir=t=>cur==='Все'||(cur===MINE?forMe(t):tplOf(t).dir===cur);
   const list=S.tasks.filter(t=>live(t)&&byDir(t)).slice().reverse();
-  const ex=EXAMPLES.filter(byDir);
+  if(cur===MINE)list.sort((a,b)=>fit(b)-fit(a));
+  const ex=EXAMPLES.filter(t=>byDir(t)&&(!t.only||cur===tplOf(t).dir));
   const rest=cur===MINE?S.tasks.filter(t=>live(t)&&!forMe(t)).slice().reverse():[];
   $('feed').innerHTML=(list.length?list.map(taskCard).join(''):loaded?(cur===MINE?empty('search','По вашим интересам пока нет заданий','Как только появятся, они будут здесь первыми.'+(rest.length?' Ниже задания других направлений, их тоже можно брать.':' Ниже примеры.')):cur==='Все'?empty('inbox','Настоящих заданий пока нет','Компании Казахстана скоро разместят первые. Ниже примеры: по ним видно, какими будут задания.'):empty('search','В направлении «'+cur+'» пока нет заданий','Загляните в другие направления или посмотрите примеры ниже.','<button type="button" class="btn sm ghost" data-f="Все">Показать все направления</button>'))+(rest.length?'':ex.map(taskCard).join('')):waiting())+(loaded&&rest.length?'<h3 class="feed-h">Другие направления</h3>'+rest.map(taskCard).join(''):'');
   if(loaded)window.reveal?.($('feed'));
@@ -995,6 +1107,7 @@ function renderCreate(){
   $('c-title').textContent=own?'Своё задание':T.title+' · '+T.dir;
   $('c-own').hidden=$('c-own').disabled=!own;
   $('c-checks').innerHTML=critHtml(own?critList().map(c=>esc(c)):T.checks);$('c-checks-w').hidden=own&&!critList().length;
+  fillDirs();ownHints();showLint();aiReady();
   if(S.user?.role==='company'&&!$('c-co').value)$('c-co').value=S.user.name;
   if(!$('c-dl').value&&!form.rep)$('c-dl').value=addDays(7);
   $('c-dl').min=ymd(new Date());
@@ -1025,12 +1138,98 @@ function setMats(a){
   $('c-mrows').innerHTML=(a&&a.length?a:[null]).map(matRow).join('');
   $('c-nomat').checked=!!a&&!a.length;$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked;
 }
-function resetForm(){form={};$('c-form').reset();selTpl='smm';setMats(null)}
+function resetForm(){form={};aiRes=null;$('c-ai-out').innerHTML='';$('c-form').reset();selTpl='smm';setMats(null)}
 function fillForm(t,rep){
   resetForm();form=rep?{rep:true}:{id:t.id};selTpl=t.tpl;
-  if(t.tpl==='own'){$('c-name').value=t.title;$('c-dir').value=tplOf(t).dir;$('c-res').value=t.res||'';$('c-crit').value=(t.criteria||[]).join('\n')}
+  if(t.tpl==='own'){$('c-name').value=t.title;fillDirs(tplOf(t).dir);$('c-res').value=t.res||'';$('c-crit').value=(t.criteria||[]).join('\n')}
   $('c-co').value=t.co;$('c-about').value=t.about;$('c-dl').value=rep?'':t.dl;$('c-rw').value=t.rw;$('c-amt').value=t.amt||10000;setMats(t.mat);
   if(location.hash!=='#create')location.hash='create';else renderCreate();
+}
+// ---------- проверка задания: простые правила сразу, ИИ по кнопке. Ничего не запрещаем, только подсказываем ----------
+let lintDir='',lintOk='',lintT=0;
+function fillDirs(v){
+  const cur=v||$('c-dir').value||'Другое',opt=d=>`<option value="${d}"${d===cur?' selected':''}>${INTL[d]||d}</option>`;
+  $('c-dir').innerHTML=DG.map(([g,o])=>{const l=Object.keys(o).filter(d=>dbDirs.includes(d)||d===cur);return l.length?`<optgroup label="${g}">${l.map(opt).join('')}</optgroup>`:''}).join('')+opt('Другое');
+}
+function ownHints(){
+  const e=OWN[$('c-dir').value]||OWN['Дизайн'];
+  $('c-name').placeholder='Например, '+e.n[0].toLowerCase()+e.n.slice(1);$('c-res').placeholder='Например: '+e.r;$('c-crit').placeholder=e.c.join('\n');
+  $('c-ex').hidden=!OWN[$('c-dir').value];
+}
+// Пример заполняет только пустые поля.
+function ownExample(){
+  const e=OWN[$('c-dir').value];if(!e)return;let n=0;
+  [['c-name',e.n],['c-res',e.r],['c-crit',e.c.join('\n')]].forEach(([id,v])=>{if(!$(id).value.trim()){$(id).value=v;n++}});
+  toast(n?'Подставили пример. Измените его под свою задачу':'Поля уже заполнены, пример их не меняет');critShow();showLint();
+}
+const critShow=()=>{const a=critList();$('c-checks').innerHTML=critHtml(a.map(c=>esc(c)));$('c-checks-w').hidden=!a.length};
+const wordsOf=s=>s.toLowerCase().replace(/ё/g,'е').match(/[a-zа-яәғқңөұүһі0-9]+/g)||[];
+const stems=s=>new Set(wordsOf(s).filter(w=>w.length>2&&!['для','под','над','или','это','при','как'].includes(w)).map(w=>w.slice(0,5)));
+const alike=(a,b)=>{const A=stems(a),B=stems(b);let n=0;A.forEach(x=>B.has(x)&&n++);return A.size&&B.size?n/(A.size+B.size-n):0};
+const KEYS=['йцукенгшщзхъ','фывапролджэ','ячсмитьбю','qwertyuiop','asdfghjkl','zxcvbnm'];
+// Набор букв вместо слов: ряд клавиш подряд, повторы, длинное слово без гласных.
+const junk=s=>{
+  if(!/[a-zа-яәғқңөұүһі]/i.test(s)||/([a-zа-яё])\1{3,}/i.test(s)||/^(тест|test|проба|проверка)[\s\d]*$/i.test(s.trim()))return true;
+  return (s.match(/[a-zа-яёәғқңөұүһі]+/gi)||[]).some(w=>{const l=w.toLowerCase();
+    return KEYS.some(k=>l.includes(k.slice(0,4))||[...k].some((_,i)=>i+5<=k.length&&l.includes(k.slice(i,i+5))))||/^(.{3,4})\1+$/.test(l)||l.length>=5&&w!==w.toUpperCase()&&!/[аеёиоуыэюяәіөұүaeiouy]/.test(l)});
+};
+const TPLK={smm:/пост(а|ы|ов)?([^а-яё]|$).*(instagram|инстаграм)|(instagram|инстаграм).*пост/i,logo:/логотип/i,site:/сайт-визитк|визитк[аи].*сайт|одностранич/i,table:/таблиц.*(продаж|уч[её]т)|уч[её]т.*продаж/i,text:/описани.*товар/i,photo:/фото.*(меню|блюд|доставк)/i};
+function lint(){
+  const own=selTpl==='own',v=id=>$(id).value.trim(),T=v('c-name'),R=v('c-res'),A=v('c-about'),C=critList(),D=$('c-dir').value,out=[];
+  const add=(bad,t,x='')=>out.push({bad,t,x}),to=(id,l)=>`<button type="button" class="swap" data-lf="${id}">${l}</button>`;
+  lintDir='';
+  if(own&&T&&junk(T))add(1,'Название похоже на случайный набор букв.',to('c-name','Исправить название'));
+  if(own&&R&&junk(R))add(1,'Не понять, что нужно получить: похоже на случайный набор букв.',to('c-res','Исправить'));
+  if(own&&C.some(junk))add(1,'В чек-листе есть пункт, похожий на случайный набор букв.',to('c-crit','Исправить чек-лист'));
+  if(A&&junk(A))add(1,'Описание похоже на случайный набор букв.',to('c-about','Исправить описание'));
+  const same=T&&own&&S.tasks.find(t=>live(t)&&t.coId===S.user?.id&&t.id!==form.id&&alike(T,tplOf(t).title)>=.6);
+  if(same)add(1,`У вас уже есть похожее задание: «${tplOf(same).title}».`,'<a href="#cabinet">Мои задания</a>');
+  if(own&&T&&!junk(T)){
+    const hit=d=>{const k=OWN[d].k;return (k.test(T)?3:0)+(k.test(R)?2:0)+(k.test(A)?1:0)};
+    const best=INTS.filter(d=>dbDirs.includes(d)).map(d=>[hit(d),d]).sort((a,b)=>b[0]-a[0])[0];
+    if(best&&best[0]>=3&&best[1]!==D&&best[0]>(OWN[D]?hit(D):0)){lintDir=best[1];add(0,`Похоже на направление «${INTL[lintDir]}». Так задание увидят нужные студенты.`,'<button type="button" class="swap" data-act="lint-dir">Сменить направление</button>')}
+    const tp=TPL.find(t=>TPLK[t.id].test(T+' '+R));
+    if(tp&&!form.id)add(0,`Есть готовый шаблон «${tp.title}» с чек-листом.`,`<button type="button" class="swap" data-tpl="${tp.id}">Взять шаблон</button>`);
+    const n=S.tasks.filter(t=>live(t)&&t.coId!==S.user?.id&&alike(T,tplOf(t).title)>=.6).length;
+    if(n)add(0,`Похожие задания других компаний в ленте: ${n}. Напишите, чем ваше отличается.`);
+    if(R&&R.length<25)add(0,'Опишите результат подробнее: формат, размер, количество.',to('c-res','Дополнить'));
+  }
+  if(A&&A.length<40&&!junk(A))add(0,'Расскажите о задаче подробнее: кто клиенты, что уже есть, что важно учесть.',to('c-about','Дополнить'));
+  if(!out.length&&A&&(!own||T&&R&&C.length>1))out.push({ok:1,t:'Задание выглядит понятным.',x:''});
+  return out;
+}
+function showLint(){
+  const a=lint(),h=a.map(x=>`<li class="${x.bad?'bad':x.ok?'ok':''}">${ic(x.ok?'check':x.bad?'flag':'sparkles','s16')}<span>${x.t} ${x.x}</span></li>`).join(''),box=$('c-lint');
+  box.hidden=!h;if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML='<b>Проверка задания</b><ul>'+h+'</ul>'}
+  return a;
+}
+// ИИ живёт в скрипте Google: ключ хранится там. Пока ключа нет, кнопки на сайте тоже нет.
+let aiOn,aiRes=null;
+function aiReady(){
+  if(S.user?.role!=='company')return;
+  if(aiOn===undefined){aiOn=false;fetch(MAIL_URL).then(r=>r.json()).then(r=>{aiOn=r.ai===true;aiReady()}).catch(()=>{})}
+  $('c-ai').hidden=!aiOn;if(!$('c-ai-go').dataset.busy)$('c-ai-go').innerHTML=ic('sparkles','s16')+'Проверить с ИИ';
+}
+async function aiCheck(){
+  const own=selTpl==='own',T=tpl(selTpl),go=$('c-ai-go'),out=$('c-ai-out'),me=S.user?.id,v=id=>$(id).value.trim();
+  const task={title:own?v('c-name'):T.title,dir:own?$('c-dir').value:T.dir,res:own?v('c-res'):T.res,criteria:own?critList():T.checks,about:v('c-about'),dirs:[...dbDirs,'Другое']};
+  if(!task.title||!task.about){out.innerHTML='<p>Сначала напишите название и расскажите о задаче.</p>';return}
+  busy(go,true,'Проверяем…');out.innerHTML='';aiRes=null;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    const r=await(await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'ai_check',jwt:session?.access_token,task})})).json();
+    if(S.user?.id!==me)return;
+    if(!r.ok)throw new Error(r.error);
+    const a=r.ai;aiRes=own?a:null;
+    out.innerHTML=`<p><b>${a.clear?'Задание понятное':'Есть что уточнить'}.</b> ${esc(a.summary)}</p>${a.notes.length?`<ul>${a.notes.map(x=>`<li>${ic('sparkles','s16')}<span>${esc(x)}</span></li>`).join('')}</ul>`:''}${own?`<div class="ai-new"><b>Вариант ИИ: ${esc(a.title)}</b><span>${esc(a.dir)}. ${esc(a.res)}</span><ul>${a.criteria.map(x=>`<li>${ic('check','s16')}<span>${esc(x)}</span></li>`).join('')}</ul><button type="button" class="btn sm" data-act="ai-use">Подставить в форму</button></div>`:''}<p class="mut">ИИ может ошибаться. Решаете вы.</p>`;
+  }catch(e){out.innerHTML=`<p class="err">${{'ai limit':'На сегодня проверки с ИИ закончились. Обычная проверка работает.','not allowed':'Войдите как организация и попробуйте ещё раз.'}[e.message]||'ИИ сейчас не отвечает. Задание можно публиковать и без него.'}</p>`}
+  finally{busy(go,false);aiReady()}
+}
+function aiUse(){
+  if(!aiRes)return;const a=aiRes;
+  $('c-name').value=a.title.slice(0,120);$('c-res').value=a.res.slice(0,500);$('c-crit').value=a.criteria.slice(0,8).map(x=>x.slice(0,200)).join('\n');
+  if(a.dir==='Другое'||dbDirs.includes(a.dir))$('c-dir').value=a.dir;
+  aiRes=null;$('c-ai-out').innerHTML='<p>Подставили. Проверьте и поправьте под себя.</p>';ownHints();critShow();showLint();$('c-name').focus();
 }
 function renderCabinet(){
   const u=S.user;
@@ -1108,7 +1307,8 @@ function ask(o){
   ($('ask-form').querySelector('input,textarea')||$('ask-form').querySelector('[data-act]')).focus();
 }
 async function runAsk(f){
-  const o=askNow,go=f.querySelector('[type=submit]');$('a-err').hidden=true;busy(go,true,'Сохраняем…');
+  const o=askNow;if(o.step?.(f))return;
+  const go=f.querySelector('[type=submit]');$('a-err').hidden=true;busy(go,true,'Сохраняем…');
   try{await o.run(f)}catch(e){busy(go,false);if($('a-err')){$('a-err').textContent=errText(e);$('a-err').hidden=false}return}
   if(askNow===o)$('dlg').close();
   await sync(true);toast(o.done);o.after?.();
@@ -1168,6 +1368,11 @@ function onAct(b){
   if(a==='cancel-dlg')return $('dlg').close();
   if(a==='no-dlg'){$('dlg').close();return askNow.skip()}
   if(a==='interests')return askInterests();
+  if(a==='sv-back')return askNow.back($('ask-form'));
+  if(a==='own-ex')return ownExample();
+  if(a==='lint-dir'){$('c-dir').value=lintDir;ownHints();return showLint()}
+  if(a==='ai-check')return aiCheck();
+  if(a==='ai-use')return aiUse();
   if(a==='reload'){loadErr=false;render();return sync(true)}
   if(a==='cancel'){resetForm();location.hash='cabinet';return}
   if(a==='contact'){const back=$('dlg').open&&$('dlg').dataset.cur;return askContact(back?()=>openTask(back):undefined)}
@@ -1427,6 +1632,13 @@ const MENU={
   student:[['view','tasks','Задания'],['view','portfolio','Моё портфолио']],
   company:[['view','create','Разместить задание'],['view','cabinet','Мои задания'],['view','portfolio','Студенты'],['scroll','prices','Тарифы']]
 };
+// На главной в меню подсвечен раздел, который сейчас на экране.
+function spy(){
+  const home=$('v-home').classList.contains('on');let cur=null,top=-1e9;const all=document.querySelectorAll('#links [data-scroll]');
+  if(home)all.forEach(b=>{const e=$(b.dataset.scroll),y=e?e.getBoundingClientRect().top:1e9;if(y<innerHeight*.4&&y>top&&b.offsetWidth){top=y;cur=b}});
+  all.forEach(b=>{if(b.classList.contains('on')!==(b===cur)){b.classList.toggle('on',b===cur);b===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}});
+}
+let spyT=0;addEventListener('scroll',()=>{if(!spyT)spyT=requestAnimationFrame(()=>{spyT=0;spy()})},{passive:true});
 const goTo=v=>history.replaceState(null,'',location.pathname+location.search+'#'+v);
 function render(){
   const u=S.user,role=u?.role||'guest';
@@ -1438,6 +1650,7 @@ function render(){
   if(view!=='create'&&(form.id||form.rep))resetForm();
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+view));
   $('links').innerHTML=MENU[role].map(([k,t,l])=>k==='view'?`<a href="#${t}" class="${t===view&&!pub?'on':''}"${t===view&&!pub?' aria-current="page"':''}>${l}</a>`:`<button type="button" data-scroll="${t}">${l}</button>`).join('');
+  spy();
   $('logo').setAttribute('href','#'+(u?START[role]:'home'));
   $('who').innerHTML=u?'<span>'+esc(u.name+(u.role==='company'?' · организация':' · студент'))+'</span>':ic('log-in')+'<span>Войти</span>';
   if(pub)return renderPublic(pub);
@@ -1487,6 +1700,9 @@ document.addEventListener('submit',async e=>{
     if(own&&(!title||!res))return toast(ERR['bad data']);
     if(own&&(crit.length<2||crit.length>8)){$('c-crit').focus();return toast('В чек-листе должно быть от 2 до 8 пунктов, каждый с новой строки')}
     if(own&&crit.some(c=>c.length>200)){$('c-crit').focus();return toast('Пункт чек-листа длиннее 200 символов. Сократите его')}
+    // Замечания не запрещают публикацию: второе нажатие проходит.
+    const bad=showLint().filter(x=>x.bad).map(x=>x.t).join();
+    if(bad&&bad!==lintOk){lintOk=bad;$('c-lint').scrollIntoView({block:'center'});return toast('Посмотрите замечания к заданию. Если всё верно, нажмите кнопку ещё раз')}
     busy(go,true,form.id?'Сохраняем…':'Публикуем…');
     try{
       if(!S.user.approved)throw new Error('not approved');
@@ -1518,7 +1734,10 @@ document.addEventListener('submit',async e=>{
   }
 });
 
-$('c-crit').addEventListener('input',()=>{const a=critList();$('c-checks').innerHTML=critHtml(a.map(c=>esc(c)));$('c-checks-w').hidden=!a.length});
+$('c-crit').addEventListener('input',critShow);
+$('c-form').addEventListener('input',()=>{clearTimeout(lintT);lintT=setTimeout(showLint,500)});
+$('c-dir').addEventListener('change',ownHints);
+$('c-lint').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b)$(b.dataset.lf).focus()});
 $('c-nomat').addEventListener('change',()=>{$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked});
 setMats(null);
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
@@ -1654,5 +1873,6 @@ sync(true).then(()=>{if(fromMail&&S.user)mailConfirmed()});
 })();
 
 </script>
+<script src="glass.js"></script>
 </body>
 </html>

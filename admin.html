@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="glass.css">
 <style>
 :root{color-scheme:dark;--bg:#0f121c;--s1:#161b28;--s2:#1e2433;--line:#2a3242;--ink:#f3f4f8;--mut:#9ba3b4;--accent-student:#2dd4aa;--accent-business:#f2c14e;--danger:#fc4830;--on-accent:#0b0e16;--accent-student-soft:rgba(45,212,170,.14);--accent-business-soft:rgba(242,193,78,.14);--accent-student-text:#2dd4aa;--accent-business-text:#f2c14e;--danger-text:#ff7a63;--navbg:rgba(15,18,28,.86)}
 :root.light{color-scheme:light;--bg:#f7f5f0;--s1:#fff;--s2:#f1eee7;--line:#e2ddd2;--ink:#141823;--mut:#5b6170;--accent-student-soft:rgba(45,212,170,.18);--accent-business-soft:rgba(242,193,78,.22);--accent-student-text:#0c6e54;--accent-business-text:#875800;--danger-text:#b8321b;--navbg:rgba(247,245,240,.88)}
@@ -36,10 +37,10 @@ h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
 .btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--accent-student-text);outline-offset:2px}
 main{padding-block:24px 60px}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:0;background:var(--s1);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);box-shadow:none}
-.tabs b{font-weight:600;color:var(--mut);margin-left:4px}.tabs button[aria-selected=true] b{color:inherit;opacity:.7}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:99px;border:1.5px solid var(--line);background:var(--s1);width:max-content;max-width:100%}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:0;background:none;color:var(--mut);font:600 15px Inter,sans-serif;cursor:pointer;transition:color .2s}
+.tabs button:hover,.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs b{font-weight:600;color:var(--mut);margin-left:4px}
 .bar{display:flex;gap:10px;align-items:center;margin:16px 0;flex-wrap:wrap}
 input,select{font:16px Inter,sans-serif;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--s1);color:var(--ink)}
 input:focus,select:focus{border-color:var(--accent-student-text);outline:none}
@@ -275,5 +276,6 @@ $('reload').onclick=load;
 start();
 }
 </script>
+<script src="glass.js"></script>
 </body>
 </html>

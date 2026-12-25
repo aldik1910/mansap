@@ -46,6 +46,7 @@ startup/
 ├── 404.html                   # «Такой страницы нет» (GitHub Pages показывает её для неизвестных адресов)
 ├── robots.txt, sitemap.xml    # для поисковиков (см. примечание ниже)
 ├── manifest.webmanifest       # название, иконки и цвет для установки сайта на телефон
+├── glass.js, glass.css        # «стеклянный» бегунок вкладок (liquid glass), общий для сайта и админки
 ├── img/                       # favicon.svg, favicon-32.png, apple-touch-icon.png, og.png (превью для соцсетей)
 │   └── icons.svg              # спрайт иконок Lucide (ISC): <svg class="i"><use href="img/icons.svg#имя"/></svg>
 ├── supabase/
@@ -56,10 +57,10 @@ startup/
 │   ├── scripts/
 │   │   ├── check-winners.sql       # задания с несколькими победителями (только чтение), перед миграцией 2026-12-22
 │   │   └── cleanup-test-data.sql   # разовая очистка тестовых данных: сначала показ, удаление закомментировано
-│   ├── migrations/            # изменения базы по датам: auto-approve, own-tasks, org-tools, files-telegram, winner-closes, fair-interests
+│   ├── migrations/            # изменения базы по датам: auto-approve, own-tasks, org-tools, files-telegram, winner-closes, fair-interests, directions-survey-ai
 │   └── rollback/              # откат org-tools без удаления данных
 ├── google/
-│   └── apps-script.gs         # скрипт писем (вставляется в Apps Script)
+│   └── apps-script.gs         # скрипт писем и проверки с ИИ (вставляется в Apps Script)
 ├── design-system/mansap/      # роли цветов, контраст, иконки, движение: MASTER.md, tokens.json, palette.css
 ├── docs/
 │   └── supabase.md            # пошаговая настройка Supabase, писем и админки
@@ -97,6 +98,10 @@ startup/
 |---|---|
 | Ключи Supabase и адрес писем | `SB_URL`, `SB_KEY`, `MAIL_URL` |
 | 6 шаблонов заданий с чек-листами | `TPL`: `smm`, `logo`, `site`, `table`, `text`, `photo` |
+| 21 направление в трёх группах | `DG` (иконка, цвет, название); примеры и слова для узнавания в `OWN`. В базе тот же список: `public.dirs()`, менять вместе |
+| Опрос студента по шагам | `askInterests`, `SURVEY`; `fit(t)` поднимает подходящие задания в «Для вас» |
+| Проверка задания | `lint()` на сайте без интернета и ключей: набор букв, дубль, направление, готовый шаблон; `aiCheck()` спрашивает ИИ через скрипт Google. Обе только советуют |
+| Вкладки | `glass.js` сам находит `.links`, `.filters`, `.seg`, `.rank`, `.tabs` и двигает бегунок к активной |
 | Своё задание организации | `tpl = 'own'`, поля `dir`, `res`, `criteria`; `tplOf(t)` отдаёт описание любого задания с уже экранированным текстом |
 | Подтверждение почты | `checkMail()`, `mailAgain()`, `mailConfirmed()` |
 | Примеры заданий для пустой ленты | `EXAMPLES`; по ним нельзя сдать решение |
@@ -151,6 +156,8 @@ startup/
 | `public.submissions` | решения студентов и оценки | `task_id`, `student_id`, `kind` (`link`/`text`), `content`, `checks`, `score`, `feedback`, `winner` (один на задание), `reward` (`waiting` → `given` → `received`) |
 | `public.reward_claims` | обращения «Награду не получил» (`kind = reward`) и «Мою работу используют» (`kind = use`) | `submission_id`, `kind`, `comment`, `resolved_at`; видят сам студент и админ |
 | `private.contacts` | Telegram или телефон, согласие студента | недоступно с сайта, только через функции |
+| `private.prefs` | ответы опроса: цель, опыт, время | недоступно с сайта, свои отдаёт `my_prefs()`; компании не видят |
+| `private.ai_usage` | сколько проверок с ИИ за день | недоступно с сайта |
 | `private.settings` | служебное: `notify_secret`, `admin_email` | недоступно с сайта |
 | `private.admins` | кто администратор | `user_id` |
 
@@ -189,7 +196,9 @@ startup/
 | `choose_winner(id)`, `reward_given(id)`, `reward_received(id)`, `reward_missing(id, text)` | победитель и статус награды |
 | `decide_by(task)`, `org_overdue()`, `finish_without_winner(id, text)` | срок итога, просрочен ли он, завершение без победителя |
 | `use_claim(id, text)` | студент сообщает, что его работу используют без победы и награды |
-| `save_interests(list)` | интересы студента |
+| `save_interests(list)`, `save_survey(list, goal, level, pace)`, `my_prefs()` | интересы и ответы опроса студента |
+| `dirs()` | список направлений |
+| `ai_gate(secret)` | можно ли организации проверить задание с ИИ: 10 в день на организацию, 90 на сайт; вызывает только скрипт |
 | `guard_task()`, `guard_submission()` | триггеры: правила изменения заданий и сдачи решений |
 | `admin_review_task(id, ok, reason, seen)` | одобрить или отклонить задание; `seen` не даёт одобрить версию, которую админ не видел |
 | `admin_claims()`, `admin_claim_done(id, value)` | обращения о наградах |
@@ -226,7 +235,7 @@ startup/
 
 Поэтому через скрипт нельзя написать произвольному человеку.
 
-**Свойства скрипта:** `SUPABASE_URL`, `SUPABASE_KEY`, `NOTIFY_SECRET`. Проверить настройку можно функцией `checkSetup()` в редакторе Apps Script.
+**Свойства скрипта:** `SUPABASE_URL`, `SUPABASE_KEY`, `NOTIFY_SECRET` и по желанию `GROQ_KEY` (проверка заданий с ИИ, см. docs/supabase.md). Проверить настройку можно функцией `checkSetup()` в редакторе Apps Script.
 
 ---
 
@@ -321,5 +330,6 @@ python -m http.server 5173 --bind 127.0.0.1
 | 23.12.2026 | Ветка `theme-toggle` (от `main`, прежние цвета): переключатель темы из трёх кнопок и смена темы кругом. Синяя тема отложена в локальной ветке `blue-theme` |
 | 23.12.2026 | `presentation/mansap.html` (не в git): презентация из PDF с живыми числами, один файл, работает без интернета |
 | 25.12.2026 | Ветка `fair-interests`: итог задания за 7 дней и запрет новых заданий без него, «Никто не подошёл» с причиной, «Мои решения» и обращение «Мою работу используют», опрос по интересам и фильтр «Для вас» (миграция `2026-12-25-fair-interests.sql`, в рабочей базе выполнена 25.12.2026) |
+| 25.12.2026 | Ветка `glass-tabs-ai`: стеклянный бегунок во всех вкладках, 21 направление вместо 6, опрос из 4 шагов, проверка своего задания и ИИ через Groq (миграция `2026-12-25-directions-survey-ai.sql`, новый код в Apps Script). В рабочей базе и на сайтах ещё не включено |
 
 Полная история: `git log`.

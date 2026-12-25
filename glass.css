@@ -1,0 +1,14 @@
+/* Стеклянный бегунок (liquid glass) для всех вкладок сайта. Двигает его glass.js. */
+:root{--glass-a:rgba(255,255,255,.2);--glass-b:rgba(255,255,255,.07);--glass-edge:rgba(255,255,255,.42);--glass-hi:rgba(255,255,255,.55);--glass-lo:rgba(255,255,255,.14);--glass-sh:rgba(0,0,0,.35);--glass-move:.55s cubic-bezier(.3,1.25,.5,1)}
+:root.light{--glass-a:rgba(255,255,255,.96);--glass-b:rgba(255,255,255,.6);--glass-edge:rgba(20,24,35,.5);--glass-hi:#fff;--glass-lo:rgba(20,24,35,.08);--glass-sh:rgba(20,24,35,.16)}
+.has-glass{position:relative;isolation:isolate}
+.has-glass>:not(.glass){position:relative;z-index:1}
+.glass{position:absolute;z-index:0;left:0;top:0;margin:0;padding:0;list-style:none;pointer-events:none;opacity:0;transition:transform var(--glass-move),width var(--glass-move),height var(--glass-move),opacity .2s}
+.glass.on{opacity:1}
+.glass.jump{transition:none}
+.glass::before,.tt-on::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--glass-edge);background:linear-gradient(180deg,var(--glass-a),var(--glass-b));
+  box-shadow:inset 0 1.5px 1px -.5px var(--glass-hi),inset 0 -6px 10px -6px var(--glass-lo),0 3px 8px -2px var(--glass-sh);-webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6)}
+/* цветная вкладка: стекло чуть подкрашено в цвет роли */
+.glass.tone-stu::before,.glass.tone-biz::before{background:linear-gradient(180deg,var(--glass-lo),transparent),var(--dcs);border-color:var(--dct)}
+@media(prefers-reduced-motion:reduce){.glass{transition:none}}
+@media(prefers-reduced-transparency:reduce){.glass::before,.tt-on::before{background:var(--s2);-webkit-backdrop-filter:none;backdrop-filter:none}}
