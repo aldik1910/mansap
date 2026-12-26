@@ -26,6 +26,8 @@ input{width:100%;min-height:44px;padding:10px 12px;border-radius:var(--r-sm);bor
 input::placeholder{color:var(--mut);opacity:1}
 input:hover{border-color:var(--ink)}
 input:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:1px}
+.pw{position:relative;display:block}.pw input{padding-right:104px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:36px;padding:6px 12px;border:0;border-radius:var(--r-sm);background:var(--s2);color:var(--ink);font-size:14px;font-weight:500}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .err{color:var(--danger-text);margin:0;font-size:14px}
 .ok{color:var(--accent-student-text);margin:0;font-size:14px}
@@ -47,7 +49,7 @@ input:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);out
 
   <form class="card" id="set" hidden>
     <h1>Новый пароль</h1>
-    <label>Новый пароль<input id="s-pass" type="password" autocomplete="new-password" minlength="8" required placeholder="Не меньше 8 символов"></label>
+    <label>Новый пароль<span class="pw"><input id="s-pass" type="password" autocomplete="new-password" minlength="8" required placeholder="Не меньше 8 символов"><button type="button" id="s-eye" aria-controls="s-pass" aria-pressed="false" aria-label="Показать пароль">Показать</button></span></label>
     <label>Повторите пароль<input id="s-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
     <p class="err" id="s-err" role="alert" hidden></p>
     <button class="btn" type="submit" id="s-go">Сохранить пароль</button>
@@ -82,6 +84,7 @@ $('ask').onsubmit=async e=>{
   if(error)return show('a-err',/rate|seconds/i.test(error.message)?'Слишком часто. Подождите минуту и попробуйте снова.':'Не получилось отправить. Попробуйте позже.');
   show('a-ok',L`Если такой аккаунт есть, письмо уже в пути на ${email}. Проверьте «Спам», если его нет во входящих.`);
 };
+$('s-eye').onclick=e=>{const b=e.currentTarget,on=$('s-pass').type==='password';$('s-pass').type=$('s-pass2').type=on?'text':'password';b.textContent=on?L('Скрыть'):L('Показать');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?L('Скрыть пароль'):L('Показать пароль'));$('s-pass').focus()};
 $('set').onsubmit=async e=>{
   e.preventDefault();$('s-err').hidden=true;
   const p=$('s-pass').value;

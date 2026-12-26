@@ -28,6 +28,7 @@ main{flex:1;display:grid;place-items:center;padding-block:48px}
 .code span{color:var(--accent-business-text)}
 .card h1{font-size:clamp(26px,5vw,34px);line-height:1.15}
 .card p{color:var(--mut);font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .lng{margin-left:auto}
 </style>
 </head>
@@ -39,13 +40,13 @@ main{flex:1;display:grid;place-items:center;padding-block:48px}
     <div class="code" aria-hidden="true">4<span>0</span>4</div>
     <h1>Такой страницы нет</h1>
     <p>Возможно, ссылка устарела или в адресе опечатка. Задания и портфолио ждут на главной.</p>
-    <a class="btn" href="./" data-root>На главную</a>
+    <div class="row"><a class="btn" href="./" data-root>На главную</a><a class="btn ghost" href="./#tasks" data-root>К заданиям</a></div>
   </div>
 </main>
 <script>if(document.documentElement.lang==="kk")document.write('<script src="'+ROOT+'kk.js"><\/script>');document.write('<script src="'+ROOT+'lang.js"><\/script>')</script>
 <script>L.page()</script>
 <script>
-document.querySelectorAll('a[data-root]').forEach(a=>{if(a.getAttribute('href')==='./')a.href=ROOT});
+document.querySelectorAll('a[data-root]').forEach(a=>{const h=a.getAttribute('href');if(h.startsWith('./'))a.href=ROOT+h.slice(2)});
 document.querySelector('.skip').onclick=e=>{e.preventDefault();document.getElementById('main').focus()};
 </script>
 </body>
