@@ -148,7 +148,6 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;margin:0
 .checks+.note{font-weight:500}
 .cab{display:grid;gap:16px}
 .cabt{display:grid;gap:16px}
-.cabt .big{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.03em}
 .sub{background:var(--s2);border-radius:var(--r-md);padding:16px;display:grid;gap:12px}
 .filel{display:inline-flex;align-items:center;gap:8px;min-height:44px}.filel .i{flex:none}
 input[type=file]{width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--s1);cursor:pointer}

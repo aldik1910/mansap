@@ -1,0 +1,204 @@
+/* =====================================================================
+   Кабинет компании (#cabinet/<вкладка>) и страница оценки (#review/<id>).
+   Только переменные из tokens.css и компоненты components.css.
+   Подключается после create.css и до app.css: где app.css задаёт то же самое,
+   здесь селекторы длиннее. Кабинет студента этих правил не использует.
+   ===================================================================== */
+
+/* ===== Кабинет компании: общее ===== */
+#cab[data-role=company]{gap:24px}
+#cab[data-role=company] .stats,#cab[data-role=company] .share{margin:0}
+.cb-sec{display:grid;gap:16px}
+.cb-sec>.ph{margin:0}
+.cb-list{display:grid;gap:12px}
+
+/* «Требует действия»: строки-уведомления, действие справа (на телефоне под текстом) */
+.cb-todo{display:grid;gap:8px}
+.cb-todo .notice{flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px}
+.cb-todo .notice>div{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.cb-todo .notice>.btn{margin-left:auto;min-height:44px}
+.cb-todo .notice .i{align-self:flex-start;margin-top:2px}
+
+/* ===== Задание: карточка с названием, статусом и действиями ===== */
+.cb-task{display:grid;gap:14px;padding:clamp(16px,2.4vw,24px)}
+.cb-th{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+.cb-tt{flex:1 1 220px;min-width:0;display:grid;gap:4px}
+.cb-tt h3{font-size:18px;overflow-wrap:anywhere}
+.cb-meta{font-size:14px;color:var(--mut)}
+.cb-th>.pill{flex:none;max-width:100%;white-space:normal}
+.cb-hint{font-size:14px;color:var(--mut)}
+.cb-win{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-weight:500;overflow-wrap:anywhere}
+.cb-win .i{color:var(--accent-business-text)}
+.cb-ta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cb-ta .btn.sm,.rv-ta .btn.sm{min-height:44px}
+.cb-task .notice{overflow-wrap:anywhere}
+
+/* материалы под спойлером */
+.cb-mat summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.cb-mat summary::-webkit-details-marker{display:none}
+.cb-mat summary .i,.cb-more>summary .i{transition:transform .15s var(--ease)}
+.cb-mat[open] summary .i,.cb-more[open]>summary .i{transform:rotate(180deg)}
+.cb-mat .matl{margin-top:0}
+
+/* «Ещё»: остальные действия с заданием */
+.cb-more{position:relative}
+.cb-more>summary{list-style:none;cursor:pointer;min-height:44px}
+.cb-more>summary::-webkit-details-marker{display:none}
+.cb-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:5;display:grid;gap:2px;min-width:260px;max-width:min(360px,calc(100vw - 32px));padding:6px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--s1);box-shadow:var(--shadow)}
+.cb-menu .btn{justify-content:flex-start;width:100%;min-height:44px;border-color:transparent;background:none;color:var(--ink);white-space:normal;text-align:left}
+.cb-menu .btn:hover{background:var(--s2)}
+.cb-menu [data-act=del]{color:var(--danger-text)}
+.cb-menu .hint{padding:8px 12px 6px;font-size:13px;color:var(--mut)}
+
+/* ===== Решения: строки таблицы ведут на страницу оценки ===== */
+#cab .filters{margin-bottom:16px}
+.cb-sr{color:inherit;text-decoration:none}
+.cb-sr:focus-visible{outline-offset:-3px}
+.cb-sr b{overflow-wrap:anywhere}
+.cb-sc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cb-sr .score{font-size:18px}
+
+/* ===== Отзывы студентам ===== */
+.cb-rev{display:grid;gap:10px;padding:clamp(16px,2.4vw,24px)}
+.cb-rh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.cb-rh b{overflow-wrap:anywhere}
+.cb-rev .quote{overflow-wrap:anywhere}
+
+/* ===== Студенты: список слева, портфолио справа; на телефоне список рядом чипов ===== */
+#cab-pf[data-role=company] .pf{grid-template-columns:260px minmax(0,1fr);gap:24px}
+#cab-pf[data-role=company] #pf-list{order:-1;position:sticky;top:84px}
+@media(max-width:900px){
+  #cab-pf[data-role=company] .pf{grid-template-columns:minmax(0,1fr)}
+  #cab-pf[data-role=company] #pf-list{position:static}
+  #cab-pf[data-role=company] .rank{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  #cab-pf[data-role=company] .rank li{flex:none}
+}
+
+/* ===== Страница оценки: шапка ===== */
+#v-review .back{margin-top:12px}
+.rv-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 24px;padding-block:8px 12px}
+#v-review h1{flex:1 1 360px;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rv-ta{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:min(100%,380px)}
+.rv-ta .hint{flex:1 1 100%;max-width:34ch;margin-left:auto;font-size:13px;color:var(--mut);text-align:right}
+.rv-ta .cb-menu{left:auto;right:0}
+.rv-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;font-size:15px;color:var(--mut)}
+.rv-sum .pill{flex:none;max-width:100%;white-space:normal}
+.rv-notes{display:grid;gap:12px}
+.rv-notes:not(:empty){margin-bottom:16px}
+.rv-notes .notice{overflow-wrap:anywhere}
+
+/* ===== Две колонки: список решений и выбранное решение ===== */
+.rv-cols{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:24px}
+.rv-list{position:sticky;top:84px;display:grid;gap:12px;max-height:calc(100vh - 100px);overflow-y:auto}
+.rv-list:empty{display:none}
+.rv-lh{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.3}
+.rv-lh .cnt{font-size:13px;font-weight:500;color:var(--mut)}
+.rv-ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.rv-ul li+li{border-top:1px solid var(--line)}
+.rv-it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;background:none;color:var(--ink);text-align:left;transition:background-color .15s var(--ease)}
+.rv-it:hover{background:var(--s2)}
+.rv-it:focus-visible{outline-offset:-3px}
+.rv-it[aria-current=true]{background:var(--s2);box-shadow:inset 3px 0 0 var(--accent-student-text)}
+.rv-it[aria-current=true] .rv-in b{color:var(--accent-student-text)}
+.rv-it .ava,.rv-who .ava{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600}
+.rv-it .ava{grid-row:1/3}
+.rv-in{display:grid;gap:2px;min-width:0}
+.rv-in b{overflow-wrap:anywhere;font-weight:600}
+.rv-in small{font-size:13px;color:var(--mut)}
+.rv-is{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rv-sc{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* выбранное решение */
+.rv-card{display:grid;gap:24px;padding:clamp(16px,3vw,28px);min-width:0}
+.rv-sh{display:grid;gap:10px}
+.rv-who{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.rv-who .ava{width:44px;height:44px;font-size:15px}
+.rv-who>div{flex:1 1 200px;min-width:0}
+.rv-who h2{font-size:22px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.rv-con{overflow-wrap:anywhere}
+.rv-con a{display:inline-flex;align-items:center;min-height:44px}
+.rv-sec{display:grid;gap:10px;min-width:0}
+.rv-sec h3{font-size:16px}
+.rv-sec .content{padding:14px;border-radius:var(--r-sm);background:var(--s2);overflow-wrap:anywhere;white-space:pre-wrap}
+.rv-sec .content a{overflow-wrap:anywhere}
+.rv-sec .quote{overflow-wrap:anywhere}
+
+/* форма оценки */
+.rv-form{display:grid;gap:20px}
+.rv-fs{display:grid;gap:10px;min-width:0;margin:0;padding:0;border:0}
+.rv-fs legend{margin-bottom:8px;padding:0;font-size:16px;font-weight:600}
+.rv-ck{display:grid;gap:8px}
+.rv-ck .check{min-height:48px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--s1);transition:background-color .15s var(--ease)}
+.rv-ck .check:hover{border-color:var(--ink)}
+.rv-ck .check:has(:checked){background:var(--accent-student-soft);border-color:var(--accent-student-text)}
+.rv-ck .check:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.rv-ck .check span{overflow-wrap:anywhere}
+.rv-form .live{border-radius:var(--r-md)}
+.rv-form .field{min-width:0}
+.rv-form .field>label{font-size:15px}
+.rv-form textarea[aria-invalid=true]{border-color:var(--danger-text);box-shadow:inset 0 0 0 1px var(--danger-text)}
+.rv-form .notice{overflow-wrap:anywhere}
+.rv-fa{display:flex;flex-wrap:wrap;gap:8px 12px}
+.rv-fa .btn{min-width:160px}
+
+/* оценка сохранена: число, звёзды и что выполнено */
+.rv-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.rv-ckr{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.rv-ckr li{display:flex;align-items:flex-start;gap:10px;color:var(--mut)}
+.rv-ckr li .i{margin-top:3px;color:var(--mut)}
+.rv-ckr li.met{color:var(--ink)}
+.rv-ckr li.met .i{color:var(--accent-student-text)}
+.rv-ckr li>span{overflow-wrap:anywhere}
+
+/* награда после выбора победителя */
+.rv-aw{display:grid;gap:14px;padding:16px;border:1px solid var(--accent-business-text);border-radius:var(--r-md);background:var(--s1)}
+.rv-aw h3{font-size:18px;overflow-wrap:anywhere}
+.rv-aw p[data-wc]{overflow-wrap:anywhere}
+.rv-aw .hint{font-size:13px;color:var(--mut)}
+.stepper.rv-steps li:not([aria-current=step]) span,.rv-steps li span{display:inline-flex;align-items:center;gap:6px}
+
+/* окно «Оценка не сохранена»: кнопки друг под другом, «Остаться» самая безопасная */
+.rv-dlg{display:grid;gap:8px}
+.rv-dlg .btn{width:100%;white-space:normal}
+
+/* ===== До 1100px: список и решение отдельными экранами, внизу полоса действия ===== */
+@media(max-width:1100px){
+  .rv-cols{grid-template-columns:minmax(0,1fr)}
+  .rv-list{position:static;max-height:none;overflow:visible}
+  .rv-it{min-height:72px}
+  #rv-main,.rv-list,.rv-top,#rv-head{max-width:760px}
+  #v-review[data-scr=list] #rv-main{display:none}
+  #v-review[data-scr=item] :is(#rv-list,#rv-head,#rv-act){display:none}
+  .rv-tolist{justify-self:start;margin-left:-12px}
+  .rv-ta{justify-content:flex-start}
+  .rv-ta .cb-menu{left:0;right:auto}
+  /* «Сохранить оценку» уже в полосе; кнопка формы нужна, только когда полосу скрыла клавиатура */
+  body:not(.kb):has(#rv-abar) .rv-go{display:none}
+  #rv-abar .btn{min-height:44px;white-space:normal;line-height:1.2}
+  /* при фокусе поле не прячется под нижнюю полосу, ошибка под ним тоже видна */
+  .rv-form :is(textarea,input){scroll-margin-block:96px 200px}
+  .rv-ab{display:flex;flex:none;align-items:center;gap:6px}
+  .rv-ab b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .rv-ab small{font-size:14px;color:var(--mut)}
+  .rv-ab .stars .i{width:16px;height:16px}
+}
+@media(max-width:760px){
+  .cb-more{flex:1 1 100%}
+  .cb-more>summary{width:100%}
+  .cb-menu{position:static;max-width:none;margin-top:8px;box-shadow:none}
+  .cb-todo .notice>.btn{flex:1 1 100%}
+  .cb-ta>.btn{flex:1 1 auto}
+  .rv-fa .btn{flex:1 1 100%}
+  .cb-sr{grid-template-columns:minmax(0,1fr) auto}
+  .cb-sr .act{grid-column:1/-1}
+  .cb-sr .act .btn{width:100%}
+}
+@media(max-width:380px){.rv-ab .stars{display:none}}
+
+/* три числа на телефоне в один ряд */
+@media(max-width:560px){
+  #cab .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #cab .stat{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:12px}
+  #cab .stat .k{line-height:1.3}
+  #cab .stat .v{font-size:24px}
+}

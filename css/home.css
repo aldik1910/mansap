@@ -210,17 +210,17 @@
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(32px,6vw,96px);align-items:start}
 .faq aside{position:sticky;top:96px;display:grid;gap:14px;justify-items:start}
 .faq aside p{color:var(--mut);font-size:15px}
-details{border-top:1px solid var(--line)}
-details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600;font-size:18px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding-block:20px}
-summary::-webkit-details-marker{display:none}
-summary .i{flex:none;color:var(--accent-student-text);transition:transform .2s var(--ease)}
-summary:focus-visible{outline-offset:-2px;border-radius:var(--r-sm)}
-details[open] summary .i{transform:rotate(45deg)}
-details .ans{padding-bottom:22px}
-details .ans p{color:var(--mut);max-width:60em;font-size:16px}
-.motion details .ans{transition:opacity .2s var(--ease),transform .2s var(--ease)}
-.motion details .ans.hide{opacity:0;transform:translateY(-6px)}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:600;font-size:18px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding-block:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .i{flex:none;color:var(--accent-student-text);transition:transform .2s var(--ease)}
+.faq summary:focus-visible{outline-offset:-2px;border-radius:var(--r-sm)}
+.faq details[open] summary .i{transform:rotate(45deg)}
+.faq details .ans{padding-bottom:22px}
+.faq details .ans p{color:var(--mut);max-width:60em;font-size:16px}
+.motion .faq details .ans{transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.motion .faq details .ans.hide{opacity:0;transform:translateY(-6px)}
 @media(max-width:900px){.faq{grid-template-columns:1fr}.faq aside{position:static}}
 
 /* ===== 11. Призыв ===== */

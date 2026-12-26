@@ -4,19 +4,7 @@ document.addEventListener('submit',async e=>{
   else if(f.id==='login-form')doAuth(f);
   else if(f.id==='ask-form')runAsk(f);
   else if(f.id==='c-form')cwPublish(); // шаги, проверки и отправка: create.js
-  else if(f.dataset.eval){
-    const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tplOf(t);
-    const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim();
-    const go=f.querySelector('[type=submit]');busy(go,true,L('Сохраняем…'));
-    try{
-      if(!txt)throw new Error('bad data');
-      const r=await q(sb.from('submissions').update({checks:c,feedback:txt}).eq('id',s.id).select('id'),'eval');
-      if(!r.length)throw new Error('not allowed');
-      notify('evaluated',s.id);
-      reeval=null;f.removeAttribute('data-dirty');await sync(true);
-      toast(L`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#cabinet/students" data-pf="${esc(s.stId)}">Открыть</a>`);
-    }catch(err){toast(errText(err));busy(go,false)}
-  }
+  else if(f.dataset.eval)saveEval(f); // оценка: cabinet.js, там же защита от двойного нажатия
 });
 
 $('c-crit').addEventListener('input',critShow);

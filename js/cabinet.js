@@ -12,19 +12,23 @@ const taskLine=(t,ss)=>(t.out==='none'?L('Завершено без победи
 
 function renderCabinet(){
   const u=S.user,co=u.role==='company',tab=route().tab,n=need();
-  $('cab-sub').textContent=co?L('Ваши задания, присланные решения и отзывы студентам.'):L('Ваши решения, награда, портфолио и отзывы компаний.');
+  $('cab-sub').textContent=co?u.name+' · '+L('Организация'):L('Ваши решения, награда, портфолио и отзывы компаний.');
+  const pf=co?tab==='students':tab==='portfolio',pan=pf?'cab-pf':'cab';
   $('cab-tabs').innerHTML=TABS[u.role].map(k=>{
     const on=k===tab,c=co?(k==='inbox'?n.inbox:k==='tasks'?n.late:0):(k==='tasks'?n.tasks:0),nm=TAB_NAME[u.role][k];
     const sv=!co&&k==='saved'&&fav.count()?`<span class="cnt">${fav.count()}</span>`:'';
-    return `<a role="tab" id="tab-${k}" href="#cabinet/${k}" aria-selected="${on}"${on?' aria-current="page"':''}${needL(nm,c)}>${nm}${bdg(c)}${sv}</a>`;
+    return `<a role="tab" id="tab-${k}" href="#cabinet/${k}" aria-selected="${on}" aria-controls="${pan}" tabindex="${on?0:-1}"${on?' aria-current="page"':''}${needL(nm,c)}>${nm}${bdg(c)}${sv}</a>`;
   }).join('');
-  const pf=co?tab==='students':tab==='portfolio';
   $('cab').hidden=pf;$('cab-pf').hidden=!pf;
-  if(pf){hostPf($('cab-pf'));$('cab').dataset.tab='';renderPortfolio();return}
-  $('cab').setAttribute('aria-labelledby','tab-'+tab);
+  $('cab-pf').dataset.role=u.role;
+  if(pf){hostPf($('cab-pf'));$('cab-pf').setAttribute('role','tabpanel');$('cab-pf').setAttribute('aria-labelledby','tab-'+tab);$('cab').dataset.tab='';renderPortfolio();return}
+  $('cab-pf').removeAttribute('role');
+  $('cab').setAttribute('aria-labelledby','tab-'+tab);$('cab').dataset.role=u.role;
   // начатая оценка командной роли в этой вкладке не должна пропасть
   if($('cab').dataset.tab===tab&&dirtyIn($('cab')))return;
-  $('cab').innerHTML=(co?CO:ST)[tab]();$('cab').dataset.tab=tab;
+  const html=(co?CO:ST)[tab]();
+  if(co)put($('cab'),html);else $('cab').innerHTML=html;
+  $('cab').dataset.tab=tab;
   fillContacts();
 }
 
@@ -95,88 +99,282 @@ const profileBox=()=>{
 };
 
 // ---------- компания ----------
-// Карточка задания: шапка, итог, действия, ссылка на оценку.
-function taskPanel(t,extra=''){
-  const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved',un=ss.filter(s=>!s.ev).length;
-  return `<div class="panel cabt tone-${DIR[T.dir].c}">
-    <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${taskLine(t,ss)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?L('На проверке'):L('Отклонено')}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,L('решение'),L('решения'),L('решений'))}</span></span></div>
-    ${outcomeNote(t)}${t.rev==='rejected'?L`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
-    ${t.mat?.length?L`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
-    ${taskActs(t,ss.length)}${extra}
-    ${ss.length?`<div class="row"><a class="btn sm${un?'':' ghost'}" href="#review/${esc(t.id)}">${ic('list-checks','s16')}${un?L`Оценить решения: ${un}`:L('Открыть решения')}</a></div>`:t.rev==='pending'?empty('clock',L('Проверяем задание'),L('Студенты его пока не видят. Когда проверим, пришлём письмо.')):t.rev==='rejected'?'':t.closed?empty('inbox',L('Решений нет'),L('Приём завершён. Задание можно повторить с новым сроком.')):empty('clock',L('Решений пока нет'),L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+L('Разместить ещё задание</a>'))}
-  </div>`;
+// Статус задания глазами компании: словарь PAGE_STRUCTURE §0, всегда значок и слово.
+function coStatus(t){
+  const P=(l,i,c)=>({l,i,c:c||''}),n=subsOf(t.id).length;
+  if(t.rev==='pending')return P(L('На проверке'),'clock','tone-biz');
+  if(t.rev==='rejected')return P(L('Отклонено'),'x','danger');
+  if(t.out==='none')return P(t.proj?L('Работа не подошла'):L('Завершено без победителя'),'flag');
+  if(t.out==='winner')return t.proj?P(L('Принято'),'check','tone-stu'):P(L('Завершено, победитель выбран'),'trophy');
+  if(t.closed&&n&&t.by)return P(L('Подведите итог до ')+fdate(t.by),'triangle-alert',late(t)?'danger':'tone-biz');
+  if(t.shut)return P(L('Приём закрыт'),'x');
+  if(t.closed)return P(L('Срок прошёл ')+fdate(t.dl),'triangle-alert');
+  return P(L('Приём до ')+fdate(t.dl),'clock','tone-stu');
+}
+const nb=(tone,icon,html)=>`<div class="notice ${tone}" role="status">${ic(icon)}<div>${html}</div></div>`;
+const sr2=k=>`<h2 class="sr">${TAB_NAME.company[k]}</h2>`;
+// Что компании осталось сделать с итогом: то же, что говорил outcomeNote, но в виде уведомления.
+function rvNote(t){
+  if(t.rev!=='approved')return '';
+  if(t.out==='none')return nb('','flag',`<b>${t.proj?L('Работа не подошла'):L('Никто не подошёл')}</b><p>${esc(t.outNote)}</p>`);
+  if(t.out||!t.by||!t.n)return '';
+  if(late(t))return nb('biz','triangle-alert',`<b>${L`Подведите итог: срок был до ${fdate(t.by)}`}</b><p>${t.proj?L('Примите работу или нажмите «Работа не подошла».'):L('Выберите победителя или нажмите «Никто не подошёл».')} ${L('Пока итога нет, новые задания размещать нельзя.')}</p>`);
+  if(t.proj)return nb('biz','clock',L`Оцените работу, затем примите её или объясните, что не подошло. Срок до ${fdate(t.by)}.`);
+  return t.closed?nb('biz','clock',L`Выберите победителя или отметьте «Никто не подошёл» до ${fdate(t.by)}. Студенты ждут ответа.`):'';
+}
+// Задание без решений, на проверке или отклонено: что с ним происходит.
+function coWait(t,n){
+  if(t.rev==='pending')return nb('biz','clock',`<b>${L('Проверяем задание')}</b><p>${L('Студенты его пока не видят. Когда проверим, пришлём письмо.')}</p>`);
+  if(t.rev==='rejected')return nb('err','x',`<b>${L('Почему отклонено')}</b><p>${esc(t.note)}</p><p>${L('Исправьте задание, и оно снова уйдёт на проверку.')}</p>`);
+  if(n||t.out)return '';
+  return `<p class="cb-hint">${t.closed?L('Приём завершён. Задание можно повторить с новым сроком.'):L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.'}</p>`;
+}
+const coMats=t=>t.mat?.length?`<details class="cb-mat"><summary>${L('Материалы')}: ${t.mat.length}${ic('chevron-down','s16')}</summary>${matList(t.mat)}</details>`:'';
+// Меню «Ещё»: остальные действия с заданием (details: кнопка, Esc и клик снаружи закрывают).
+function coMore(t,n,parts){
+  if(!parts.length)return '';
+  return `<details class="cb-more"><summary class="btn sm ghost">${L('Ещё')}${ic('chevron-down','s16')}<span class="sr">: ${esc(plainText(tplOf(t).title))}</span></summary><div class="cb-menu">${parts.map(x=>x[1]).join('')}${n&&!t.shut?`<p class="hint">${L('Уже есть решения, поэтому условия, чек-лист и награду менять нельзя.')}</p>`:''}</div></details>`;
+}
+// Карточка задания: название, статус, числа, что делать дальше; редкие действия в «Ещё».
+function coCard(t,x=''){
+  const T=tplOf(t),ss=subsOf(t.id),n=ss.length,un=ss.filter(s=>!s.ev).length,ok=t.rev==='approved',parts=taskParts(t,n);
+  const rv=n?`<a class="btn sm${un?'':' ghost'}" href="#review/${esc(t.id)}">${ic('list-checks','s16')}${un?L`Оценить решения: ${un}`:L('Открыть решения')}</a>`:'';
+  const first=!rv&&parts.length?parts[0][1]:'',rest=parts.slice(first?1:0);
+  const meta=[ok?n+' '+plural(n,L('решение'),L('решения'),L('решений')):'',L`Награда: ${rwText(t)}`].filter(Boolean).join(' · ');
+  return `<article class="card cb-task tone-${DIR[T.dir].c}" data-t="${esc(t.id)}">
+    <div class="cb-th"><span class="tile">${ic(DIR[T.dir].i)}</span><div class="cb-tt"><h3>${T.title}</h3><p class="cb-meta">${meta}</p></div>${taskPill(coStatus(t))}</div>
+    ${rvNote(t)}${coWait(t,n)}${x}${coMats(t)}
+    <div class="cb-ta">${rv}${first}${coMore(t,n,rest)}</div></article>`;
+}
+function taskParts(t,n){
+  const ok=t.rev==='approved',a=[];
+  if(!t.shut){
+    a.push([n?'mats':'edit',n?actBtn('mats',t.id,L('Дополнить материалы'),'plus'):actBtn('edit',t.id,L('Изменить'),'pencil-line')]);
+    if(ok&&!late(t))a.push(['extend',actBtn('extend',t.id,L('Продлить срок'),'calendar')]);
+    if(ok)a.push(['close',actBtn('close',t.id,L('Закрыть приём'),'x')]);
+  }
+  if(ok&&n&&t.by&&!t.out)a.push(['nowin',actBtn('nowin',t.id,t.proj?L('Работа не подошла'):L('Никто не подошёл'),'flag')]);
+  if(ok)a.push(['repeat',actBtn('repeat',t.id,L('Повторить'),'copy')]);
+  if(!n)a.push(['del',actBtn('del',t.id,L('Удалить'))]);
+  return a;
 }
 const coMine=()=>S.tasks.filter(t=>t.coId===S.user.id&&!t.proj).slice().reverse().sort((a,b)=>late(b)-late(a));
 const coDone=t=>t.rev==='approved'&&(!!t.out||t.closed&&!subsOf(t.id).length);
 const coSubs=()=>S.subs.map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(x=>x.t&&x.t.coId===S.user.id).reverse();
 const noTasks=()=>empty('layout-template',L('Заданий пока нет'),L('Возьмите шаблон и поменяйте пару строк о бизнесе или создайте задание с чистого листа.'),'<a class="btn biz" href="#create">'+ic('layout-template')+L('Создать задание</a>'));
+// Значок решения глазами компании: «Не оценено», «Оценено», «Победитель» (у роли команды «Принято»).
+const subPill=(s,t)=>!s.ev?`<span class="pill tone-biz">${ic('clock','s16')}${L('Не оценено')}</span>`
+  :s.ev.win?(t.proj?`<span class="pill tone-stu">${ic('check','s16')}${L('Принято')}</span>`:`<span class="pill tone-biz">${ic('trophy','s16')}${L('Победитель')}</span>`)
+  :`<span class="pill tone-stu">${ic('check','s16')}${L('Оценено')}</span>`;
+let coF='all'; // фильтр вкладки «Решения»: all, new, done
 const CO={
   // «Требует действия»: письмо submitted ведёт сюда, кнопки идут на #review/<id>
   overview(){
     if(!loaded)return waiting();
     const mine=coMine(),ok=mine.filter(t=>t.rev==='approved'),un=t=>subsOf(t.id).filter(s=>!s.ev).length,tm=team?.cabinet()||'';
-    if(!mine.length&&!tm)return contactPanel()+noTasks();
+    if(!mine.length&&!tm)return noTasks()+contactPanel();
+    const go=id=>`<a class="btn sm" href="#review/${esc(id)}">`;
     const todo=[
-      ...ok.filter(late).map(t=>notice('biz','triangle-alert',L`Подведите итог: срок был до ${fdate(t.by)}`,tplOf(t).title,`<a class="btn sm" href="#review/${esc(t.id)}">${L('Подвести итог')}</a>`)),
-      ...ok.filter(t=>!t.out&&!late(t)&&un(t)).map(t=>notice('stu','list-checks',L`Ждут оценки: ${un(t)}`,tplOf(t).title,`<a class="btn sm" href="#review/${esc(t.id)}">${L('Оценить')}</a>`)),
+      ...ok.filter(late).map(t=>notice('biz','triangle-alert',L`Подведите итог: срок был до ${fdate(t.by)}`,tplOf(t).title,`${go(t.id)}${L('Подвести итог')}</a>`)),
+      ...ok.filter(t=>!t.out&&!late(t)&&un(t)).map(t=>notice('stu','list-checks',L`Ждут оценки: ${un(t)}`,tplOf(t).title,`${go(t.id)}${L('Оценить')}</a>`)),
+      ...ok.flatMap(t=>subsOf(t.id).filter(s=>s.ev?.win&&s.ev.rwd==='waiting').map(s=>notice('biz','banknote',L`Награда к выдаче: ${esc(s.st)}`,tplOf(t).title,actBtn('given',s.id,L('Отметить: награда выдана'),'check','biz')))),
       ...mine.filter(t=>t.rev==='rejected').map(t=>notice('err','x',L('Отклонено')+': '+tplOf(t).title,esc(t.note),actBtn('edit',t.id,L('Изменить'),'pencil-line'))),
-      ...mine.filter(t=>t.rev==='pending').map(t=>notice('biz','clock',L('На проверке')+': '+tplOf(t).title,L('Студенты его пока не видят. Когда проверим, пришлём письмо.'))),
-      ...ok.filter(t=>!t.out&&!t.closed&&!subsOf(t.id).length).slice(0,3).map(t=>notice('','clock',L('Решений пока нет')+': '+tplOf(t).title,L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.'))
+      ...mine.filter(t=>t.rev==='pending').map(t=>notice('biz','clock',L('На проверке')+': '+tplOf(t).title,L('Студенты его пока не видят. Когда проверим, пришлём письмо.')))
     ];
     const n=ok.reduce((a,t)=>a+subsOf(t.id).length,0);
-    return `<section><h2 class="ph">${L('Требует действия')}</h2><div class="cab">${todo.join('')||notice('stu','check',L('Сейчас ничего не ждёт вашего действия'),'')}<div><a class="btn biz" href="#create">${ic('plus')}${L('Разместить задание')}</a></div></div></section>`
-      +`<div class="stats">${stat(L('Активных заданий'),ok.filter(t=>!t.out&&!t.shut&&!t.closed).length)}${stat(L('Решений всего'),n)}${stat(L('Ждут оценки'),ok.filter(t=>!t.out).reduce((a,t)=>a+un(t),0))}${stat(L('Завершено'),ok.filter(t=>t.out).length)}</div>`
+    return `<section class="cb-sec" aria-labelledby="cb-h1"><h2 class="ph" id="cb-h1">${L('Требует действия')}</h2><div class="cb-todo">${todo.join('')||nb('stu','check',`<b>${L('Сейчас ничего не ждёт вашего действия')}</b>`)}</div><div><a class="btn biz" href="#create">${ic('plus')}${L('Разместить задание')}</a></div></section>`
+      +`<div class="stats">${stat(L('Активных заданий'),ok.filter(t=>!t.out&&!t.shut&&!t.closed).length)}${stat(L('Решений получено'),n)}${stat(L('Не оценено'),ok.filter(t=>!t.out).reduce((a,t)=>a+un(t),0))}</div>`
       +contactPanel();
   },
   // Активные и на проверке, командные проекты
   tasks(){
     if(!loaded)return waiting();
     const tm=team?.cabinet()||'',a=coMine().filter(t=>!coDone(t));
-    return tm||a.length?tm+a.map(t=>taskPanel(t)).join(''):noTasks();
+    return sr2('tasks')+(tm||a.length?(tm?`<div class="cb-list">${tm}</div>`:'')+`<div class="cb-list">${a.map(t=>coCard(t)).join('')}</div>`:noTasks());
   },
   // Полученные решения всех заданий: неоценённые сверху
   inbox(){
     if(!loaded)return waiting();
-    const a=coSubs().sort((x,y)=>(!!x.s.ev-!!y.s.ev)||0);
-    return a.length?`<div class="table">${a.map(({s,t})=>{const T=tplOf(t);
-      return L`<div class="trow"><div class="who"><span class="ava" aria-hidden="true">${esc(ini(s.st))}</span><div><b>${esc(s.st)}</b><br><span class="mut">${T.title}</span></div></div><div class="mut">Сдано ${fdate(s.at)}</div><div>${s.ev?scoreHtml(score(s.ev)):L('<span class="pill tone-biz">Не оценено</span>')}</div><div class="act"><a class="btn sm${s.ev?' ghost':''}" href="#review/${esc(t.id)}">${s.ev?L('Открыть'):L('Оценить')}</a></div></div>`}).join('')}</div>`
-      :empty('inbox',L('Решений пока нет'),L('Когда студенты сдадут решения, они появятся здесь. Неоценённые будут сверху.'),'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К заданиям')+'</a>');
+    const all=coSubs(),F=[['all',L('Все')],['new',L('Не оценено')],['done',L('Оценено')]],cnt=k=>k==='all'?all.length:all.filter(x=>(k==='new')===!x.s.ev).length;
+    const a=all.filter(x=>coF==='all'||(coF==='new')===!x.s.ev).sort((x,y)=>(!!x.s.ev-!!y.s.ev)||0);
+    if(!all.length)return sr2('inbox')+empty('inbox',L('Решений пока нет'),L('Когда студенты пришлют работы, они появятся здесь.'),'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К заданиям')+'</a>');
+    return sr2('inbox')+`<div class="filters" id="cab-f" role="group" aria-label="${L('Фильтр решений')}">${F.map(([k,l])=>`<button type="button" data-cof="${k}" class="${k===coF?'on':''}" aria-pressed="${k===coF}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>`
+      +(a.length?`<div class="table">${a.map(({s,t})=>L`<a class="trow cb-sr" href="#review/${esc(t.id)}" data-rv="${esc(s.id)}"><div class="who"><span class="ava" aria-hidden="true">${esc(ini(s.st))}</span><div><b>${esc(s.st)}</b><br><span class="mut">${tplOf(t).title}</span></div></div><div class="mut">Сдано ${fdate(s.at)}</div><div class="cb-sc">${subPill(s,t)}${s.ev?scoreHtml(score(s.ev)):''}</div><div class="act"><span class="btn sm${s.ev?' ghost':''}">${s.ev?L('Открыть'):L('Оценить')}</span></div></a>`).join('')}</div>`
+        :empty('search',L('В этой группе пусто'),L('Выберите другую группу решений.')));
   },
   // Отзывы, которые написала компания
   reviews(){
     if(!loaded)return waiting();
     const a=coSubs().filter(x=>x.s.ev);
-    return a.length?`<div class="works">${a.map(({s,t})=>L`<article class="work"><div class="row" style="justify-content:space-between"><b>${esc(s.st)}</b>${scoreHtml(score(s.ev))}</div><span class="mut">${tplOf(t).title} · ${fdate(s.at)}</span><div>${stars(score(s.ev))}</div><p class="quote">«${esc(s.ev.txt)}»</p><div class="row"><button class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button></div></article>`).join('')}</div>`
-      :empty('message-square-text',L('Отзывов пока нет'),L('Здесь появятся отзывы, которые вы напишете студентам.'));
+    return sr2('reviews')+(a.length?`<div class="cb-list">${a.map(({s,t})=>L`<article class="card cb-rev"><div class="cb-rh"><b>${esc(s.st)}</b>${scoreHtml(score(s.ev))}</div><p class="mut">${tplOf(t).title} · ${fdate(s.at)}</p>${stars(score(s.ev))}<p class="quote">«${esc(s.ev.txt)}»</p><div class="row"><button type="button" class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button></div></article>`).join('')}</div>`
+      :empty('message-square-text',L('Вы пока не писали отзывов'),L('Здесь появятся отзывы, которые вы напишете студентам.'),'<a class="btn sm ghost" href="#cabinet/inbox">'+L('К решениям')+'</a>'));
   },
-  // Завершённые: победитель, «Повторить»
+  // Завершённые: победитель, награда, «Повторить»
   history(){
     if(!loaded)return waiting();
     const a=coMine().filter(coDone);
-    return a.length?a.map(t=>{const w=subsOf(t.id).find(s=>s.ev?.win);return taskPanel(t,w?`<p>${L`Победитель: ${esc(w.st)}`}</p>`:'')}).join('')
-      :empty('clock',L('Завершённых заданий пока нет'),L('Когда вы выберете победителя или завершите задание, оно окажется здесь.'));
+    return sr2('history')+(a.length?`<div class="cb-list">${a.map(t=>{const w=subsOf(t.id).find(s=>s.ev?.win),k=w?Math.max(0,RWST.findIndex(x=>x[0]===w.ev.rwd)):0;
+      return coCard(t,w?`<p class="cb-win">${ic('trophy','s16')}<span>${L`Победитель: ${esc(w.st)}`}</span><span class="pill tone-stu">${RWST[k][1]}</span></p>`:'')}).join('')}</div>`
+      :empty('clock',L('Завершённых заданий пока нет'),L('Когда вы выберете победителя или завершите задание, оно окажется здесь.'),'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К заданиям')+'</a>'));
   },
   settings(){
     if(!loaded)return waiting();
     return contactPanel()+profileBox();
   }
 };
+// Меню «Ещё» закрывают клик снаружи, выбранное действие и Esc
+document.addEventListener('click',e=>{document.querySelectorAll('details.cb-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-act]'))d.open=false})});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('details.cb-more[open]');if(d&&!$('dlg').open){d.open=false;d.querySelector('summary').focus()}});
 
-// ---------- страница оценки #review/<id задания> ----------
-// Блок одного задания из прежнего кабинета: решения, чек-лист, живая оценка, отзыв, победитель. Чужое или удалённое: «Не найдено».
+// ---------- страница оценки #review/<id задания> (PAGE_STRUCTURE §7) ----------
+// Слева решения (неоценённые сверху), справа выбранное: содержимое, чек-лист, живая оценка, отзыв. До 1100px список и решение идут отдельными экранами.
+let rvTask='',rvSel='',rvScr='list',rvIn='',rvPend=null;
+const rvMq=matchMedia('(max-width:1100px)'),rvMob=()=>rvMq.matches;
+const rvOrder=ss=>[...ss.filter(s=>!s.ev),...ss.filter(s=>s.ev).reverse()];
+const rvSkel=()=>`<div aria-busy="true"><span class="sr" role="status">${L('Загружаем задания…')}</span><span class="sk t"></span><div class="card task" aria-hidden="true"><span class="sk"></span><span class="sk"></span><span class="sk b"></span></div></div>`;
+const canWin=(s,t)=>s.ev&&!s.ev.win&&!subsOf(t.id).some(x=>x.ev?.win&&x.ev.rwd!=='waiting');
+const winLabel=t=>t.proj?L('Принять работу'):L('Выбрать победителем');
+const evVal=(T,s)=>score({c:T.checks.map((_,i)=>s.ev?.c[i]?1:0)});
 function renderReview(){
-  const u=S.user,t=S.tasks.find(x=>x.id===route().id&&x.coId===u.id),head=$('rv-head'),list=$('rv-list');
-  if(!t){put(head,loaded?empty('search',L('Не найдено'),L('Такого задания среди ваших нет: оно удалено или ссылка неверна.'),'<a class="btn ghost sm" href="#cabinet/tasks">'+L('К заданиям')+'</a>'):waiting());patch(list,[]);return}
-  const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved',un=ss.filter(s=>!s.ev).length;
-  put(head,`<div class="panel cabt tone-${DIR[T.dir].c}">
-    <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h2 style="margin-top:10px">${T.title}</h2><span class="mut">${taskLine(t,ss)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?L('На проверке'):L('Отклонено')}</span>`}</div>
-    ${ss.length?`<p class="mut">${L`Оценено ${ss.length-un} из ${ss.length}`}</p>`:''}
-    ${outcomeNote(t)}${t.rev==='rejected'?L`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
-    ${t.mat?.length?L`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
-    ${taskActs(t,ss.length)}</div>`);
-  patch(list,ss.length?ss.map(s=>[s.id,subBlock(s,T,t)]):[['empty',t.rev==='pending'?empty('clock',L('Проверяем задание'),L('Студенты его пока не видят. Когда проверим, пришлём письмо.')):t.rev==='rejected'?'':t.closed?empty('inbox',L('Решений нет'),L('Приём завершён. Задание можно повторить с новым сроком.')):empty('clock',L('Решений пока нет'),L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.')]]);
+  const u=S.user,id=route().id,t=S.tasks.find(x=>x.id===id&&x.coId===u?.id),V=$('v-review'),H=$('rv-h');
+  const setH=h=>{if(H.dataset.k!==h){H.innerHTML=h;H.dataset.k=h}};
+  if(!t){
+    setH(L('Оценка решений'));put($('rv-act'),'');put($('rv-list'),'');V.dataset.scr='item';
+    put($('rv-head'),loaded||loadErr?'':slowBox());
+    put($('rv-main'),loaded?empty('search',L('Не найдено'),L('Такого задания среди ваших нет: оно удалено или ссылка неверна.'),'<a class="btn ghost sm" href="#cabinet/tasks">'+L('К заданиям')+'</a>'):loadErr?waiting():rvSkel());
+    abarSet('rv-abar','',null);return;
+  }
+  const T=tplOf(t),ss=subsOf(t.id),n=ss.length,un=ss.filter(s=>!s.ev).length,order=rvOrder(ss),mob=rvMob();
+  if(rvTask!==t.id){rvTask=t.id;const w=rvIn&&ss.find(x=>x.id===rvIn);rvSel=w?w.id:order[0]?.id||'';rvScr=w&&mob?'item':'list';rvIn=''}
+  else if(!ss.some(x=>x.id===rvSel))rvSel=order[0]?.id||'';
+  const s=ss.find(x=>x.id===rvSel);
+  V.dataset.scr=rvScr;
+  setH(L`Оценка: «${T.title}»`);
+  // шапка: статус, число оценённых, итог, награда, замечания
+  const sum=[n?L`Оценено ${n-un} из ${n}`:L('Решений пока нет'),t.by&&!t.out&&t.rev==='approved'?L`Итог до ${fdate(t.by)}`:'',L`Награда: ${rwText(t)}`].filter(Boolean).join(' · ');
+  put($('rv-head'),`<div class="rv-sum">${taskPill(coStatus(t))}<span>${sum}</span></div><div class="rv-notes">${rvNote(t)}${t.rev!=='approved'?coWait(t,n):''}${coMats(t)}</div>`);
+  // действия с заданием: «Никто не подошёл» рядом (на телефоне в меню «Ещё»), остальное в «Ещё»
+  const parts=taskParts(t,n),nw=parts.find(x=>x[0]==='nowin'),rest=parts.filter(x=>x[0]!=='nowin'||mob);
+  const nwBtn=nw&&!mob?nw[1].replace('<button type="button"',un?'<button type="button" disabled aria-describedby="rv-nwh"':'<button type="button"'):'';
+  put($('rv-act'),`${nwBtn}${coMore(t,n,rest)}${nw&&!mob&&un?`<span class="hint" id="rv-nwh">${ERR['evaluate all']}</span>`:''}`);
+  // список решений
+  put($('rv-list'),n?`<h2 class="rv-lh">${L('Решения')}<span class="cnt">${n}</span></h2><ul class="rv-ul">${order.map(x=>`<li><button type="button" class="rv-it" data-rv="${esc(x.id)}"${x.id===rvSel&&(!mob||rvScr==='item')?' aria-current="true"':''}><span class="ava" aria-hidden="true">${esc(ini(x.st))}</span><span class="rv-in"><b>${esc(x.st)}</b><small>${L`Сдано ${fdate(x.at)}`}</small></span><span class="rv-is">${subPill(x,t)}${x.ev?`<span class="rv-sc">${score(x.ev)} / 5</span>`:''}</span></button></li>`).join('')}</ul>`:'');
+  // выбранное решение или состояние «решений нет»
+  put($('rv-main'),n?rvDetail(s,T,t,order,mob):t.rev!=='approved'?'':empty(t.closed?'inbox':'clock',t.closed?L('Решений нет'):L('Решений пока нет'),t.closed?L('Приём завершён. Задание можно повторить с новым сроком.'):L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.'));
+  abarSet('rv-abar',L('Действия с оценкой'),mob?rvAbar(t,s,T,order):'');
   fillContacts();
 }
+// Награда после выбора победителя: степпер, контакт, «Отметить: награда выдана»
+function rvAward(s,t,mob){
+  const k=Math.max(0,RWST.findIndex(x=>x[0]===s.ev.rwd)),cl=claims[s.id],open=cl&&!cl.resolved_at;
+  return `<section class="rv-aw tone-biz" aria-label="${esc(L('Награда'))}"><h3>${L`Награда: ${esc(rwText(t))}`}</h3>
+    <ol class="stepper rv-steps" aria-label="${esc(L('Статус награды'))}">${RWST.map((x,i)=>`<li${i<k?' class="done"':''}${i===k?' aria-current="step"':''}><span>${i<=k?ic('check','s16'):''}${x[1]}</span></li>`).join('')}</ol>
+    <p data-wc="${esc(s.task)}">${L('Загружаем контакт…')}</p>
+    ${open?`<p class="hint">${L('Обращение отправлено. Мы разберёмся и напишем вам на почту.')}</p>`:''}
+    ${k===0&&!mob?`<div><button type="button" class="btn" data-act="given" data-id="${esc(s.id)}">${ic('check','s16')}${L('Отметить: награда выдана')}</button></div>`:''}
+    <p class="hint">${L('Награду выдаёт компания. Mansap деньги не принимает и не переводит.')}</p></section>`;
+}
+function rvDetail(s,T,t,order,mob){
+  const con=t.proj&&teams?.people.find(m=>m.task===t.id&&m.st===s.stId)?.contact||stContacts[s.stId];
+  const editing=!s.ev||reeval===s.id,nxt=order.find(x=>!x.ev&&x.id!==s.id);
+  let h=`<div class="rv-sh">${mob?`<button type="button" class="btn quiet sm rv-tolist" data-rv="list">${ic('arrow-left','s16')}${L('К списку')}</button>`:''}
+    <div class="rv-who"><span class="ava" aria-hidden="true">${esc(ini(s.st))}</span><div><h2 id="rv-sh">${esc(s.st)}</h2><p class="mut">${L`Сдано ${fdate(s.at)}`}</p></div>${subPill(s,t)}</div>
+    ${s.ev?.win?'':`<p class="rv-con">${con?L('Связаться: ')+contactLink(con):`<span class="mut">${t.proj?L('Студент не открыл контакт'):L('Студент не указал контакт для связи')}</span>`}</p>`}</div>
+    <section class="rv-sec"><h3>${L('Решение')}</h3>${subContent(s)}</section>`;
+  if(editing){
+    const ev=s.ev||{c:[],txt:''},v=evVal(T,s),tid='rv-t-'+s.id;
+    h+=`<form class="rv-form" data-eval="${esc(s.id)}" novalidate>
+      <fieldset class="rv-fs"><legend>${L('Чек-лист: отметьте, что выполнено')}</legend><div class="rv-ck">${T.checks.map((c,i)=>`<label class="check"><input type="checkbox" name="c${i}"${ev.c[i]?' checked':''}><span>${c}</span></label>`).join('')}</div></fieldset>
+      ${L`<div class="live" aria-live="polite"><span class="mut">Оценка сейчас</span><span class="score" data-live="${v}">${v}<small>/ 5</small></span>${stars(v)}</div>`}
+      <div class="field"><label for="${tid}">${L('Отзыв студенту')}</label><textarea class="input" id="${tid}" name="txt" rows="4" required aria-describedby="${tid}-h ${tid}-e" placeholder="${esc(L('Что получилось хорошо, что улучшить'))}">${esc(ev.txt)}</textarea><span class="hint" id="${tid}-h">${L('Отзыв увидит студент, он останется в его портфолио.')}</span><span class="err" id="${tid}-e" role="alert">${ic('triangle-alert','s16')}<span></span></span></div>
+      <div class="notice err" data-ev-err role="alert" hidden></div>
+      <div class="rv-fa"><button class="btn rv-go" type="submit">${L('Сохранить оценку')}</button>${s.ev?`<button type="button" class="btn ghost" data-reeval-off>${L('Отмена')}</button>`:''}</div></form>`;
+  }else{
+    const v=score(s.ev);
+    h+=`<section class="rv-sec"><h3>${L('Оценка')}</h3><div class="rv-res"><span class="score">${v}<small>/ 5</small></span>${stars(v)}</div>
+      <ul class="rv-ckr">${T.checks.map((c,i)=>`<li class="${s.ev.c[i]?'met':''}">${ic(s.ev.c[i]?'check':'x','s16')}<span>${c}<span class="sr"> (${s.ev.c[i]?L('выполнено'):L('не выполнено')})</span></span></li>`).join('')}</ul></section>
+      <section class="rv-sec"><h3>${L('Отзыв студенту')}</h3><p class="quote">«${esc(s.ev.txt)}»</p></section>
+      ${s.ev.win?rvAward(s,t,mob):''}
+      ${mob?'':`<div class="rv-fa"><button type="button" class="btn ghost" data-reeval="${esc(s.id)}">${L('Изменить оценку')}</button>${canWin(s,t)?`<button type="button" class="btn" data-act="win" data-id="${esc(s.id)}">${ic(t.proj?'check':'trophy','s16')}${winLabel(t)}</button>`:''}${nxt?`<button type="button" class="btn quiet" data-rv="${esc(nxt.id)}">${L('Следующее решение')}${ic('arrow-right','s16')}</button>`:''}</div>`}`;
+  }
+  return `<section class="card rv-card" aria-labelledby="rv-sh">${h}</section>`;
+}
+// Нижняя полоса телефона: на списке «Оценить следующее», на решении живая оценка и главное действие
+function rvAbar(t,s,T,order){
+  if(rvScr==='list'){const f=order.find(x=>!x.ev);return f?`<button type="button" class="btn" data-rv="${esc(f.id)}">${L('Оценить следующее решение')}</button>`:''}
+  if(!s)return '';
+  if(!s.ev||reeval===s.id){const v=evVal(T,s);return `<span class="rv-ab" aria-hidden="true"><b data-abv>${v}</b><small>/ 5</small>${stars(v)}</span><button type="button" class="btn" data-rvgo="save">${L('Сохранить оценку')}</button>`}
+  const ch=`<button type="button" class="btn ghost" data-reeval="${esc(s.id)}">${L('Изменить оценку')}</button>`;
+  if(canWin(s,t))return ch+`<button type="button" class="btn" data-act="win" data-id="${esc(s.id)}">${winLabel(t)}</button>`;
+  if(s.ev.win&&s.ev.rwd==='waiting')return ch+`<button type="button" class="btn" data-act="given" data-id="${esc(s.id)}">${L('Отметить: награда выдана')}</button>`;
+  return ch;
+}
+// Переход к другому решению или к списку: начатая оценка спрашивает «Сохранить и перейти», «Перейти без сохранения», «Остаться»
+function rvGo(to){
+  const f=$('rv-main').querySelector('form[data-dirty]'),same=to===rvSel&&rvScr==='item';
+  const run=()=>{
+    if(to==='list')rvScr='list';else{rvSel=to;rvScr='item'}
+    reeval=null;render();
+    if(rvMob()){window.scrollTo({top:0});const e=to==='list'?$('rv-list').querySelector(`[data-rv="${rvSel}"]`)||$('rv-list').querySelector('h2'):$('rv-sh');if(e){e.tabIndex=e.matches('button')?0:-1;e.focus({preventScroll:true})}}
+    else $('rv-list').querySelector(`[data-rv="${to}"]`)?.focus({preventScroll:true});
+  };
+  if(f&&!same&&(to==='list'||to!==rvSel))return rvAsk(f,run);
+  run();
+}
+function rvAsk(f,run){
+  rvPend={f,run};
+  $('dlg-body').innerHTML=`<h2 style="font-size:28px;padding-right:40px">${L('Оценка не сохранена')}</h2><p>${L('Вы отметили пункты или написали отзыв, но не сохранили. Если уйти, написанное пропадёт.')}</p>
+    <div class="row rv-dlg"><button type="button" class="btn" data-rvd="save">${L('Сохранить и перейти')}</button><button type="button" class="btn ghost" data-rvd="drop">${L('Перейти без сохранения')}</button><button type="button" class="btn ghost" data-rvd="stay">${L('Остаться')}</button></div>`;
+  $('dlg').dataset.cur='';if(!$('dlg').open)$('dlg').showModal();
+  $('dlg-body').querySelector('[data-rvd=stay]').focus();
+}
+$('dlg').addEventListener('close',()=>{rvPend=null});
+// Оценку отправляет только saveEval: повторное нажатие, пока идёт запрос, ничего не делает (кнопка занята).
+function evErr(f,msg,fld){
+  const b=f.querySelector('[data-ev-err]');
+  if(b){b.hidden=!msg||!!fld;b.innerHTML=msg&&!fld?ic('triangle-alert')+`<div>${esc(msg)}</div>`:''}
+  f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  if(fld){const e=fld.closest('.field')?.querySelector('.err span');fld.setAttribute('aria-invalid','true');if(e)e.textContent=msg;else toast(esc(msg));fld.focus()}
+}
+async function saveEval(f){
+  const go=f.querySelector('[type=submit]');if(!go||go.dataset.busy)return false;
+  const s=S.subs.find(x=>x.id===f.dataset.eval),t=s&&S.tasks.find(x=>x.id===s.task);if(!t)return false;
+  const T=tplOf(t),c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),ta=f.elements.txt,txt=ta.value.trim();
+  evErr(f,'');
+  if(!txt){evErr(f,L('Напишите отзыв студенту: он останется в его портфолио'),ta);return false}
+  busy(go,true,L('Сохраняем…'));
+  try{
+    const r=await q(sb.from('submissions').update({checks:c,feedback:txt}).eq('id',s.id).select('id'),'eval');
+    if(!r.length)throw new Error('not allowed');
+    notify('evaluated',s.id);
+    reeval=null;f.removeAttribute('data-dirty');await sync(true);
+    if(go.isConnected)busy(go,false);
+    toast(L`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#cabinet/students" data-pf="${esc(s.stId)}">Открыть</a>`);
+    return true;
+  }catch(err){busy(go,false);evErr(f,errText(err));toast(errText(err));return false}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rv],[data-rvgo],[data-reeval-off],[data-rvd],[data-cof]');if(!b)return;
+  if(b.dataset.cof){coF=b.dataset.cof;return renderCabinet()}
+  if(b.dataset.rv!==undefined){
+    if(b.tagName==='A'){rvIn=b.dataset.rv;return} // строка вкладки «Решения»: ссылка сама откроет страницу оценки
+    return rvGo(b.dataset.rv);
+  }
+  if(b.dataset.rvgo){const f=$('rv-main').querySelector('form[data-eval]');return f?.requestSubmit()}
+  if(b.dataset.reevalOff!==undefined){const f=b.closest('form');f.removeAttribute('data-dirty');reeval=null;return render()}
+  const p=rvPend;if(!p)return;
+  if(b.dataset.rvd==='stay')return $('dlg').close();
+  if(b.dataset.rvd==='drop'){p.f.removeAttribute('data-dirty');$('dlg').close();return p.run()}
+  if(b.dataset.rvd==='save'){$('dlg').close();if(await saveEval(p.f))p.run()}
+});
+// Живая оценка в нижней полосе: тот же расчёт, что у формы (motion.js ведёт само число и звёзды в форме)
+document.addEventListener('change',e=>{
+  const f=e.target.closest?.('form[data-eval]'),ab=$('rv-abar');if(!f||!ab||!/^c\d+$/.test(e.target.name))return;
+  const bx=[...f.querySelectorAll('input[name^=c]')],v=Math.round(bx.filter(x=>x.checked).length/bx.length*50)/10;
+  ab.querySelector('[data-abv]')?.replaceChildren(String(v));ab.querySelectorAll('.stars .i').forEach((x,k)=>x.classList.toggle('on',k<Math.round(v)));
+});
+document.addEventListener('input',e=>{const x=e.target;if(x.matches?.('form[data-eval] textarea[aria-invalid]'))x.removeAttribute('aria-invalid')});
+rvMq.addEventListener('change',()=>{if(route().view==='review')render()});
 
 // Что осталось сделать компании, чтобы подвести итог.
 function outcomeNote(t){
@@ -188,16 +386,8 @@ function outcomeNote(t){
 }
 const actBtn=(a,id,l,i,c)=>`<button type="button" class="btn sm ${c||'ghost'}" data-act="${a}" data-id="${esc(id)}">${i?ic(i,'s16'):''}${l}</button>`;
 function taskActs(t,n){
-  const ok=t.rev==='approved',a=[];
-  if(!t.shut){
-    a.push(n?actBtn('mats',t.id,L('Дополнить материалы'),'plus'):actBtn('edit',t.id,L('Изменить'),'pencil-line'));
-    if(ok&&!late(t))a.push(actBtn('extend',t.id,L('Продлить срок'),'calendar'));
-    if(ok)a.push(actBtn('close',t.id,L('Закрыть приём'),'x'));
-  }
-  if(ok&&n&&t.by&&!t.out)a.push(actBtn('nowin',t.id,L('Никто не подошёл'),'flag'));
-  if(ok)a.push(actBtn('repeat',t.id,L('Повторить'),'copy'));
-  if(!n)a.push(actBtn('del',t.id,L('Удалить')));
-  return `<div class="row">${a.join('')}</div>${n&&!t.shut?L('<p class="mut" style="font-size:15px">Уже есть решения, поэтому условия, чек-лист и награду менять нельзя.</p>'):''}`;
+  const a=taskParts(t,n);
+  return `<div class="row">${a.map(x=>x[1]).join('')}</div>${n&&!t.shut?L('<p class="mut" style="font-size:15px">Уже есть решения, поэтому условия, чек-лист и награду менять нельзя.</p>'):''}`;
 }
 // ---------- контакты и награда ----------
 const contactLink=c=>c[0]==='@'?`<a href="https://t.me/${esc(c.slice(1))}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>`:`<a href="tel:${esc(c)}">${esc(c)}</a>`;

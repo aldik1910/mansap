@@ -92,7 +92,7 @@ const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|l
 function wipe(){if(S.user)draft.foreign(S.user.id);teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;cabF='all';resetForm();
   // начатые формы прошлого человека не переносим на страницы нового
   document.querySelectorAll('form[data-dirty]').forEach(f=>f.removeAttribute('data-dirty'));$('task-page').dataset.id='';$('t-abar')?.remove();
-  $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('t-side').innerHTML=$('t-rules').innerHTML=$('t-more').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=''}
+  $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('t-side').innerHTML=$('t-rules').innerHTML=$('t-more').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=$('rv-main').innerHTML=$('rv-act').innerHTML='';rvTask=rvIn='';$('rv-abar')?.remove()}
 // Сессия кончилась: с личных экранов уходим на главную, на публичных остаёмся.
 function dropSession(){if(!S.user)return;S=blank();wipe();save();if(PRIVATE.includes(route().view))location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};

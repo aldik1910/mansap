@@ -125,7 +125,7 @@ let lastKey=null,here={view:'home',id:'',tab:''}; // here: экран, кото�
 function focusHead(){const h=document.querySelector('.view.on h1');if(!h)return;h.tabIndex=-1;h.focus({preventScroll:true})}
 
 function render(){
-  const u=S.user,role=u?.role||'guest';
+  const u=S.user,role=u?.role||'guest',onTab=!!document.activeElement?.closest?.('#cab-tabs'); // переключают вкладки с клавиатуры: фокус остаётся на вкладке
   let r=route();const g=guard(r,role);
   if(g.r!==r){r=g.r;goTo(hashOf(r).slice(1))}
   if(g.say)toast(g.say);
@@ -134,13 +134,14 @@ function render(){
   if(r.view!=='create')cwLeave();
   here=r;
   if(r.view!=='task')$('t-abar')?.remove();
+  if(r.view!=='review')$('rv-abar')?.remove();
   if(r.view!=='tasks'&&typeof sheetOn==='function'&&sheetOn())feedSheet(false);
   const sec=r.view==='p'?'portfolio':r.view;
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+sec));
   paintNav(r,role);
   ({home:renderHome,tasks:renderFeed,templates:renderTemplates,create:renderCreate,task:renderTask,cabinet:renderCabinet,review:renderReview,p:()=>renderPublic(r.id)})[r.view]();
   const key=hashOf(r);
-  if(lastKey!==null&&key!==lastKey)focusHead();
+  if(lastKey!==null&&key!==lastKey){if(onTab&&r.view==='cabinet'&&$('tab-'+r.tab))$('tab-'+r.tab).focus({preventScroll:true});else focusHead()}
   lastKey=key;
   setTitle(r,role);
   setTimeout(maybeSurvey,0);
