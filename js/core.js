@@ -10,7 +10,8 @@ let loaded=false;
 const $=id=>document.getElementById(id);
 let filter=null,surveyed=false,selTpl='smm',pfId=null,toastT;
 
-function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),5000)}
+function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(toastOff,5000)}
+function toastOff(){clearTimeout(toastT);$('toast').classList.remove('on')}
 
 // ---------- связь с сервером ----------
 // Человек пришёл по ссылке из письма: запоминаем до createClient, он сам уберёт ключи из адреса.

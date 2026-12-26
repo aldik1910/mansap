@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#f8faf9">
 <script>(function(){var l,q;try{var u=new URL(location.href);q=u.searchParams.get("lang");if(q==="kk"||q==="ru"){localStorage.setItem("mansap-lang",q);u.searchParams.delete("lang");history.replaceState(null,"",u.pathname+u.search+u.hash)}l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=q==="kk"||/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
 <!-- ЧЕРНОВИК. Перед запуском покажите текст юристу. -->
-<script>try{var t=localStorage.getItem("mansap-theme");if(t!=="dark"&&(t!=="system"||matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
-<link rel="stylesheet" href="css/tokens.css?v=2">
+<link rel="stylesheet" href="css/tokens.css?v=6">
+<link rel="stylesheet" href="css/components.css?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,17 +28,21 @@ a{color:var(--accent-student-text)}
 .box{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;margin-top:24px}
 #text-kk,html[lang=kk] #text{display:none}
 html[lang=kk] #text-kk{display:block}
-.lng{display:block;margin:12px max(16px,4vw) 0 auto;min-height:44px;min-width:52px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--s1);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
-.lng:hover{background:var(--s2)}
+.nav{border-bottom:1px solid var(--line);background:var(--navbg)}
+.nav .wrap{display:flex;align-items:center;min-height:64px}
+.nav .logo{color:var(--ink)}
+.lng{margin-left:auto}
+h1+.mut{color:var(--mut);margin-bottom:20px}
+.skip-kk,html[lang=kk] .skip-ru{display:none}html[lang=kk] .skip-kk{display:block}
 </style>
 </head>
 <body>
-<a class="skip" href="#text">К тексту</a>
-<button class="lng" id="lng" type="button" lang="kk" aria-label="Қазақ тіліне ауысу" title="Қазақ тіліне ауысу">ҚАЗ</button>
+<a class="skip skip-ru" href="#text">К тексту</a><a class="skip skip-kk" lang="kk" href="#text-kk">Мәтінге өту</a>
+<header class="nav"><div class="wrap"><a class="logo" href="./"><i>m</i>Mansap</a><button class="lng" id="lng" type="button" lang="kk" aria-label="Қазақ тіліне ауысу" title="Қазақ тіліне ауысу">ҚАЗ</button></div></header>
 <main id="text">
 <a class="back" href="./">← На главную</a>
 <h1>Политика конфиденциальности</h1>
-<p class="mut">Редакция от 25 декабря 2026 года</p>
+<p class="mut">Редакция от 27 декабря 2026 года</p>
 
 <p>Здесь описано, какие данные собирает платформа Mansap, зачем и как мы их храним. Документ составлен с учётом Закона Республики Казахстан «О персональных данных и их защите».</p>
 
@@ -82,7 +86,7 @@ html[lang=kk] #text-kk{display:block}
 <p>Пока у вас есть аккаунт. После удаления аккаунта мы удаляем данные в течение 30 дней, если закон не требует хранить их дольше.</p>
 
 <h2>Cookies и хранилище браузера</h2>
-<p>Сайт использует cookies и локальное хранилище браузера только для работы: чтобы помнить вход, выбранную тему и язык. Рекламных и аналитических cookies нет.</p>
+<p>Сайт использует cookies и локальное хранилище браузера только для работы: чтобы помнить вход, язык, избранные задания и черновик нового задания. Избранное и черновик остаются в этом браузере, нам они не отправляются. Рекламных и аналитических cookies нет.</p>
 
 <h2>Если вам нет 18 лет</h2>
 <p>Если пользователю нет 18 лет, согласие на обработку данных и на передачу контакта компании подтверждает его родитель или законный представитель.</p>
@@ -95,7 +99,7 @@ html[lang=kk] #text-kk{display:block}
 <main id="text-kk" lang="kk">
 <div class="top"><a class="back" href="./">← Басты бетке</a></div>
 <h1>Құпиялылық саясаты</h1>
-<p class="mut">2026 жылғы 25 желтоқсандағы редакция</p>
+<p class="mut">2026 жылғы 27 желтоқсандағы редакция</p>
 
 <p>Мұнда Mansap платформасы қандай деректерді, не үшін жинайтыны және оларды қалай сақтайтыны сипатталған. Құжат Қазақстан Республикасының «Дербес деректер және оларды қорғау туралы» Заңын ескере отырып жасалған.</p>
 
@@ -139,7 +143,7 @@ html[lang=kk] #text-kk{display:block}
 <p>Аккаунтыңыз бар кезде. Аккаунт жойылғаннан кейін, заң ұзағырақ сақтауды талап етпесе, деректерді 30 күн ішінде жоямыз.</p>
 
 <h2>Cookies және браузер жады</h2>
-<p>Сайт cookies пен браузердің жергілікті жадын тек жұмыс үшін пайдаланады: кіруді, таңдалған тақырып пен тілді есте сақтайды. Жарнамалық және аналитикалық cookies жоқ.</p>
+<p>Сайт cookies пен браузердің жергілікті жадын тек жұмыс үшін пайдаланады: кіруді, тілді, таңдаулы тапсырмалар мен жаңа тапсырманың жоба нұсқасын есте сақтайды. Таңдаулылар мен жоба нұсқасы осы браузерде ғана қалады, бізге жіберілмейді. Жарнамалық және аналитикалық cookies жоқ.</p>
 
 <h2>18 жасқа толмасаңыз</h2>
 <p>Пайдаланушы 18 жасқа толмаса, деректерді өңдеуге және байланысты компанияға беруге келісімді оның ата-анасы немесе заңды өкілі растайды.</p>

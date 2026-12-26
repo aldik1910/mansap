@@ -1,29 +1,21 @@
 /* =====================================================================
    Токены и база Mansap. Подключается первым на всех страницах.
-   :root это тёмная тема, :root.light светлая (класс light на <html>).
-   По умолчанию светлая: класс ставит стартовый скрипт в <head> (D7).
+   Тема одна, светлая (D12).
    Единственное место, где живут цвета: дальше везде var(--...).
    ===================================================================== */
-:root{color-scheme:dark;
-  --bg:#0b0f0f;--band:#0e1313;--s1:#111616;--s2:#182020;--line:#263030;--line-strong:#6b7b78;--ink:#eef3f1;--mut:#9aa8a5;
-  --accent-student:#2dd4aa;--accent-student-hover:#5be3c1;--accent-business:#f2c14e;--danger:#fc4830;
-  --on-accent:#052e24;--on-danger:#1a0a07;--danger-solid:#fc4830;
-  --accent-student-soft:#11332b;--accent-business-soft:#342c14;--danger-soft:#3a1a15;
-  --accent-student-text:#2dd4aa;--accent-business-text:#f2c14e;--danger-text:#ff7a63;
-  --focus:#2dd4aa;--navbg:var(--bg);--shadow:0 8px 24px rgba(0,0,0,.5);--card-shadow:none;
-  --overlay:#fff;--backdrop:rgba(3,6,6,.72);--star-light:#f2c14e;
-  /* макет телефона на главной: всегда тёмный экран в обеих темах */
-  --frame:#090b12;--ph-bg:#0b0f0f;--ph-ink:#eef3f1;--ph-mut:#9aa8a5;--ph-s1:#111616;--ph-s2:#182020;--ph-line:#263030;--ph-edge:#3a3f4c;--ph-stu-soft:#11332b;--ph-biz-soft:#342c14;
+:root{color-scheme:only light;
+  --bg:#f8faf9;--band:#f1f4f3;--s1:#ffffff;--s2:#eff2f1;--line:#e1e6e4;--line-strong:#848f8c;--ink:#101615;--mut:#55615e;
+  --accent-student:#2dd4aa;--accent-student-hover:#26c29b;--accent-business:#f2c14e;--danger:#fc4830;
+  --on-accent:#052e24;--on-danger:#ffffff;--danger-solid:#c7301a;
+  --accent-student-soft:#def7ef;--accent-business-soft:#fbf1d6;--danger-soft:#fde8e4;
+  --accent-student-text:#0b6b53;--accent-business-text:#7a5200;--danger-text:#b42a14;
+  --focus:#0b6b53;--navbg:var(--bg);--shadow:0 8px 24px rgba(16,22,21,.12);--card-shadow:none;
+  --overlay:#000;--backdrop:rgba(16,22,21,.4);--star-light:#7a5200;
+  /* корпус телефона на главной */
+  --frame:#090b12;--ph-edge:#3a3f4c;
   --r:12px;--r-sm:8px;--r-md:10px;--r-lg:12px;--r-xl:16px;--ease:cubic-bezier(.2,.7,.2,1);
   --z-nav:20;--z-fab:30;--z-toast:40;--z-dialog:50;--z-skip:60;
   --w-page:1200px;--w-read:720px;--w-form:560px;--w-aside:320px;--pad-x:max(16px,4vw)}
-:root.light{color-scheme:light;
-  --bg:#f8faf9;--band:#f1f4f3;--s1:#ffffff;--s2:#eff2f1;--line:#e1e6e4;--line-strong:#848f8c;--ink:#101615;--mut:#55615e;
-  --accent-student-hover:#26c29b;--on-accent:#052e24;--on-danger:#ffffff;--danger-solid:#c7301a;
-  --accent-student-soft:#def7ef;--accent-business-soft:#fbf1d6;--danger-soft:#fde8e4;
-  --accent-student-text:#0b6b53;--accent-business-text:#7a5200;--danger-text:#b42a14;
-  --focus:#0b6b53;--navbg:var(--bg);--shadow:0 8px 24px rgba(16,22,21,.12);
-  --overlay:#000;--backdrop:rgba(16,22,21,.4);--star-light:#7a5200}
 
 /* ===== База ===== */
 *{box-sizing:border-box;min-width:0}

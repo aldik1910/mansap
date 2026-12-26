@@ -64,7 +64,7 @@ function ownHints(){
 // Пример заполняет только пустые поля.
 function ownExample(){
   const e=OWN[$('c-dir').value];if(!e)return;let n=0;
-  [['c-name',e.n],['c-res',e.r],['c-crit',e.c.join('\n')]].forEach(([id,v])=>{if(!$(id).value.trim()){$(id).value=v;n++}});
+  [['c-name',e.n],['c-res',e.r],['c-crit',e.c.join('\n')]].forEach(([id,v])=>{if(!$(id).value.trim()){$(id).value=v;n++;cwClear($(id).closest('.field'))}});
   toast(n?L('Подставили пример. Измените его под свою задачу'):L('Поля уже заполнены, пример их не меняет'));critShow();showLint();
 }
 const critShow=()=>{const a=critList();$('c-checks').innerHTML=critHtml(a.map(c=>esc(c)));$('c-checks-w').hidden=!a.length};
@@ -260,7 +260,7 @@ function cwLintGate(jump){
 }
 function cwShow(k,o={}){
   const list=cwList();if(!list.includes(k))k=list[0];
-  if(k!==CW.step)CW.blocked=false;
+  if(k!==CW.step){CW.blocked=false;toastOff()}
   CW.step=k;cwPaint();
   cwSave();
   if(o.focus===false)return;
@@ -405,7 +405,7 @@ async function cwPublish(){
     const id=form.id,T0=sb.from('tasks'),done=(await q((id?T0.update(row).eq('id',id):T0.insert(row)).select('id,review'),'task'))[0];
     if(!done)throw new Error('not allowed');
     if(done.review==='pending')notify('pending',done.id);
-    draft.clear();cwBusy(false);
+    draft.clear();cwBusy(false);toastOff();
     resetForm();CW.on=true;CW.fin={id:done.id,title:esc(title),pending:done.review==='pending',edit:!!id};
     renderCreate();$('c-head').tabIndex=-1;$('c-head').focus();scrollTo({top:0});
     await sync(true);
