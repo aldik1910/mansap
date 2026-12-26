@@ -28,13 +28,17 @@ function ownCard(plain){
     <span class="cl">${ic('check','s16')}От 2 до 8 своих пунктов</span>
     <span class="go">${sel?L('Выбрано'):L('Создать своё')}${ic(sel?'check':'arrow-right','s16')}</span></button>`;
 }
-function taskCard(t){
-  const T=tplOf(t),D=DIR[T.dir],n=t.n??subsOf(t.id).length;
-  return `<button type="button" class="task tone-${D.c}" data-task="${esc(t.id)}">
-    <span class="top"><span><span class="ico">${ic(D.i)}</span>${dirPill(T.dir)}</span><span class="mut" style="font-size:15px">${t.ex?L('Пример'):t.closed?L('Завершено'):L('до ')+fdate(t.dl)}</span></span>
-    <h3>${T.title}</h3><span class="co">${esc(t.co)}</span>${suits(t)?L`<span class="fit">${ic('star','s16')}Вам подходит</span>`:''}
-    <p>${esc(t.about)}</p>
-    <span class="meta"><span class="rew">${ic(RWI[t.rw]||RWI.review)}${rwText(t)}</span><span class="mut">${t.ex?L('для примера'):n+' '+plural(n,L('решение'),L('решения'),L('решений'))}</span></span></button>`;
+// Карточка задания (task-card из COMPONENT_GUIDELINES): ссылка на #task/<id>, лента проверки с числом пунктов, «Сохранить» отдельной кнопкой.
+// Одна на ленту, главную и «Сохранённые». o.save:false убирает закладку (компания).
+function taskCard(t,o){
+  const T=tplOf(t),D=DIR[T.dir]||DIR['Другое'],n=T.checks.length,c=t.n??subsOf(t.id).length,id=esc(t.id),save=!o||o.save!==false;
+  const when=t.ex?`<span class="pill">${L('Пример')}</span>`:`<span class="when">${t.closed?L('Завершено'):L('до ')+fdate(t.dl)}</span>`;
+  const fv=save?`<button type="button" class="icon-btn fav" data-fav="${id}" aria-pressed="${fav.has(t.id)}" aria-label="${L('Сохранить')}" title="${L('Сохранить')}">${ic('bookmark')}</button>`:'';
+  const fitL=!t.ex&&suits(t)?L`<span class="fit">${ic('star','s16')}Вам подходит</span>`:'';
+  return `<article class="card link task tone-${D.c}"><div class="top"><span class="dir"><span class="tile">${ic(D.i)}</span>${L(T.dir)}</span>${when}</div>
+    <h3><a href="#task/${id}">${T.title}</a></h3><p class="co">${esc(t.co)}</p>${fitL}<p>${esc(t.about)}</p>
+    <div class="meta"><span>${ic(RWI[t.rw]||RWI.review,'s16')}${rwText(t)}</span><span>${t.ex?L('для примера'):c+' '+plural(c,L('решение'),L('решения'),L('решений'))}</span></div>
+    <div class="foot"><span class="pf-n">${homeProof(0,n,homePts(n))}<span class="proof-cap">${homePts(n)}</span></span>${fv}</div></article>`;
 }
 
 // ---------- главная #home (PAGE_STRUCTURE §1) ----------
@@ -43,9 +47,8 @@ const HOME_MIN=10; // D9: числа площадки показываем, ко
 const homePts=n=>n+' '+plural(n,L('пункт'),L('пункта'),L('пунктов'));
 // Лента проверки: k залитых сегментов из n. Для чек-листа задания и шаблона k=0 (контур: пункт есть).
 const homeProof=(k,n,label)=>`<span class="proof" role="img" aria-label="${esc(label)}">${Array.from({length:n},(_,i)=>`<i${i<k?' class="on"':''}></i>`).join('')}</span>`;
-// Выбор направления для ленты: как у кнопок фильтра (глобальная filter из core.js, её читает feed.js), затем переход на #tasks.
-// Если лента перейдёт на market.js, менять нужно только эту функцию.
-function homeOpenDir(d){filter=d;if(location.hash==='#tasks')renderFeed();else location.hash='tasks'}
+// Выбор направления для ленты: направление выбрано, поиск и метки сброшены (feedOpen, feed.js), затем переход на #tasks.
+function homeOpenDir(d){feedOpen({dir:d});if(location.hash==='#tasks')renderFeed();else location.hash='tasks'}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-dir]');
   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
@@ -68,17 +71,8 @@ function homeStats(){
 }
 const homeStatsHtml=v=>`<div class="stats">${[[L('Открытых заданий'),v.open],[L('Компаний с заданиями'),v.orgs],[L('Решений'),v.subs],[L('Завершено с победителем'),v.won]].map(([k,n])=>`<div class="stat"><div class="k">${k}</div><div class="v num">${n.toLocaleString('ru-RU')}</div></div>`).join('')}</div><p class="h-note">${L('Считаем по данным сайта сегодня')}</p>`;
 
-// Карточка задания (task-card из COMPONENT_GUIDELINES): ссылка на #task/<id>, лента проверки с числом пунктов, сохранить.
-function homeTask(t,role){
-  const T=tplOf(t),D=DIR[T.dir]||DIR['Другое'],n=T.checks.length,c=t.n??subsOf(t.id).length,id=esc(t.id);
-  const when=t.ex?`<span class="pill">${L('Пример')}</span>`:`<span class="when">${t.closed?L('Завершено'):L('до ')+fdate(t.dl)}</span>`;
-  const save=role==='company'?'':`<button type="button" class="icon-btn fav" data-fav="${id}" aria-pressed="${fav.has(t.id)}" aria-label="${L('Сохранить')}" title="${L('Сохранить')}">${ic('bookmark')}</button>`;
-  return `<article class="card link task tone-${D.c}"><div class="top"><span class="dir"><span class="tile">${ic(D.i)}</span>${L(T.dir)}</span>${when}</div>
-    <h3><a href="#task/${id}">${T.title}</a></h3><p class="co">${esc(t.co)}</p><p>${esc(t.about)}</p>
-    <div class="meta"><span>${ic(RWI[t.rw]||RWI.review,'s16')}${rwText(t)}</span><span>${t.ex?L('для примера'):c+' '+plural(c,L('решение'),L('решения'),L('решений'))}</span></div>
-    <div class="foot"><span class="pf-n">${homeProof(0,n,homePts(n))}<span class="proof-cap">${homePts(n)}</span></span>${save}</div></article>`;
-}
-const homeSkel=()=>Array(3).fill('<div class="card task" aria-hidden="true"><span class="sk t"></span><span class="sk"></span><span class="sk"></span><span class="sk b"></span></div>').join('');
+const homeTask=(t,role)=>taskCard(t,{save:role!=='company'});
+const homeSkel=(n=3)=>Array(n).fill('<div class="card task" aria-hidden="true"><span class="sk t"></span><span class="sk"></span><span class="sk"></span><span class="sk b"></span></div>').join('');
 // Популярные: открытые задания по числу решений, затем свежие. Меньше трёх: добор примерами с меткой «Пример».
 function homePopular(role){
   const real=S.tasks.map((t,i)=>[t,i]).filter(([t])=>live(t)).sort((a,b)=>b[0].n-a[0].n||b[1]-a[1]).map(x=>x[0]).slice(0,3);

@@ -89,7 +89,26 @@ $('dlg').addEventListener('change',e=>{if(e.target.id==='a-minor')$('a-parent').
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();$('main').focus();$('main').scrollIntoView()});
-window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0})});
+// Переходы по адресам: начатая форма спрашивает «Уйти или остаться» (leaveGuard, core.js); лента помнит прокрутку и возвращает её,
+// когда человек вернулся из задания. Остальные экраны открываются сверху.
+history.scrollRestoration='manual';
+let feedY=null;
+const hashRoute=u=>route(String(u).includes('#')?String(u).slice(String(u).indexOf('#')):'');
+// Номер записи в истории (history.state.i): по нему видно, куда пошёл человек, и отмена ухода возвращает ровно одну запись, без лишних шагов «Назад».
+let hIdx=history.state?.i??0,undo=false;history.replaceState({...history.state,i:hIdx},'');
+window.addEventListener('hashchange',e=>{
+  if(undo){undo=false;return}// это возврат на запись, с которой человек хотел уйти
+  const from=hashRoute(e.oldURL),to=route(),si=history.state?.i,same=hashOf(from)===hashOf(to);
+  if(!same&&dirtyForm()){
+    const tgt=location.hash,back=si==null?-1:hIdx-si;
+    if(back){undo=true;history.go(back)}
+    return leaveGuard(()=>{if(si==null)location.hash=tgt;else history.go(-back)});
+  }
+  hIdx=si??hIdx+1;history.replaceState({...history.state,i:hIdx},'');
+  if(from.view==='tasks')feedY=window.scrollY;
+  render();
+  if(!same)window.scrollTo(0,from.view==='task'&&to.view==='tasks'&&feedY!=null?feedY:0);
+});
 // Свежие данные: при открытии страницы и при возвращении на вкладку.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if(badLink){goTo('home');toast(L('Ссылка из письма устарела или уже использована. Попробуйте войти: если почта не подтверждена, там можно запросить новое письмо'))}

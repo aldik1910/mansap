@@ -258,8 +258,6 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
   body:has(.bnav) .cookie{bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 .toast a{font-weight:600}
-.tnote{display:grid;gap:4px;align-content:start;padding:16px;border-radius:var(--r-md);background:var(--dcs)}
-.tnote .rew{font-size:20px}
 
 /* ===== Появление при прокрутке (класс ставит скрипт): сдвиг не больше 8px ===== */
 .motion .rv{opacity:0;transform:translateY(8px);transition:opacity .2s var(--ease),transform .2s var(--ease);transition-delay:var(--d,0ms)}
@@ -270,16 +268,9 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
   .pcs{transform:none!important}
 }
 
-/* ===== Страница задания, оценка, вкладки кабинета ===== */
+/* ===== Оценка, вкладки кабинета (страница задания и лента: css/market.css) ===== */
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;color:var(--mut);font-weight:500;text-decoration:none}
 .back:hover{color:var(--ink);text-decoration:underline}
-.tpage{display:grid;gap:20px;max-width:820px;padding-block:8px 24px}
-.tpage>div{display:grid;gap:16px;align-content:start}
-.tpage>div:empty{display:none}
-.tpage h1{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
-.tpage form h2{font-size:20px}
-[data-fav][aria-pressed=true]{background:var(--accent-student-soft);border-color:var(--accent-student-text);color:var(--accent-student-text)}
-[data-fav][aria-pressed=true] .i{fill:currentColor}
 .tabs{margin-bottom:24px}
 .tabs a[role=tab]{display:inline-flex;align-items:center;text-decoration:none}
 .ph{font-size:20px;margin-bottom:12px}
@@ -291,5 +282,4 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
 .kv{margin:12px 0;display:grid}
 .kv>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
-.saved{display:grid;gap:8px;align-content:start}
 .cab>.notice,.cab>.empty{margin:0}

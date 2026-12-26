@@ -133,6 +133,8 @@ function render(){
   if(r.view==='create'&&r.id&&(r.id==='own'||TPL.some(t=>t.id===r.id)))selTpl=r.id;
   if(r.view!=='create'&&(form.id||form.rep))resetForm();
   here=r;
+  if(r.view!=='task')$('t-abar')?.remove();
+  if(r.view!=='tasks'&&typeof sheetOn==='function'&&sheetOn())feedSheet(false);
   const sec=r.view==='p'?'portfolio':r.view;
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+sec));
   paintNav(r,role);
@@ -150,20 +152,22 @@ function renderTemplates(){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],[data-act],[data-madd],[data-mdel],[data-fav],[data-cf],[data-reg],#logout,#l-eye,#m-again');
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],[data-act],[data-madd],[data-mdel],[data-fav],[data-share],[data-tk],[data-cf],[data-reg],#logout,#l-eye,#m-again');
   const sc=e.target.closest('[data-prices],[data-scroll]');
   // ссылки внутри окон «Меню» и «Аккаунт» закрывают окно и идут дальше сами
   if(e.target.closest('[data-close]')&&$('dlg').open)$('dlg').close();
   if(sc){e.preventDefault();const id=sc.dataset.scroll||'prices';if(route().view!=='home')location.hash='home';setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),60);return}
   if(!b)return;
   if(b.dataset.task){openTask(b.dataset.task)}
+  else if(b.dataset.share){shareTask(b.dataset.share)}
+  else if(b.dataset.tk){taskMain(b)}
   else if(b.dataset.act)onAct(b);
   else if(b.dataset.madd){const x=$(b.dataset.madd);if(x.children.length>=(+x.dataset.max||5))return toast(L('Больше ссылок добавить нельзя: всего до 5'));x.insertAdjacentHTML('beforeend',matRow());x.lastElementChild.querySelector('input').focus()}
   else if('mdel' in b.dataset){const w=b.closest('.mrow'),x=w.parentNode;w.remove();if(!x.children.length)x.innerHTML=matRow()}
   else if(b.dataset.tpl){selTpl=b.dataset.tpl;const h='create/'+selTpl;if(location.hash==='#'+h)render();else location.hash=h}
-  else if(b.dataset.f){filter=b.dataset.f;renderFeed()}
+  else if(b.dataset.f){feedSet({dir:b.dataset.f})}
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();const r=route();if(r.view==='cabinet'&&r.tab==='students')renderPortfolio();else location.hash='cabinet/students';window.scrollTo({top:0})}
-  else if(b.dataset.fav){const on=fav.toggle(b.dataset.fav);b.setAttribute('aria-pressed',on);if(route().view==='cabinet')renderCabinet()}
+  else if(b.dataset.fav){favToggle(b.dataset.fav)}
   else if(b.dataset.cf){cabF=b.dataset.cf;renderCabinet()}
   else if(b.dataset.login){backRoute=backOf(b.dataset.back);login(b.dataset.login,'signup')}
   else if('reg' in b.dataset){backRoute=curBack();login('student','signup')}
@@ -179,7 +183,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='l-eye'){const inp=$('l-pass'),show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?L('Скрыть'):L('Показать');b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?L('Скрыть пароль'):L('Показать пароль'));inp.focus()}
   else if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast(L('Ссылка скопирована'))}catch(err){toast(L('Не получилось скопировать. Выделите ссылку и скопируйте вручную'))}}
   else if(b.dataset.reeval){reeval=b.dataset.reeval;render()}
-  else if(b.dataset.k){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));['file','link','text'].forEach(k=>$('k-'+k).hidden=k!==b.dataset.k)}
+  else if(b.dataset.k){b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});['file','link','text'].forEach(k=>$('k-'+k).hidden=k!==b.dataset.k)}
   else if(b.dataset.r){
     const co=b.dataset.r==='company';
     b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});

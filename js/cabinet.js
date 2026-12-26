@@ -15,7 +15,8 @@ function renderCabinet(){
   $('cab-sub').textContent=co?L('Ваши задания, присланные решения и отзывы студентам.'):L('Ваши решения, награда, портфолио и отзывы компаний.');
   $('cab-tabs').innerHTML=TABS[u.role].map(k=>{
     const on=k===tab,c=co?(k==='inbox'?n.inbox:k==='tasks'?n.late:0):(k==='tasks'?n.tasks:0),nm=TAB_NAME[u.role][k];
-    return `<a role="tab" id="tab-${k}" href="#cabinet/${k}" aria-selected="${on}"${on?' aria-current="page"':''}${needL(nm,c)}>${nm}${bdg(c)}</a>`;
+    const sv=!co&&k==='saved'&&fav.count()?`<span class="cnt">${fav.count()}</span>`:'';
+    return `<a role="tab" id="tab-${k}" href="#cabinet/${k}" aria-selected="${on}"${on?' aria-current="page"':''}${needL(nm,c)}>${nm}${bdg(c)}${sv}</a>`;
   }).join('');
   const pf=co?tab==='students':tab==='portfolio';
   $('cab').hidden=pf;$('cab-pf').hidden=!pf;
@@ -61,7 +62,7 @@ const ST={
     if(!loaded)return waiting();
     const all=S.tasks.concat(EXAMPLES);fav.prune(all.map(t=>t.id));
     const list=fav.list().map(id=>all.find(t=>t.id===id)).filter(Boolean);
-    return (list.length?`<div class="tasks">${list.map(t=>`<div class="saved">${taskCard(t)}<button type="button" class="btn ghost sm" data-fav="${esc(t.id)}" aria-pressed="true">${ic('bookmark','s16')}${L('Убрать из сохранённых')}</button></div>`).join('')}</div>`
+    return (list.length?`<div class="tasks">${list.map(t=>taskCard(t)).join('')}</div>`
       :empty('bookmark',L('Вы ещё ничего не сохраняли'),L('Нажмите «Сохранить» на странице задания.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>'))
       +`<p class="mut" style="font-size:15px;margin-top:16px">${L('Список хранится в этом браузере: на другом устройстве его не будет.')}</p>`;
   },

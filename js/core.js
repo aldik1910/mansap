@@ -90,8 +90,8 @@ const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|l
 // Сменился аккаунт: в форме и скрытых разделах не должно остаться данных прошлого человека.
 function wipe(){teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;cabF='all';resetForm();
   // начатые формы прошлого человека не переносим на страницы нового
-  document.querySelectorAll('form[data-dirty]').forEach(f=>f.removeAttribute('data-dirty'));$('task-page').dataset.id='';
-  $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=''}
+  document.querySelectorAll('form[data-dirty]').forEach(f=>f.removeAttribute('data-dirty'));$('task-page').dataset.id='';$('t-abar')?.remove();
+  $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('t-side').innerHTML=$('t-rules').innerHTML=$('t-more').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=''}
 // Сессия кончилась: с личных экранов уходим на главную, на публичных остаёмся.
 function dropSession(){if(!S.user)return;S=blank();wipe();save();if(PRIVATE.includes(route().view))location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
@@ -115,6 +115,42 @@ function patch(box,items){
     put(c,h);prev=c;
   });
 }
+// ---------- уход с начатой формы (UX_FLOW §8) ----------
+// Общая защита для всех экранов с формой, которую метит boot.js (form[data-dirty]): решение, оценка, роль команды.
+// leaveGuard(go): формы нет, идём сразу; форма начата, спрашиваем «Не сохранено. Уйти или остаться?» и идём, только если человек ушёл.
+// Адреса (hashchange), закрытие вкладки (beforeunload) и ссылки проходят здесь же. Следующие экраны вызывают то же самое.
+const dirtyForm=()=>document.querySelector('.view.on form[data-dirty]')||document.querySelector('#dlg[open] form[data-dirty]');
+function leaveGuard(go){
+  if(!dirtyForm())return go();
+  // Начатая форма может сидеть в самом окне (роль команды): её узлы откладываем целиком, чтобы «Остаться» вернул их с введённым.
+  const box=$('dlg-body'),kept=$('dlg').open&&box.querySelector('form[data-dirty]')?[...box.childNodes]:null;
+  box.replaceChildren();box.insertAdjacentHTML('beforeend',L`<h2 style="font-size:28px;padding-right:40px">Не сохранено</h2><p>Вы начали заполнять форму. Если уйти, написанное и выбранный файл пропадут.</p><p><b>Уйти или остаться?</b></p>
+    <div class="row"><button type="button" class="btn" data-leave="stay">Остаться</button><button type="button" class="btn ghost" data-leave="go">Уйти без сохранения</button></div>`);
+  leaveGo=go;leaveKept=kept;$('dlg').dataset.cur='';if(!$('dlg').open)$('dlg').showModal();
+  box.querySelector('[data-leave=stay]').focus();
+}
+let leaveGo=null,leaveKept=null;
+// Вернуть отложенное окно: «Остаться», Esc, крестик и клик по подложке дают то же самое.
+function leaveBack(){
+  const k=leaveKept;leaveGo=leaveKept=null;
+  if(k&&$('dlg').open&&$('dlg-body').querySelector('[data-leave]')){$('dlg-body').replaceChildren(...k)}
+  else if(!k&&$('dlg-body').querySelector('[data-leave]')){$('dlg').close()}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-leave]');if(!b)return;
+  if(b.dataset.leave==='stay')return leaveBack();
+  const go=leaveGo;leaveGo=leaveKept=null;$('dlg').close();
+  if(go){document.querySelectorAll('form[data-dirty]').forEach(f=>{f.removeAttribute('data-dirty');f.reset()});$('task-page').dataset.id='';go()}
+});
+// Esc и крестик закрывают окно: это «Остаться». Если окно с формой уже закрыто, возвращать нечего.
+$('dlg').addEventListener('cancel',e=>{if($('dlg-body').querySelector('[data-leave]')&&leaveKept){e.preventDefault();leaveBack()}});
+// Крестик и подложка при отложенной форме тоже означают «Остаться» (слушаем раньше boot.js, в фазе перехвата).
+$('dlg').addEventListener('click',e=>{if(leaveKept&&(e.target===$('dlg')||e.target.closest('#dlg-x'))){e.stopImmediatePropagation();leaveBack()}},true);
+$('dlg').addEventListener('close',()=>{leaveGo=leaveKept=null});
+// Закрытие вкладки (beforeunload) слушаем, только пока форма начата: постоянный обработчик отключает быстрый возврат страницы и тормозит переходы в автотестах.
+const buStop=e=>{if(dirtyForm()){e.preventDefault();e.returnValue=''}};let buOn=false;
+const buSync=()=>{const d=!!dirtyForm();if(d&&!buOn)addEventListener('beforeunload',buStop);else if(!d&&buOn)removeEventListener('beforeunload',buStop);buOn=d};
+for(const t of ['input','change','submit','hashchange','close'])addEventListener(t,()=>setTimeout(buSync,0),true);
 // Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
 const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const isId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));

@@ -1,5 +1,5 @@
 // Тест логики ленты: js/fav.js, js/market.js, js/draft.js. Запуск: node docs/redesign/tests/market.test.mjs
-// Файлы грузятся как классические скрипты через vm. Порядок «Для вас» сверяется со старым кодом из js/feed.js.
+// Файлы грузятся как классические скрипты через vm. Порядок «Для вас» сверяется с замороженной копией старого кода из js/feed.js.
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,11 +133,13 @@ t('сортировки',()=>{
   eq(ev('mkSort')([A,B],'new',base).length,2);eq(ids(ev('mkSort')([A,B],'нет-такой',base)),['B','A']);
 });
 t('«Для вас» совпадает со старой функцией feed.js',()=>{
-  const o=env();const feed=src('js/feed.js');
+  const o=env();
+  // Старая логика из js/feed.js до переноса в js/market.js, замороженная копия (сам feed.js теперь работает с DOM и в vm не грузится).
+  const feed="const ints=()=>S.user?.role==='student'&&S.user.interests||[];\nconst daysTo=d=>Math.round((new Date(d)-new Date(todayKZ()))/864e5);\nconst fit=t=>{if(!prefs||t.ex)return 0;const d=daysTo(t.dl);return (prefs.goal===t.rw?4:0)+(prefs.pace==='low'&&d>=7||prefs.pace==='high'&&d<7?2:0)+(prefs.level==='new'&&tplOf(t).checks.length<=4?1:0)};\nconst suits=t=>ints().includes(tplOf(t).dir)&&fit(t)>=4;";
   o.load('js/data.js');o.run('const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10)');
   o.run('S={user:{role:"student",interests:["Сайт","Фото","Дизайн","SMM","Таблицы"]}};let filter=null');
   // feed.js: функции fit, ints, daysTo; prefs берём как в data.js (let prefs)
-  vm.runInContext(feed,o.c,{filename:'js/feed.js'});o.load('js/market.js');
+  vm.runInContext(feed,o.c,{filename:'feed.js (старая логика)'});o.load('js/market.js');
   let seed=7;const rnd=n=>(seed=(seed*16807)%2147483647)%n;
   const RW=['money','intern','review'],TP=['smm','logo','site','table','text','photo'];
   const tasks=Array.from({length:60},(_,i)=>mk({id:'t'+i,tpl:TP[rnd(6)],rw:RW[rnd(3)],dl:day(rnd(25)),n:rnd(9),n0:'2026-12-'+String(1+i%28).padStart(2,'0')+'T10:00:00Z'}));

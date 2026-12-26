@@ -28,14 +28,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=4">
-<link rel="stylesheet" href="css/components.css?v=4">
-<link rel="stylesheet" href="css/home.css?v=4">
-<link rel="stylesheet" href="glass.css?v=4">
-<link rel="stylesheet" href="chat.css?v=4">
-<link rel="stylesheet" href="career.css?v=4">
-<link rel="stylesheet" href="team.css?v=4">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/tokens.css?v=5">
+<link rel="stylesheet" href="css/components.css?v=5">
+<link rel="stylesheet" href="css/home.css?v=5">
+<link rel="stylesheet" href="css/market.css?v=5">
+<link rel="stylesheet" href="glass.css?v=5">
+<link rel="stylesheet" href="chat.css?v=5">
+<link rel="stylesheet" href="career.css?v=5">
+<link rel="stylesheet" href="team.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -235,9 +236,53 @@
   <div class="vhead"><h1>Лента <em>заданий</em></h1><p>Реальные задачи малого бизнеса со всего Казахстана. Выберите направление, откройте задание и сдайте решение до срока.</p></div>
   <div id="win-note" hidden></div>
   <div class="ints" id="ints" hidden></div>
-  <div class="filters" id="filters"></div>
-  <div id="teams" hidden></div>
-  <div class="tasks" id="feed"></div>
+  <div class="mk-bar">
+    <div class="mk-search" role="search">
+      <label class="sr" for="f-q">Поиск по названию, компании, описанию</label>
+      <svg class="i" aria-hidden="true"><use href="img/icons.svg#search"/></svg>
+      <input id="f-q" type="search" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="Найти задание">
+      <button type="button" class="icon-btn" id="f-qx" aria-label="Очистить поиск" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button>
+    </div>
+    <button type="button" class="btn ghost mk-open" id="f-open" aria-haspopup="dialog" aria-controls="f-panel" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#sliders-horizontal"/></svg><span id="f-open-t">Фильтры</span></button>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Направления"></div>
+  <div class="mk-line">
+    <p class="mk-count" id="f-count" role="status" aria-live="polite"></p>
+    <div class="mk-sort"><label for="f-sort">Сортировка</label><div class="select"><select id="f-sort"></select><svg class="i" aria-hidden="true"><use href="img/icons.svg#chevron-down"/></svg></div></div>
+  </div>
+  <div class="mk-active" id="f-active" role="group" aria-label="Выбранные фильтры" hidden></div>
+  <div class="mk">
+    <aside class="mk-panel" id="f-panel" aria-labelledby="f-ptitle">
+      <div class="mk-ph"><span class="mk-grip" aria-hidden="true"></span><h2 id="f-ptitle">Фильтры</h2><button type="button" class="icon-btn" id="f-close" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button></div>
+      <div class="mk-pb">
+        <fieldset class="mk-fs"><legend>Награда</legend>
+          <label class="check"><input type="checkbox" name="rw" value="money"><span>Оплата</span><b class="n" data-n="rw.money"></b></label>
+          <label class="check"><input type="checkbox" name="rw" value="intern"><span>Стажировка</span><b class="n" data-n="rw.intern"></b></label>
+          <label class="check"><input type="checkbox" name="rw" value="review"><span>Отзыв и кейс</span><b class="n" data-n="rw.review"></b></label>
+        </fieldset>
+        <div class="field"><label for="f-min">Сумма оплаты</label><div class="select"><select id="f-min"></select><svg class="i" aria-hidden="true"><use href="img/icons.svg#chevron-down"/></svg></div></div>
+        <fieldset class="mk-fs"><legend>Срок</legend>
+          <label class="check r"><input type="radio" name="due" value=""><span>Любой</span></label>
+          <label class="check r"><input type="radio" name="due" value="d3"><span>До 3 дней</span><b class="n" data-n="due.d3"></b></label>
+          <label class="check r"><input type="radio" name="due" value="d7"><span>До 7 дней</span><b class="n" data-n="due.d7"></b></label>
+          <label class="check r"><input type="radio" name="due" value="more"><span>Больше 7 дней</span><b class="n" data-n="due.more"></b></label>
+        </fieldset>
+        <fieldset class="mk-fs" id="f-st" hidden><legend>Статус</legend>
+          <label class="check r"><input type="radio" name="status" value=""><span>Все</span></label>
+          <label class="check r"><input type="radio" name="status" value="todo"><span>Не сдано</span><b class="n" data-n="status.todo"></b></label>
+          <label class="check r"><input type="radio" name="status" value="done"><span>Сдано мной</span><b class="n" data-n="status.done"></b></label>
+        </fieldset>
+        <label class="check mk-saved"><input type="checkbox" id="f-saved"><span>Только сохранённые</span><b class="n" data-n="saved"></b></label>
+        <div class="field mk-s2"><label for="f-sort2">Сортировка</label><div class="select"><select id="f-sort2"></select><svg class="i" aria-hidden="true"><use href="img/icons.svg#chevron-down"/></svg></div></div>
+      </div>
+      <div class="mk-pf"><button type="button" class="btn ghost" id="f-reset2">Сбросить</button><button type="button" class="btn" id="f-show">Показать</button></div>
+    </aside>
+    <div class="mk-main">
+      <div id="teams" hidden></div>
+      <div class="mk-list" id="feed"></div>
+    </div>
+  </div>
+  <div class="mk-scrim" id="f-scrim" hidden></div>
 </div></section>
 
 <!-- CREATE -->
@@ -292,11 +337,16 @@
 <!-- TASK -->
 <section class="view" id="v-task"><div class="wrap">
   <a class="back" id="t-back" href="#tasks"></a>
-  <article class="tpage" id="task-page" data-id="">
-    <div id="t-body"></div>
-    <div id="t-note"></div>
-    <div id="t-act"></div>
-  </article>
+  <div class="tp" id="task-page" data-id="">
+    <article class="tp-main">
+      <div id="t-body"></div>
+      <div id="t-note"></div>
+      <div id="t-act"></div>
+      <div id="t-rules"></div>
+    </article>
+    <aside class="card side tp-side" id="t-side" aria-label="Награда и срок"></aside>
+  </div>
+  <div id="t-more"></div>
 </div></section>
 
 <!-- CABINET -->
@@ -343,13 +393,13 @@
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button><div class="dlg" id="dlg-body"></div></dialog>
 
 <!-- Казахский словарь нужен только казахской версии -->
-<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=4"><\/script>')</script>
-<script src="lang.js?v=4"></script>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=5"><\/script>')</script>
+<script src="lang.js?v=5"></script>
 <script>L.page()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="chat.js?v=4"></script>
-<script src="career.js?v=4"></script>
-<script src="team.js?v=4"></script>
+<script src="chat.js?v=5"></script>
+<script src="career.js?v=5"></script>
+<script src="team.js?v=5"></script>
 <script>
 // Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
 // Publishable key публичный по задумке: доступ к данным ограничивают правила в базе.
@@ -358,21 +408,21 @@ const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const CONSENT_VER='2026-12-25-4';
 </script>
-<script src="js/data.js?v=4"></script>
-<script src="js/core.js?v=4"></script>
-<script src="js/home.js?v=4"></script>
-<script src="js/fav.js?v=4"></script>
-<script src="js/market.js?v=4"></script>
-<script src="js/draft.js?v=4"></script>
-<script src="js/feed.js?v=4"></script>
-<script src="js/create.js?v=4"></script>
-<script src="js/cabinet.js?v=4"></script>
-<script src="js/portfolio.js?v=4"></script>
-<script src="js/task.js?v=4"></script>
-<script src="js/auth.js?v=4"></script>
-<script src="js/router.js?v=4"></script>
-<script src="js/boot.js?v=4"></script>
-<script src="js/motion.js?v=4"></script>
-<script src="glass.js?v=4"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/home.js?v=5"></script>
+<script src="js/fav.js?v=5"></script>
+<script src="js/market.js?v=5"></script>
+<script src="js/draft.js?v=5"></script>
+<script src="js/feed.js?v=5"></script>
+<script src="js/create.js?v=5"></script>
+<script src="js/cabinet.js?v=5"></script>
+<script src="js/portfolio.js?v=5"></script>
+<script src="js/task.js?v=5"></script>
+<script src="js/auth.js?v=5"></script>
+<script src="js/router.js?v=5"></script>
+<script src="js/boot.js?v=5"></script>
+<script src="js/motion.js?v=5"></script>
+<script src="glass.js?v=5"></script>
 </body>
 </html>
