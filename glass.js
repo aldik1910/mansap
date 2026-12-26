@@ -1,4 +1,4 @@
-// Стеклянный бегунок: один на группу вкладок, переезжает к активной и слегка тянется, как капля.
+// Бегунок активной вкладки: один на группу, переезжает к активной без растягивания (плоская подложка, D8).
 // Группы перерисовываются через innerHTML, поэтому прошлое место помним отдельно от элемента.
 (()=>{
   const BOX='.links,.filters,.seg,.rank,.tabs',ON='.on:not(.glass),[aria-selected=true]';
@@ -25,9 +25,7 @@
     el.className='glass on'+(tone?' '+tone:'')+(from?'':' jump');
     el.style.borderRadius=getComputedStyle(on).borderRadius;put(pos);
     if(!from){el.offsetWidth;el.classList.remove('jump')}
-    const dx=from?x-from[0]:0,dy=from?y-from[1]:0;m.pos=pos;m.key=key;
-    if((Math.abs(dx)>4||Math.abs(dy)>4)&&!calm.matches)
-      el.animate([{transform:'none'},{transform:Math.abs(dx)>=Math.abs(dy)?'scale(1.12,.84)':'scale(.94,1.14)',offset:.35},{transform:'scale(.98,1.03)',offset:.7},{transform:'none'}],{duration:550,easing:'ease-out',pseudoElement:'::before'});
+    const dx=from?x-from[0]:0;m.pos=pos;m.key=key;
     // длинный ряд: активная вкладка всегда на виду
     if(box.scrollWidth>box.clientWidth+1&&(!from||dx))box.scrollTo({left:x-(box.clientWidth-pos[2])/2,behavior:from&&!calm.matches?'smooth':'auto'});
   }

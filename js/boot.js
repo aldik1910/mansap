@@ -54,7 +54,7 @@ $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').va
 // ---------- тема: система / светлая / тёмная ----------
 (()=>{
   const R=document.documentElement,box=$('tt'),btn=[...box.querySelectorAll('button')],sys=matchMedia('(prefers-color-scheme: light)');
-  let cur='dark',token=0;try{const t=localStorage.getItem('mansap-theme');if(t==='light'||t==='system')cur=t}catch(e){}
+  let cur='light',token=0;try{const t=localStorage.getItem('mansap-theme');if(t==='dark'||t==='system')cur=t}catch(e){}
   const light=()=>cur==='light'||cur==='system'&&sys.matches;
   const mark=()=>btn.forEach((b,i)=>{const on=b.dataset.themeSet===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on)box.style.setProperty('--n',i)});
   const paint=()=>{R.classList.toggle('light',light());document.querySelector('meta[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--bg').trim()};

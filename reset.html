@@ -7,43 +7,30 @@
 <title>Mansap · Восстановление пароля</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f121c">
+<meta name="theme-color" content="#f8faf9">
 <script>(function(){var l,q;try{var u=new URL(location.href);q=u.searchParams.get("lang");if(q==="kk"||q==="ru"){localStorage.setItem("mansap-lang",q);u.searchParams.delete("lang");history.replaceState(null,"",u.pathname+u.search+u.hash)}l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=q==="kk"||/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
-<script>try{var t=localStorage.getItem("mansap-theme");if(t==="light"||t==="system"&&matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("mansap-theme");if(t!=="dark"&&(t!=="system"||matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
+<link rel="stylesheet" href="css/tokens.css?v=2">
+<link rel="stylesheet" href="css/components.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#0f121c;--s1:#161b28;--s2:#1e2433;--line:#2a3242;--ink:#f3f4f8;--mut:#9ba3b4;--accent-student:#2dd4aa;--accent-business:#f2c14e;--danger:#fc4830;--on-accent:#0b0e16;--accent-student-soft:rgba(45,212,170,.14);--accent-business-soft:rgba(242,193,78,.14);--accent-student-text:#2dd4aa;--accent-business-text:#f2c14e;--danger-text:#ff7a63;--navbg:rgba(15,18,28,.86)}
-:root.light{color-scheme:light;--bg:#f7f5f0;--s1:#fff;--s2:#f1eee7;--line:#e2ddd2;--ink:#141823;--mut:#5b6170;--accent-student-soft:rgba(45,212,170,.18);--accent-business-soft:rgba(242,193,78,.22);--accent-student-text:#0c6e54;--accent-business-text:#875800;--danger-text:#b8321b;--navbg:rgba(247,245,240,.88)}
-:root.light .btn{color:#fff}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
-html:not(.light) body{background:radial-gradient(1100px 620px at 75% -8%,rgba(45,212,170,.1),transparent 70%),var(--bg) fixed}
-a{color:inherit}
-h1{margin:0;line-height:1.15;letter-spacing:-.01em;font-size:26px}
-.nav{border-bottom:1px solid var(--line)}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.nav{border-bottom:1px solid var(--line);background:var(--navbg)}
 .nav .wrap{display:flex;align-items:center;min-height:64px}
-.logo{font-weight:800;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo i{width:30px;height:30px;border-radius:50% 50% 50% 8px;background:var(--accent-student);display:grid;place-items:center;font-style:normal;color:var(--on-accent);font-size:16px}
-.card{max-width:420px;margin:40px auto;background:var(--s1);border-radius:24px;padding:28px;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:14px}
-.card label{display:grid;gap:6px;font-size:15px;color:var(--mut)}
+.card{max-width:420px;margin:40px auto;display:grid;gap:16px;padding:24px}
+.card h1{font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.card label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .card p{margin:0}
-.mut{color:var(--mut)}
-input{font:16px Inter,sans-serif;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-input:focus{border-color:var(--accent-student-text);outline:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:99px;border:0;font:600 15px Inter,sans-serif;background:var(--accent-student);color:var(--on-accent);cursor:pointer;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn:disabled{opacity:.5;cursor:default}
+input{width:100%;min-height:44px;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--s1);color:var(--ink);font-size:16px;line-height:1.4}
+input::placeholder{color:var(--mut);opacity:1}
+input:hover{border-color:var(--ink)}
+input:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.err{color:var(--danger-text);margin:0;font-size:15px}
-.ok{color:var(--accent-student-text);margin:0;font-size:15px}
-:focus-visible{outline:2px solid var(--accent-student-text);outline-offset:2px}
-html.tr-wait body{visibility:hidden}
-.lng{margin-left:auto;min-height:44px;min-width:52px;padding:8px 14px;border-radius:14px;border:0;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.err{color:var(--danger-text);margin:0;font-size:14px}
+.ok{color:var(--accent-student-text);margin:0;font-size:14px}
+.lng{margin-left:auto}
 </style>
 </head>
 <body>
