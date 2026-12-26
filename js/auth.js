@@ -26,8 +26,8 @@ function login(role,mode){
   (up?$('l-n'):$('l-email')).focus();
 }
 // ---------- окна «Аккаунт» и «Меню» ----------
-// До 760px тема (#tt) и язык (#lng) переезжают в окно: те же узлы, на выходе возвращаются в шапку (COORDINATION п.2).
-const TT=$('tt'),LNG=$('lng'),phone=matchMedia('(max-width:760px)');
+// До 1100px тема (#tt) и язык (#lng) переезжают в окно: те же узлы, на выходе возвращаются в шапку (COORDINATION п.2).
+const TT=$('tt'),LNG=$('lng'),phone=matchMedia('(max-width:1100px)');
 const dock=()=>{const b=$('dlg-body').querySelector('[data-dock]');if(b&&phone.matches)b.append(TT,LNG)};
 const undock=()=>{if(TT.parentNode!==$('tools'))$('tools').append(TT,LNG)};
 const dlgRows=a=>`<nav class="dl-list">${a.map(([h,t,i,x])=>`<a class="dl-row" href="${h}" data-close${x||''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav>`;

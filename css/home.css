@@ -1,0 +1,287 @@
+/* =====================================================================
+   Главная #home (PAGE_STRUCTURE §1). Только переменные из tokens.css.
+   Мотив: лента проверки .proof. Без градиентов, стекла, теней и эмодзи.
+   Движение только transform и opacity; при reduced-motion всё статично.
+   ===================================================================== */
+#v-home{--sp:clamp(56px,8vw,104px)}
+#v-home h2 em{color:var(--mut)}
+[data-role=company] .only-stu,[data-role=student] .only-biz{display:none!important}
+.hsec{padding-block:var(--sp)}
+.hsec.alt{background:var(--band);border-block:1px solid var(--line)}
+.hsec.alt+.hsec.alt{border-top:0}
+/* заголовок раздела: слева крупный заголовок, справа пояснение */
+.hh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px;margin-bottom:clamp(32px,4.5vw,56px)}
+.hh h2,.tplx-h h2,.pfx-t h2,.faq-h,.cta h2{font-size:clamp(28px,3.8vw,46px);line-height:1.08;letter-spacing:-.035em}
+.hh h2{max-width:22ch}
+.hh p,.tplx-h p,.pfx-t p{max-width:44ch;font-size:17px;line-height:1.55;color:var(--mut)}
+.hh>p{flex:1 1 280px}
+
+/* ===== 1. Первый экран ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(40px,6vw,88px) clamp(48px,6vw,80px)}
+.hero-tag .pill,.pfx-t>.pill{white-space:normal;background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);min-height:28px;padding:3px 10px}
+.hero h1{margin-top:20px;font-size:clamp(38px,5.2vw,66px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+.hero .lead{margin-top:24px;max-width:34em;font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--mut)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero-cta .btn{min-height:52px;padding-inline:24px;font-size:16px}
+.flow{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:620px}
+.flow li{display:grid;gap:10px;align-content:start;padding-right:8px;font-size:14px;font-weight:500;line-height:1.35}
+.flow li::before{content:"";height:8px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.flow li:last-child::before{background:var(--accent-student-text);box-shadow:none}
+.trust{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;color:var(--mut)}
+.trust li{display:flex;align-items:flex-start;gap:8px;min-height:28px}
+.trust .i{color:var(--accent-student-text);margin-top:2px}
+.hero-phone{display:grid;place-items:center;padding:clamp(24px,4vw,40px) 16px;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--band)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-phone{max-width:560px;width:100%;margin-inline:auto}}
+@media(max-width:560px){
+  .hero-cta{flex-direction:column}.hero-cta .btn{width:100%}
+  .flow{grid-template-columns:1fr;gap:14px}
+  .flow li{grid-template-columns:36px 1fr;align-items:center;gap:12px}
+  .trust{flex-direction:column}
+}
+
+/* ===== 2. Цифры ===== */
+.nums .wrap{padding-bottom:var(--sp)}
+.nums .eyebrow{padding-top:28px;border-top:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 0;padding:0;list-style:none}
+.facts li{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-inline:clamp(16px,3vw,40px)}
+.facts li:first-child{padding-left:0}
+.facts li+li{border-left:1px solid var(--line)}
+.facts .big{font-size:clamp(44px,6vw,76px);font-weight:600;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.facts p{font-size:16px;line-height:1.45;max-width:26em}
+.facts small{margin-top:auto;font-size:13px;color:var(--mut)}
+.facts small a{display:inline-block;padding-block:12px;text-underline-offset:3px}
+.nums .stats{margin-top:24px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nums .stat{padding:24px clamp(16px,2.4vw,32px)}
+.nums .stat .v{font-size:clamp(34px,4.4vw,56px);line-height:1.05;letter-spacing:-.04em}
+.nums .stat .k{font-size:14px;margin-bottom:8px}
+.h-note{margin-top:12px;font-size:13px;color:var(--mut)}
+@media(max-width:760px){.nums .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.nums .stat:nth-child(odd){border-left:0}.nums .stat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:760px){
+  .facts{grid-template-columns:1fr}
+  .facts li,.facts li:first-child{padding:20px 0}
+  .facts li+li{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ===== 3. Зачем это нужно: две колонки и сравнение ===== */
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pb{padding-right:clamp(20px,4vw,64px)}
+.pb+.pb{padding:0 0 0 clamp(20px,4vw,64px);border-left:1px solid var(--line)}
+.pb h3{display:flex;align-items:center;gap:12px;font-size:22px}
+.pb .lead{margin-top:12px;font-size:16px;color:var(--mut);max-width:34em}
+.pb ul{list-style:none;margin:28px 0 0;padding:0}
+.pb li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center;padding-block:20px;border-top:1px solid var(--line)}
+.pb li:last-child{padding-bottom:0}
+.pb .big{font-size:clamp(34px,3.6vw,48px);font-weight:600;line-height:1;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pb li p{font-size:16px;line-height:1.4}
+.pb small{font-size:13px;color:var(--mut)}
+.pb small a{display:inline-block;padding-block:12px;text-underline-offset:3px}
+.ways-h{margin:clamp(40px,6vw,72px) 0 16px;font-size:20px}
+.ways{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr 1.5fr;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.ways li{padding:22px 24px}
+.ways li+li{border-left:1px solid var(--line)}
+.ways b{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.ways p{margin-top:8px;color:var(--mut);font-size:15px}
+.ways .us{background:var(--dcs)}
+.ways .us p{color:var(--ink)}.ways .us .i{color:var(--dct)}
+@media(max-width:860px){
+  .sides{grid-template-columns:1fr}
+  .pb{padding-right:0}
+  .pb+.pb{padding:36px 0 0;margin-top:36px;border-left:0;border-top:1px solid var(--line)}
+  .ways{grid-template-columns:1fr}
+  .ways li+li{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:480px){.pb li{grid-template-columns:1fr;gap:8px}}
+
+/* ===== 4. Как это работает: переключатель и ряд шагов-сегментов ===== */
+.paths{display:grid;gap:32px;justify-items:start}
+.pswitch{display:flex;max-width:100%}
+.pswitch button{flex:none;white-space:nowrap}
+.paths[data-show=biz] .path.tone-stu,.paths[data-show=stu] .path.tone-biz{display:none}
+.path{width:100%}
+.path>h3{display:flex;align-items:center;gap:12px;font-size:18px;margin-bottom:28px}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+.step{position:relative;display:grid;gap:14px;align-content:start}
+.step::before{content:"";height:8px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.step::after{content:"";position:absolute;left:0;top:0;width:100%;height:8px;border-radius:2px;background:var(--dct);transform-origin:left;transition:transform .3s var(--ease)}
+.motion .step:not(.lit)::after{transform:scaleX(0)}
+.motion .step:nth-of-type(2)::after{transition-delay:.08s}.motion .step:nth-of-type(3)::after{transition-delay:.16s}.motion .step:nth-of-type(4)::after{transition-delay:.24s}
+.step .num{font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.step .num::before{content:"0"}
+.step b{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;letter-spacing:-.01em;margin-top:-4px}
+.step b .i{flex:none;color:var(--dct)}
+.step p{color:var(--mut);margin-top:6px;font-size:15px}
+@media(max-width:900px){.track{grid-template-columns:1fr 1fr;row-gap:32px}}
+@media(max-width:560px){.step{justify-items:start}.step::before,.step::after{width:56px}.step::before{width:56px}}
+@media(max-width:560px){.track{grid-template-columns:1fr}}
+.bene{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(48px,7vw,88px);border-top:1px solid var(--line)}
+.ben{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;align-content:start;padding:32px clamp(16px,3vw,40px) 0}
+.ben:first-child{padding-left:0}
+.ben+.ben{border-left:1px solid var(--line)}
+.ben .big{white-space:nowrap;font-size:clamp(32px,4vw,52px);font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ben p{grid-column:1/-1;font-size:15px;color:var(--mut);margin-top:6px;max-width:26em}
+@media(max-width:760px){
+  .bene{grid-template-columns:1fr}
+  .ben,.ben:first-child{padding:24px 0 0}
+  .ben+.ben{border-left:0;border-top:1px solid var(--line);margin-top:24px}
+}
+
+/* ===== 5. Популярные задания ===== */
+.pop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pop .card.task{min-height:300px}
+.pop .card.task .co{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.pop .card.task h3{font-size:19px}
+.pop .card.task .meta{font-size:14px}
+.pop .card.task .meta{margin-top:auto}
+.pop .card.task .foot{margin-top:0;gap:12px}
+.pop .card.task .pf-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.pop .empty{grid-column:1/-1}
+
+/* ===== 6. Направления ===== */
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dg{padding-inline:clamp(16px,3vw,40px)}
+.dg:first-child{padding-left:0}
+.dg+.dg{border-left:1px solid var(--line)}
+.dg h3{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.02em;margin-bottom:16px}
+.dgl{display:flex;flex-wrap:wrap;gap:8px}
+.dgl .chip{text-decoration:none;color:var(--ink)}
+.dgl .chip .i{color:var(--dct)}
+.dgl .chip b{font-size:13px;font-weight:600;color:var(--accent-student-text)}
+@media(max-width:900px){
+  .dirs{grid-template-columns:1fr}
+  .dg,.dg:first-child{padding:28px 0}
+  .dg:first-child{padding-top:0}.dg:last-child{padding-bottom:0}
+  .dg+.dg{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ===== 7. Пример портфолио ===== */
+.pfx{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.pfx-t{display:grid;gap:20px;justify-items:start}
+.pfx-t .hero-cta{margin-top:4px}
+.card.pfx-doc{display:grid;gap:0;padding:0;overflow:hidden}
+.pfx-who{display:flex;align-items:center;gap:16px;padding:24px 24px 20px}
+.pfx-av{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:var(--s2);color:var(--mut)}
+.pfx-who b{display:block;font-size:18px;font-weight:600}
+.pfx-who .pill{margin-left:auto}
+.pfx-list{list-style:none;margin:0;padding:0}
+.pfx-list li{display:grid;gap:10px;padding:20px 24px;border-top:1px solid var(--line)}
+.pfx-list .row{justify-content:space-between;gap:8px}
+.pfx-list b{font-size:17px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pfx-list q{display:block;font-size:15px;color:var(--ink);quotes:none;padding-left:12px;border-left:2px solid var(--dct)}
+.pfx-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pfx-note{padding:14px 24px;border-top:1px solid var(--line);background:var(--band);font-size:13px;color:var(--mut)}
+@media(max-width:900px){.pfx{grid-template-columns:1fr}}
+
+/* ===== 8. Библиотека шаблонов: слева заголовок, справа список ===== */
+.tplx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px);align-items:start}
+.tplx-h{display:grid;gap:20px;justify-items:start}
+@media(min-width:901px){.tplx-h{position:sticky;top:96px}}
+.tpl-list{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.tpl-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 24px;transition:background-color .15s var(--ease)}
+.tpl-row+.tpl-row{border-top:1px solid var(--line)}
+.tpl-row:hover{background:var(--s2)}
+.tpl-row:has(a:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.tpl-row h3{font-size:17px}
+.tpl-row h3 a{text-decoration:none}
+.tpl-row h3 a::after{content:"";position:absolute;inset:0}
+.tpl-row h3 a:focus-visible{outline:none}
+.tpl-row p{margin-top:4px;font-size:14px;color:var(--mut)}
+.tpl-row .proof-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px}
+.tpl-row>.i{color:var(--mut);transition:transform .15s var(--ease)}
+.tpl-row:hover>.i{transform:translateX(2px);color:var(--ink)}
+@media(max-width:900px){.tplx{grid-template-columns:1fr}}
+@media(max-width:480px){.tpl-row{grid-template-columns:auto minmax(0,1fr);padding:18px 16px}.tpl-row>.i{display:none}}
+
+/* ===== 9. Тарифы: одна таблица, четыре столбца ===== */
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.plans .card{display:flex;flex-direction:column;gap:18px;min-height:320px;padding:28px 24px;border:0;border-radius:0;background:var(--s1)}
+.plans .card.hot{background:var(--dcs)}
+.plans h3{font-size:18px}
+.plans .price{font-size:clamp(32px,3vw,44px);white-space:nowrap;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.plans .price small{display:block;font-size:14px;font-weight:500;letter-spacing:0;margin-top:8px;color:var(--mut)}
+.plans ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.plans li{display:flex;gap:10px;align-items:flex-start}
+.plans li .i{flex:none;color:var(--accent-business-text);margin-top:2px}
+.plans .btn{margin-top:auto;align-self:start}
+@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.plans{grid-template-columns:1fr}.plans .card{min-height:0}}
+
+/* ===== 10. Вопросы ===== */
+.faq-h{margin-bottom:clamp(28px,4vw,48px)}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(32px,6vw,96px);align-items:start}
+.faq aside{position:sticky;top:96px;display:grid;gap:14px;justify-items:start}
+.faq aside p{color:var(--mut);font-size:15px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:18px;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding-block:20px}
+summary::-webkit-details-marker{display:none}
+summary .i{flex:none;color:var(--accent-student-text);transition:transform .2s var(--ease)}
+summary:focus-visible{outline-offset:-2px;border-radius:var(--r-sm)}
+details[open] summary .i{transform:rotate(45deg)}
+details .ans{padding-bottom:22px}
+details .ans p{color:var(--mut);max-width:60em;font-size:16px}
+.motion details .ans{transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.motion details .ans.hide{opacity:0;transform:translateY(-6px)}
+@media(max-width:900px){.faq{grid-template-columns:1fr}.faq aside{position:static}}
+
+/* ===== 11. Призыв ===== */
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));border:1px solid var(--line);border-radius:var(--r-xl);background:var(--s1);overflow:hidden}
+.cta-side{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:clamp(28px,5vw,64px)}
+.cta-side p{max-width:34em;font-size:17px;color:var(--mut)}
+.cta h2{font-size:clamp(26px,3vw,38px)}
+.cta-sec{padding-top:0}
+.cta-side .btn{margin-top:auto;min-height:52px;padding-inline:24px;font-size:16px}
+[data-role=guest] .cta-side+.cta-side{border-left:1px solid var(--line)}
+@media(max-width:740px){[data-role=guest] .cta-side+.cta-side{border-left:0;border-top:1px solid var(--line)}}
+
+/* ===== Телефон и карусель: экран всегда тёмный, поэтому все его цвета свои ===== */
+.phone{width:min(290px,100%);background:var(--frame);border-radius:36px;padding:12px;box-shadow:inset 0 0 0 2px var(--ph-edge);position:relative;z-index:1}
+.scr{background:var(--ph-bg);border-radius:26px;color:var(--ph-ink);--ink:var(--ph-ink);--bg:var(--ph-bg);--mut:var(--ph-mut);--s1:var(--ph-s1);--s2:var(--ph-s2);--line:var(--ph-line);--line-strong:var(--ph-mut);--accent-student-text:var(--accent-student);--accent-business-text:var(--accent-business);--accent-student-soft:var(--ph-stu-soft);--accent-business-soft:var(--ph-biz-soft)}
+.pc{position:relative;z-index:1;display:grid;justify-items:center;gap:16px;width:min(290px,100%)}
+.pc .phone{width:100%}
+.isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:12px;background:var(--frame);z-index:3}
+.pcv{position:relative;overflow:hidden;aspect-ratio:266/540;display:block;padding:0}
+.pcs{position:absolute;inset:0;padding:48px 14px 18px;display:flex;flex-direction:column;gap:10px;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.pc:not(.ready) .pcs+.pcs{display:none}
+.pc.ready .pcs{opacity:0;transform:translateX(8px)}
+.pc.ready .pcs.on{opacity:1;transform:none}
+.pc.ready .pcs.out{opacity:0;transform:translateX(-8px)}
+.pcs .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.pcs .k{font-size:12px;color:var(--mut)}
+.pcs .ex{margin-top:auto;text-align:center}
+.mini{border-radius:var(--r-md);padding:12px;display:grid;gap:6px;background:var(--s1);border:1px solid var(--line)}
+.mini b{font-size:16px;line-height:1.25}
+.mini.hl{background:var(--dcs);border-color:var(--dct)}
+.mini.hl .k{color:var(--dct)}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.posts span{aspect-ratio:1;border-radius:var(--r-sm);background:var(--s2)}
+.posts span:nth-child(1){background:var(--accent-business-soft);box-shadow:inset 0 0 0 1px var(--accent-business)}
+.posts span:nth-child(2){background:var(--accent-student-soft);box-shadow:inset 0 0 0 1px var(--accent-student)}
+.fld{font-size:13px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 10px;color:var(--ph-ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:36px}
+.fld .cur{display:inline-block;width:1px;height:1em;background:var(--accent-student);vertical-align:-2px;margin-left:1px}
+.fakebtn{min-height:40px;border-radius:var(--r-md);background:var(--accent-student);color:var(--on-accent);display:grid;place-items:center;font-weight:500;font-size:15px;transition:transform .15s var(--ease)}
+.fakebtn.ghost{background:none;color:var(--ph-ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.fakebtn.press{transform:translateY(1px)}
+.mscore{justify-items:center;text-align:center;padding:16px 14px;background:var(--accent-business-soft);border-color:var(--accent-business)}
+.mscore .num{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--accent-business)}
+.mstars{display:flex;gap:3px;color:var(--accent-business)}
+.mstars .i{fill:currentColor;width:16px;height:16px;transition:opacity .2s var(--ease)}
+.motion .mstars .i{opacity:.25}.motion .mstars .i.on{opacity:1}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.chk li{display:flex;gap:8px;align-items:center}
+.chk .tick{flex:none;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;background:var(--accent-student);color:var(--on-accent);transition:opacity .2s var(--ease)}
+.motion .chk .tick{opacity:.2}
+.chk .tick .i{width:13px;height:13px;stroke-width:3}
+.motion .chk li.on .tick{opacity:1}
+.winb{justify-self:start;transition:opacity .2s var(--ease)}
+.motion .winb{opacity:0}.motion .winb.on{opacity:1}
+.pfh{display:flex;gap:10px;align-items:center}.pfh b{display:block;font-size:16px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent-student);color:var(--on-accent);display:grid;place-items:center;font-weight:600}
+.motion .slide-in{opacity:0;transform:translateY(8px);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.motion .slide-in.on{opacity:1;transform:none}
+.pcn{display:flex;align-items:center;gap:10px}
+.pcp{width:44px;height:44px;border-radius:var(--r-md);border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.pcp .i{fill:currentColor;stroke:none}.pcp .pl{display:none}.pc.paused .pcp .pl{display:block}.pc.paused .pcp .ps{display:none}
+.pcd{display:flex;gap:2px}
+.pcd button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pcd button::after{content:"";width:18px;height:8px;border-radius:2px;background:var(--line-strong);transition:background-color .15s var(--ease)}
+.pcd button[aria-current=true]::after{background:var(--accent-student-text)}

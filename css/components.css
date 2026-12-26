@@ -155,9 +155,9 @@ textarea.input{min-height:96px;resize:vertical}
   .fpanel .field{flex:none}
 }
 
-/* ===== Закреплённая полоса действия .abar: одна главная кнопка, до 1024px ===== */
+/* ===== Закреплённая полоса действия .abar: одна главная кнопка, до 1100px ===== */
 .abar{display:none}
-@media(max-width:1024px){
+@media(max-width:1100px){
   .abar{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-nav);display:flex;align-items:center;gap:12px;min-height:64px;padding:10px var(--pad-x) calc(10px + env(safe-area-inset-bottom));background:var(--navbg);border-top:1px solid var(--line)}
   .abar .btn{flex:1}
   body:has(.abar){padding-bottom:64px}
@@ -179,7 +179,7 @@ dialog[open]{animation:pop .2s var(--ease)}
 /* ===== Шапка, нижняя навигация, подвал, кнопка помощника ===== */
 .nav{position:sticky;top:0;z-index:var(--z-nav);background:var(--navbg);border-bottom:1px solid var(--line)}
 .nav.compact{border-bottom-color:var(--line-strong)}
-.nav .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.nav .wrap{display:flex;align-items:center;gap:12px;height:64px;max-width:1360px}
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;font-size:20px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
 .logo i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px 8px 8px 2px;background:var(--accent-student);color:var(--on-accent);font:700 15px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:0}
 .links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
@@ -201,12 +201,15 @@ dialog[open]{animation:pop .2s var(--ease)}
 .fab,.btn.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:var(--z-fab);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid var(--ink);border-radius:var(--r-lg);background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;box-shadow:var(--shadow);transition:transform .15s var(--ease)}
 .fab:hover,.btn.fab:hover{background:var(--ink);transform:translateY(-1px)}.fab:active,.btn.fab:active{transform:none}
 .fab:focus-visible{outline-offset:3px}
-@media(max-width:760px){
+/* Одна граница для узкой шапки, нижней панели и полосы действия: 1100px */
+@media(max-width:1100px){
   .bnav{display:flex}
   body:has(.bnav){padding-bottom:64px}
   body:has(.bnav) .fab{bottom:calc(64px + 12px + env(safe-area-inset-bottom))}
   body:has(.bnav) .toast{bottom:72px}
   body:has(.abar) .fab{bottom:calc(64px + 12px + env(safe-area-inset-bottom))}
+}
+@media(max-width:760px){
   .fab,.btn.fab{min-height:44px}
   .foot-site .cols{grid-template-columns:1fr 1fr}.foot-site .cols>:first-child{grid-column:1/-1}
 }
