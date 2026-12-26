@@ -80,13 +80,7 @@ const ST={
     const d=Object.keys(best);
     return `<section class="panel"><h3>${L('Доказанные направления')}</h3>${d.length?`<div class="row" style="margin-top:12px">${d.map(k=>`<span class="pill tone-${DIR[k].c}">${ic(DIR[k].i,'s16')}${INTL[k]||L(k)} · ${best[k]}</span>`).join('')}</div>`:''}<p class="mut" style="font-size:15px;margin-top:12px">${d.length?L('Направление засчитано, когда компания оценила работу на 4 или выше.'):L('Пока таких нет: направление засчитывается, когда компания оценила работу на 4 или выше.')}</p></section>`+(career?.html()||'');
   },
-  settings(){
-    if(!loaded)return waiting();
-    const my=ints();
-    return contactPanel()+profileBox()
-      +`<div class="panel share"><div><b>${L('Интересы')}</b><p class="mut" style="font-size:15px">${my.length?my.map(d=>esc(L(d))).join(', '):L('Не выбраны')}</p></div><button type="button" class="btn sm ghost" data-act="interests">${my.length?L('Изменить'):L('Выбрать')}</button></div>`
-      +(prefs&&askChat?`<div class="panel share"><div><b>${L('Помощник')}</b><p class="mut" style="font-size:15px">${L('Расскажет о направлениях и подберёт задания под вас.')}</p></div><button type="button" class="btn sm ghost" data-act="chat">${ic('sparkles','s16')}${L('Спросить помощника')}</button></div>`:'');
-  }
+  settings(){return settingsView()} // js/settings.js
 };
 // Имя, почта и учёба только для чтения: база не даёт их менять (D6).
 const profileBox=()=>{
@@ -156,10 +150,7 @@ const CO={
     return a.length?a.map(t=>{const w=subsOf(t.id).find(s=>s.ev?.win);return taskPanel(t,w?`<p>${L`Победитель: ${esc(w.st)}`}</p>`:'')}).join('')
       :empty('clock',L('Завершённых заданий пока нет'),L('Когда вы выберете победителя или завершите задание, оно окажется здесь.'));
   },
-  settings(){
-    if(!loaded)return waiting();
-    return contactPanel()+profileBox();
-  }
+  settings(){return settingsView()} // js/settings.js
 };
 
 // ---------- страница оценки #review/<id задания> ----------
