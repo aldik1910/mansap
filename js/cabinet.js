@@ -107,18 +107,7 @@ const ST={
     return srS('skills')+(d.length?`<section class="card sc-sk" aria-labelledby="sc-sk-h"><h2 class="ph" id="sc-sk-h">${L('Доказанные направления')}</h2><div class="row">${d.map(k=>`<span class="pill tone-${DIR[k].c}">${ic(DIR[k].i,'s16')}${INTL[k]||L(k)} · ${best[k]}</span>`).join('')}</div><p class="mut">${L('Направление засчитано, когда компания оценила работу на 4 или выше.')}</p></section>`
       :empty('graduation-cap',L('Навыки появятся после первой оценки от 4'),L('Направление засчитывается, когда компания оценила работу на 4 или выше.'),stFind()))+(career?.html()||'');
   },
-  settings(){
-    if(!loaded)return waiting();
-    const my=ints();
-    return contactPanel()+profileBox()
-      +`<div class="panel share"><div><b>${L('Интересы')}</b><p class="mut" style="font-size:15px">${my.length?my.map(d=>esc(L(d))).join(', '):L('Не выбраны')}</p></div><button type="button" class="btn sm ghost" data-act="interests">${my.length?L('Изменить'):L('Выбрать')}</button></div>`
-      +(prefs&&askChat?`<div class="panel share"><div><b>${L('Помощник')}</b><p class="mut" style="font-size:15px">${L('Расскажет о направлениях и подберёт задания под вас.')}</p></div><button type="button" class="btn sm ghost" data-act="chat">${ic('sparkles','s16')}${L('Спросить помощника')}</button></div>`:'');
-  }
-};
-// Имя, почта и учёба только для чтения: база не даёт их менять (D6).
-const profileBox=()=>{
-  const u=S.user,co=u.role==='company';
-  return `<section class="panel"><h3>${L('Профиль')}</h3><dl class="kv"><div><dt>${co?L('Название организации'):L('Имя и фамилия')}</dt><dd>${esc(u.name)}</dd></div>${u.email?`<div><dt>${L('Почта')}</dt><dd>${esc(u.email)}</dd></div>`:''}${!co&&u.study?`<div><dt>${L('Где учитесь')}</dt><dd>${esc(u.study)}</dd></div>`:''}</dl><p class="mut" style="font-size:15px">${L('Чтобы изменить, напишите в Telegram')} <a href="https://t.me/magnus1910" target="_blank" rel="noopener">@magnus1910<span class="sr">${L(' (откроется в новой вкладке)')}</span></a></p></section>`;
+  settings(){return settingsView()} // js/settings.js
 };
 
 // ---------- компания ----------
@@ -240,10 +229,7 @@ const CO={
       return coCard(t,w?`<p class="cb-win">${ic('trophy','s16')}<span>${L`Победитель: ${esc(w.st)}`}</span><span class="pill tone-stu">${RWST[k][1]}</span></p>`:'')}).join('')}</div>`
       :empty('clock',L('Завершённых заданий пока нет'),L('Когда вы выберете победителя или завершите задание, оно окажется здесь.'),'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К заданиям')+'</a>'));
   },
-  settings(){
-    if(!loaded)return waiting();
-    return contactPanel()+profileBox();
-  }
+  settings(){return settingsView()} // js/settings.js
 };
 // Меню «Ещё» закрывают клик снаружи, выбранное действие и Esc
 document.addEventListener('click',e=>{document.querySelectorAll('details.cb-more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-act]'))d.open=false})});

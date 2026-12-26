@@ -167,7 +167,7 @@ function renderTemplates(){
 }
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],[data-act],[data-madd],[data-mdel],[data-fav],[data-share],[data-tk],[data-cf],[data-reg],#logout,#l-eye,#m-again');
+  const b=e.target.closest('[data-task],[data-tpl],[data-f],[data-pf],[data-login],[data-reeval],[data-k],[data-r],[data-swap],[data-copy],[data-act],[data-madd],[data-mdel],[data-fav],[data-share],[data-tk],[data-cf],[data-reg],[data-out],#logout,#l-eye,#m-again');
   const sc=e.target.closest('[data-prices],[data-scroll]');
   // ссылки внутри окон «Меню» и «Аккаунт» закрывают окно и идут дальше сами
   if(e.target.closest('[data-close]')&&$('dlg').open)$('dlg').close();
@@ -188,7 +188,7 @@ document.addEventListener('click',async e=>{
   else if('reg' in b.dataset){backRoute=curBack();login('student','signup')}
   else if(b.dataset.swap){login($('login-form').dataset.role,b.dataset.swap)}
   else if(b.id==='m-again')mailAgain(b);
-  else if(b.id==='logout'){
+  else if(b.id==='logout'||b.dataset.out!==undefined){
     // с личных экранов уходим на главную, на публичных (задание, шаблоны, портфолио, лента) остаёмся
     const priv=PRIVATE.includes(route().view);
     await sb.auth.signOut().catch(()=>{});draft.clear();S=blank();wipe();loaded=false;save();$('dlg').close();
