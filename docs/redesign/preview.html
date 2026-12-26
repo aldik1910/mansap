@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ru" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mansap: образец дизайн-системы</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   ТОКЕНЫ (-> css/tokens.css). :root = тёмная, :root.light = светлая (как сейчас на сайте)
+   ===================================================================== */
+:root{color-scheme:dark;
+  --bg:#0b0f0f;--band:#0e1313;--s1:#111616;--s2:#182020;--line:#263030;--line-strong:#6b7b78;--ink:#eef3f1;--mut:#9aa8a5;
+  --accent-student:#2dd4aa;--accent-student-hover:#5be3c1;--accent-business:#f2c14e;--danger:#fc4830;
+  --on-accent:#052e24;--on-danger:#1a0a07;--danger-solid:#fc4830;
+  --accent-student-soft:#11332b;--accent-business-soft:#342c14;--danger-soft:#3a1a15;
+  --accent-student-text:#2dd4aa;--accent-business-text:#f2c14e;--danger-text:#ff7a63;
+  --focus:#2dd4aa;--frame:#090b12;--navbg:rgba(11,15,15,.96);--shadow:0 8px 24px rgba(0,0,0,.5);--card-shadow:none;
+  --overlay:#fff;--backdrop:rgba(3,6,6,.72);--star-light:#f2c14e;
+  --r:12px;--r-sm:8px;--r-md:10px;--r-lg:12px;--r-xl:16px;--ease:cubic-bezier(.2,.7,.2,1);
+  --z-nav:20;--z-fab:30;--z-toast:40;--z-dialog:50;--z-skip:60;
+  --w-page:1200px;--w-read:720px;--w-form:560px;--w-aside:320px;--pad-x:max(16px,4vw)}
+:root.light{color-scheme:light;
+  --bg:#f8faf9;--band:#f1f4f3;--s1:#ffffff;--s2:#eff2f1;--line:#e1e6e4;--line-strong:#848f8c;--ink:#101615;--mut:#55615e;
+  --accent-student-hover:#26c29b;--on-accent:#052e24;--on-danger:#ffffff;--danger-solid:#c7301a;
+  --accent-student-soft:#def7ef;--accent-business-soft:#fbf1d6;--danger-soft:#fde8e4;
+  --accent-student-text:#0b6b53;--accent-business-text:#7a5200;--danger-text:#b42a14;
+  --focus:#0b6b53;--navbg:rgba(248,250,249,.96);--shadow:0 8px 24px rgba(16,22,21,.12);
+  --overlay:#000;--backdrop:rgba(16,22,21,.4);--star-light:#7a5200}
+
+/* ===== База (-> css/tokens.css) ===== */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:600;color:var(--ink)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.02em}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+h4{font-size:16px;line-height:1.4}
+p{margin:0}a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:var(--w-page);margin:0 auto;padding-inline:var(--pad-x)}
+.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.02em}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:10px;z-index:var(--z-skip);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r-sm);font-weight:500;text-decoration:none}.skip:focus{left:10px}
+.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.i.s16{width:16px;height:16px}.i.s24{width:24px;height:24px}
+.tone-stu{--dc:var(--accent-student);--dcs:var(--accent-student-soft);--dct:var(--accent-student-text)}
+.tone-biz{--dc:var(--accent-business);--dcs:var(--accent-business-soft);--dct:var(--accent-business-text)}
+
+/* ===== Мотив: лента проверки (-> css/components.css) =====
+   Один сегмент = один пункт чек-листа. Контур: пункт есть. Заливка: пункт выполнен. */
+.proof{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+.proof i{display:block;width:18px;height:8px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.proof i.on{background:var(--dct,var(--accent-student-text));box-shadow:none}
+.proof-cap{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+
+/* ===== Кнопки ===== */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:var(--r-md);border:1px solid transparent;font-size:15px;font-weight:500;line-height:1.2;text-decoration:none;white-space:nowrap;background:var(--accent-student);color:var(--on-accent);transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
+.btn:hover{background:var(--accent-student-hover)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--s1);color:var(--ink);border-color:var(--line-strong)}
+.btn.ghost:hover{background:var(--s2)}
+.btn.quiet{background:transparent;color:var(--ink);border-color:transparent}
+.btn.quiet:hover{background:var(--s2)}
+.btn.biz{background:var(--accent-business)}.btn.biz:hover{filter:brightness(.95)}
+.btn.danger{background:var(--danger-solid);color:var(--on-danger)}.btn.danger:hover{filter:brightness(.92)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.sm::before{content:"";position:absolute;inset:-4px 0}
+.btn.wide{width:100%}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;transform:none}
+.btn.is-loading{pointer-events:none}
+.btn.is-loading::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--r-md);border:1px solid transparent;background:transparent;color:var(--mut);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.icon-btn:hover{background:var(--s2);color:var(--ink)}
+.icon-btn[aria-pressed=true]{color:var(--accent-student-text)}
+.icon-btn[aria-pressed=true] .i{fill:currentColor}
+
+/* ===== Поля ===== */
+.field{display:grid;gap:6px}
+.field>label,.label{font-size:14px;font-weight:500}
+.field .hint{font-size:13px;color:var(--mut)}
+.field .err{display:none;align-items:center;gap:6px;font-size:13px;color:var(--danger-text)}
+.input,.select select,textarea.input{width:100%;min-height:44px;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--s1);font-size:16px;line-height:1.4;transition:border-color .15s var(--ease)}
+textarea.input{min-height:96px;resize:vertical}
+.input::placeholder{color:var(--mut)}
+.input:hover,.select select:hover{border-color:var(--ink)}
+.input:focus-visible,.select select:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.input:disabled,.select select:disabled{background:var(--s2);color:var(--mut);border-color:var(--line);cursor:not-allowed}
+.input[aria-invalid=true]{border-color:var(--danger-text)}
+.field:has([aria-invalid=true]) .err{display:flex}
+.select{position:relative}
+.select select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer}
+.select .i{position:absolute;right:12px;top:50%;margin-top:-10px;color:var(--mut);pointer-events:none}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.check input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:20px;height:20px;margin:0;border-radius:5px;border:1.5px solid var(--line-strong);background:var(--s1);cursor:pointer;transition:background-color .15s var(--ease)}
+.check input:hover{border-color:var(--ink)}
+.check input:checked{background:var(--accent-student-text);border-color:var(--accent-student-text)}
+.check input:checked::after{content:"";position:absolute;left:5px;top:2px;width:6px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check input:disabled{background:var(--s2);border-color:var(--line);cursor:not-allowed}
+.check input:disabled+span{color:var(--mut)}
+.check input[aria-invalid=true]{border-color:var(--danger-text)}
+
+/* ===== Карточки ===== */
+.card{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--card-shadow)}
+.card.soft{background:var(--dcs);border-color:transparent}
+.card.link{transition:border-color .15s var(--ease)}.card.link:hover{border-color:var(--line-strong)}
+.card.link:has(a:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.task{display:flex;flex-direction:column;gap:14px;padding:20px}
+.task .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task .dir{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--dct)}
+.tile{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--dcs);color:var(--dct)}
+.task h3 a{text-decoration:none}.task h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.task h3 a:focus-visible{outline:none}
+.task p{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.task .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.task .meta span{display:inline-flex;align-items:center;gap:6px}
+.task .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.task .fav{position:relative;z-index:1;margin:-8px -10px -8px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:500;line-height:1.3;background:var(--s2);color:var(--ink);white-space:nowrap}
+.pill[class*=tone-]{background:var(--dcs);color:var(--dct)}
+.pill.danger{background:var(--danger-soft);color:var(--danger-text)}
+.pill.sm{min-height:20px;padding:1px 6px;font-size:12px}
+.pill.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ===== Вкладки и фильтры ===== */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs [role=tab]{position:relative;flex:none;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mut);font-size:15px;font-weight:500;white-space:nowrap;transition:color .15s var(--ease)}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--accent-student-text)}
+.tabs .cnt{margin-left:6px;font-size:12px;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--s1);font-size:14px;font-weight:500;transition:background-color .15s var(--ease)}
+.chip::before{content:"";position:absolute;inset:-4px 0}
+.chip:hover{background:var(--s2)}
+.chip[aria-pressed=true]{background:var(--accent-student-soft);border-color:var(--accent-student-text);color:var(--accent-student-text)}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+
+/* ===== Боковая панель ===== */
+.side{display:grid;gap:16px;padding:20px}
+.side dl{margin:0;display:grid;gap:0}
+.side dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.side dt{color:var(--mut)}.side dd{margin:0;font-weight:500;text-align:right}
+@media(min-width:1025px){.side{position:sticky;top:84px}}
+
+/* ===== Шаги ===== */
+.stepper{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0;padding:0;list-style:none}
+.stepper li{display:grid;gap:8px;font-size:13px;color:var(--mut)}
+.stepper li::before{content:"";height:8px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.stepper li.done::before,.stepper li[aria-current=step]::before{background:var(--accent-student-text);box-shadow:none}
+.stepper li.done{color:var(--ink)}
+.stepper li[aria-current=step]{color:var(--ink);font-weight:600}
+@media(max-width:760px){.stepper li:not([aria-current=step]) span{display:none}}
+
+/* ===== Пустое состояние, скелетон, уведомление ===== */
+.empty{display:grid;justify-items:center;gap:12px;text-align:center;padding:40px 20px;border:1px dashed var(--line-strong);border-radius:var(--r);background:var(--s1)}
+.empty .tile{width:44px;height:44px;--dcs:var(--s2);--dct:var(--mut)}
+.empty p{max-width:44ch;font-size:14px;color:var(--mut)}
+.sk{display:block;height:14px;border-radius:6px;background:var(--s2);animation:pulse 1.4s ease-in-out infinite}
+.sk.t{height:20px;width:60%}.sk.b{height:96px;border-radius:var(--r-sm)}
+@keyframes pulse{50%{opacity:.5}}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--s1);font-size:14px}
+.notice .i{margin-top:1px;color:var(--dct,var(--mut))}
+.notice b{display:block;font-weight:600}
+.notice.stu{background:var(--accent-student-soft);border-color:transparent;--dct:var(--accent-student-text)}
+.notice.biz{background:var(--accent-business-soft);border-color:transparent;--dct:var(--accent-business-text)}
+.notice.err{background:var(--danger-soft);border-color:transparent;--dct:var(--danger-text)}
+
+/* ===== Показатели и строки таблицы ===== */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+.stat{padding:16px 20px;border-left:1px solid var(--line)}.stat:first-child{border-left:0}
+.stat .k{font-size:13px;color:var(--mut)}
+.stat .v{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .h{font-size:13px;color:var(--mut)}
+.table{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.trow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:16px;align-items:center;min-height:64px;padding:10px 20px;border-top:1px solid var(--line);transition:background-color .15s var(--ease)}
+.trow:first-child{border-top:0}
+.trow:not(.head):hover{background:var(--s2)}
+.trow.head{min-height:40px;font-size:12px;font-weight:500;color:var(--mut);letter-spacing:.02em;background:var(--band)}
+.trow .who{display:flex;align-items:center;gap:12px}
+.ava{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--s2);font-size:13px;font-weight:600}
+.trow .act{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+@media(max-width:760px){.trow{grid-template-columns:1fr auto;padding:14px 16px}.trow.head{display:none}.trow .who{grid-column:1/-1}}
+
+/* ===== Диалог, тост ===== */
+dialog{border:1px solid var(--line);border-radius:var(--r-xl);padding:0;background:var(--s1);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);box-shadow:var(--shadow)}
+dialog::backdrop{background:var(--backdrop)}
+dialog[open]{animation:pop .2s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 12px 0 24px}
+.dlg-body{padding:12px 24px 20px;display:grid;gap:14px;font-size:15px}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--z-toast);display:none;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:var(--r-md);background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:var(--shadow)}
+.toast.on{display:flex;animation:pop .2s var(--ease)}
+.toast a,.toast button{min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;border-radius:var(--r-sm)}
+.toast :focus-visible{outline-color:var(--bg)}
+
+/* ===== Шапка, нижняя навигация, подвал, кнопка помощника ===== */
+.nav{position:sticky;top:0;z-index:var(--z-nav);background:var(--navbg);border-bottom:1px solid var(--line)}
+.nav.compact{border-bottom-color:var(--line-strong)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font-size:20px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
+.logo i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px 8px 8px 2px;background:var(--accent-student);color:var(--on-accent);font:700 15px/1 Inter,sans-serif}
+.links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.links a,.links button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-sm);background:none;color:var(--mut);font-size:15px;font-weight:500;text-decoration:none;transition:color .15s var(--ease),background-color .15s var(--ease)}
+.links a:hover,.links button:hover{color:var(--ink);background:var(--s2)}
+.links .on{color:var(--ink)}
+.links .on{box-shadow:inset 0 -2px 0 var(--accent-student-text);border-radius:0}
+.nav .tools{display:flex;gap:8px;align-items:center}
+.lng{min-width:52px;min-height:44px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--s1);font-size:14px;font-weight:600}
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:var(--z-nav);padding-bottom:env(safe-area-inset-bottom);background:var(--navbg);border-top:1px solid var(--line)}
+.bnav a{position:relative;flex:1;display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;font-size:12px;font-weight:500;color:var(--mut);text-decoration:none}
+.bnav a[aria-current=page]{color:var(--accent-student-text)}
+.bnav a[aria-current=page]::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--accent-student-text)}
+.foot-site{background:var(--band);border-top:1px solid var(--line);padding:40px 0 32px;font-size:14px;color:var(--mut)}
+.foot-site .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
+.foot-site a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none}.foot-site a:hover{color:var(--ink);text-decoration:underline}
+.foot-site h4{font-size:13px;color:var(--ink);margin-bottom:4px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:var(--z-fab);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid var(--ink);border-radius:var(--r-lg);background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;box-shadow:var(--shadow);transition:transform .15s var(--ease)}
+.fab:hover{transform:translateY(-1px)}.fab:active{transform:none}
+.fab:focus-visible{outline-offset:3px}
+
+/* ===== Фрагменты страниц ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:72px}
+.hero p.lead{margin-top:16px;max-width:52ch;font-size:18px;line-height:1.55;color:var(--mut)}
+.hero .row{margin-top:28px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.chain{margin:0;padding:0;list-style:none;display:grid}
+.chain li{position:relative;display:grid;grid-template-columns:36px 1fr;gap:14px;padding-bottom:20px}
+.chain li:last-child{padding-bottom:0}
+.chain li:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:1px;background:var(--line-strong)}
+.chain .n{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--dcs);color:var(--dct)}
+.chain b{display:block;font-size:15px;font-weight:600}
+.chain span.t{font-size:14px;color:var(--mut)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) var(--w-aside);gap:32px;align-items:start}
+.tp .doc{display:grid;gap:24px}
+.tp .doc h2{font-size:20px;letter-spacing:-.01em;margin-bottom:8px}
+.clist{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.clist li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.clist li:first-child{border-top:0}
+.clist .nn{flex:none;width:24px;font-size:13px;color:var(--mut);padding-top:2px;font-variant-numeric:tabular-nums}
+@media(max-width:1024px){.tp{grid-template-columns:1fr}.hero{grid-template-columns:1fr;gap:32px;padding-block:40px}}
+@media(max-width:760px){
+  .links,.nav .tools .lng{display:none}.bnav{display:flex}body{padding-bottom:64px}
+  .fab span{display:none}.fab{width:48px;padding:0;justify-content:center;bottom:72px}
+  .toast{bottom:72px}.foot-site .cols{grid-template-columns:1fr 1fr}.foot-site .cols>:first-child{grid-column:1/-1}
+}
+
+/* ===== Только для образца (не переносить) ===== */
+.doc-bar{position:sticky;top:0;z-index:25;background:var(--navbg);border-bottom:1px solid var(--line)}
+.doc-bar .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.doc-bar nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.doc-bar nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:var(--r-sm);color:var(--mut);font-size:14px;font-weight:500;text-decoration:none}
+.doc-bar nav a:hover{color:var(--ink);background:var(--s2)}
+section.s{padding-block:48px;border-top:1px solid var(--line)}
+section.s>.wrap>h2{margin-bottom:6px}.s .sub{color:var(--mut);margin-bottom:28px;max-width:70ch}
+.demo{position:relative;display:grid;align-content:start;gap:12px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin-bottom:16px}
+.demo .cap{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:.02em}
+.demo .fab,.demo .toast{position:absolute}.demo .toast{left:20px;transform:none;bottom:20px;animation:none}
+.demo .bnav{display:flex;position:static;max-width:390px;border:1px solid var(--line);border-radius:var(--r)}
+.demo .nav{position:static}.demo.fr{padding:0;overflow:hidden}
+.demo .fabbox{position:relative;height:96px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw div{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;font-size:12px;background:var(--s1)}
+.sw i{display:block;height:44px;border-bottom:1px solid var(--line)}.sw span{display:block;padding:6px 8px;color:var(--mut)}
+.cols2{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ex{font-size:12px;font-weight:500;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.btn.is-loading::after{animation:spin 2.4s linear infinite!important;animation-duration:2.4s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+<symbol id="inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">К содержанию</a>
+<header class="doc-bar"><div class="wrap">
+  <strong>Mansap: образец</strong>
+  <nav aria-label="Разделы образца"><a href="#tokens">Токены</a><a href="#type">Типографика</a><a href="#motif">Мотив</a><a href="#comp">Компоненты</a><a href="#frag">Фрагменты</a></nav>
+  <button class="btn ghost sm" id="themeBtn" type="button" aria-pressed="false"><svg class="i s16" aria-hidden="true"><use href="#moon"/></svg><span>Тёмная тема</span></button>
+</div></header>
+
+<main id="main" tabindex="-1">
+<section class="s" id="tokens"><div class="wrap">
+  <h2>Токены</h2><p class="sub">Значения берутся из CSS-переменных текущей темы. Переключатель сверху.</p>
+  <div class="sw" id="sw"></div>
+  <h4 style="margin:28px 0 12px">Радиусы, отступы, тени</h4>
+  <div class="row">
+    <div class="card" style="border-radius:var(--r-sm);padding:12px">8 поля</div>
+    <div class="card" style="border-radius:var(--r-md);padding:12px">10 кнопки</div>
+    <div class="card" style="padding:12px">12 карточки</div>
+    <div class="card" style="border-radius:var(--r-xl);padding:12px;box-shadow:var(--shadow)">16 окна, тень</div>
+  </div>
+</div></section>
+
+<section class="s" id="type"><div class="wrap">
+  <h2>Типографика</h2><p class="sub">Inter, веса 400, 500, 600 (логотип 700). Казахские буквы проверяйте на этой строке.</p>
+  <div class="cols2">
+    <div class="card"><div class="eyebrow">H1 · 48/52 · 600 · -0.03em</div><h1 style="margin-top:8px">Доказанный опыт</h1></div>
+    <div class="card"><div class="eyebrow">H2 · 32/37 · 600</div><h2 style="margin-top:8px">Тапсырмалар мен портфолио</h2></div>
+    <div class="card"><div class="eyebrow">H3 · 18/23 · 600</div><h3 style="margin-top:8px">Контент-жоспар әзірлеу</h3></div>
+    <div class="card"><div class="eyebrow">Текст · 16/25 · 400</div><p style="margin-top:8px">Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі — қазақ әріптері. Съешь ещё этих мягких булок, да выпей чаю. 0123456789 ₸</p><p class="mut" style="font-size:14px;margin-top:6px">Мелкий текст · 14/20 · 400, серый</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="motif"><div class="wrap">
+  <h2>Мотив: лента проверки</h2>
+  <p class="sub">Один сегмент равен одному пункту чек-листа. Контур: пункт есть. Заливка: пункт выполнен. Число сегментов всегда берётся из данных. Нигде больше этот знак не используется.</p>
+  <div class="cols2">
+    <div class="card"><div class="eyebrow">На карточке задания: 5 пунктов</div><p style="margin-top:10px"><span class="proof tone-stu" role="img" aria-label="Пример: 5 пунктов проверки"><i></i><i></i><i></i><i></i><i></i></span> <span class="proof-cap">5 пунктов</span></p></div>
+    <div class="card"><div class="eyebrow">В оценке: 4 из 5 выполнено</div><p style="margin-top:10px"><span class="proof tone-stu" role="img" aria-label="Пример: выполнено 4 из 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span class="proof-cap">4 из 5</span></p></div>
+    <div class="card"><div class="eyebrow">Шаги мастера (тот же знак)</div><ol class="stepper" style="margin-top:10px"><li class="done"><span>Шаблон</span></li><li class="done"><span>Описание</span></li><li aria-current="step"><span>Проверка</span></li><li><span>Публикация</span></li></ol></div>
+    <div class="card"><div class="eyebrow">Не применять</div><p class="mut" style="font-size:14px;margin-top:10px">В кнопках, шапке, подложках, разделителях, загрузчиках и героях без данных. Пример в герое подписан «Пример».</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="comp"><div class="wrap">
+  <h2>Компоненты</h2><p class="sub">Все состояния показаны рядом. Фокус: нажмите Tab.</p>
+
+  <div class="demo"><div class="cap">КНОПКИ · primary, secondary (.ghost), ghost (.quiet), danger · md и sm</div>
+    <div class="row"><button class="btn">Найти задание</button><button class="btn ghost">Подробнее</button><button class="btn quiet">Отмена</button><button class="btn danger">Удалить</button><button class="btn biz">Разместить задание</button></div>
+    <div class="row"><button class="btn sm">Оценить</button><button class="btn ghost sm">Подробнее</button><button class="btn quiet sm">Отмена</button><button class="btn danger sm">Удалить</button></div>
+    <div class="row"><button class="btn" disabled>Выключена</button><button class="btn ghost" disabled>Выключена</button><button class="btn is-loading" aria-busy="true">Отправляем</button><button class="btn ghost is-loading" aria-busy="true">Сохраняем</button><button class="btn" style="background:var(--accent-student-hover)">Наведение</button><button class="btn" style="outline:2px solid var(--focus);outline-offset:2px">Фокус</button></div>
+  </div>
+
+  <div class="demo"><div class="cap">ПОЛЯ · обычное, фокус (Tab), выключено, ошибка</div>
+    <div class="cols2">
+      <div class="field"><label for="f1">Название задания</label><input class="input" id="f1" placeholder="Например, контент-план" ><span class="hint">До 120 символов</span></div>
+      <div class="field"><label for="f2">Срок</label><input class="input" id="f2" disabled value="Нельзя изменить"></div>
+      <div class="field"><label for="f3">Контакт</label><input class="input" id="f3" aria-invalid="true" aria-describedby="e3" value="mansap"><span class="err" id="e3"><svg class="i s16" aria-hidden="true"><use href="#alert"/></svg>Укажите почту или Telegram</span></div>
+      <div class="field"><label for="s1">Направление</label><div class="select"><select id="s1"><option>SMM</option><option>Сайт</option><option>Дизайн</option></select><svg class="i" aria-hidden="true"><use href="#chevron-down"/></svg></div></div>
+      <div class="field"><label for="t1">Описание</label><textarea class="input" id="t1" placeholder="Что нужно сделать"></textarea></div>
+      <div><label class="check"><input type="checkbox" checked><span>Согласен на обработку данных</span></label><label class="check"><input type="checkbox"><span>Мне нет 18</span></label><label class="check"><input type="checkbox" disabled><span>Недоступно</span></label><label class="check"><input type="checkbox" aria-invalid="true"><span>Нужно согласие</span></label></div>
+    </div>
+  </div>
+
+  <div class="demo"><div class="cap">СТАТУСЫ, ВКЛАДКИ, ФИЛЬТРЫ</div>
+    <div class="row"><span class="pill tone-stu dot">Открыто</span><span class="pill dot">На проверке</span><span class="pill tone-biz"><svg class="i s16" aria-hidden="true"><use href="#trophy"/></svg>Победитель</span><span class="pill danger">Просрочено</span><span class="pill sm">Пример</span></div>
+    <div class="tabs" role="tablist" aria-label="Пример вкладок"><button role="tab" aria-selected="true">Обзор</button><button role="tab" aria-selected="false">Мои задания<span class="cnt">3</span></button><button role="tab" aria-selected="false">Портфолио</button><button role="tab" aria-selected="false">Настройки</button></div>
+    <div class="filters" role="group" aria-label="Пример фильтров"><button class="chip" aria-pressed="true">Все</button><button class="chip" aria-pressed="false">SMM</button><button class="chip" aria-pressed="false">Дизайн</button><button class="chip" disabled>Фото</button></div>
+  </div>
+
+  <div class="cols2">
+    <div class="demo"><div class="cap">УВЕДОМЛЕНИЯ</div>
+      <div class="notice stu" role="status"><svg class="i" aria-hidden="true"><use href="#circle-check"/></svg><div><b>Решение отправлено</b>Компания увидит его в кабинете.</div></div>
+      <div class="notice biz" role="status"><svg class="i" aria-hidden="true"><use href="#triangle"/></svg><div><b>До срока 2 дня</b>Решение ещё можно дополнить.</div></div>
+      <div class="notice err" role="alert"><svg class="i" aria-hidden="true"><use href="#alert"/></svg><div><b>Не удалось сохранить</b>Проверьте соединение и повторите.</div></div>
+      <div class="notice" role="status"><svg class="i" aria-hidden="true"><use href="#info"/></svg><div>Избранное хранится в этом браузере.</div></div>
+    </div>
+    <div class="demo"><div class="cap">ПУСТО И ЗАГРУЗКА</div>
+      <div class="empty"><div class="tile"><svg class="i" aria-hidden="true"><use href="#inbox"/></svg></div><h4>Пока нет решений</h4><p>Когда студенты отправят работы, они появятся здесь.</p><button class="btn ghost sm">Посмотреть задание</button></div>
+      <div class="card" aria-busy="true" style="display:grid;gap:10px"><span class="sk t"></span><span class="sk"></span><span class="sk" style="width:80%"></span><span class="sk b"></span></div>
+    </div>
+  </div>
+
+  <div class="demo"><div class="cap">ПОКАЗАТЕЛИ · «Пример»</div>
+    <div class="stats"><div class="stat"><div class="k">Открытых заданий</div><div class="v">24</div><div class="h">Пример</div></div><div class="stat"><div class="k">Решений</div><div class="v">112</div><div class="h">Пример</div></div><div class="stat"><div class="k">Компаний</div><div class="v">11</div><div class="h">Пример</div></div></div>
+  </div>
+
+  <div class="demo"><div class="cap">ДИАЛОГ И ТОСТ · нажмите кнопки</div>
+    <div class="row"><button class="btn ghost" id="openDlg">Открыть диалог</button><button class="btn ghost" id="openToast">Показать тост</button></div>
+    <div class="toast" id="toast" role="status"><svg class="i" aria-hidden="true"><use href="#check"/></svg><span>Сохранено в избранное</span><button type="button" id="toastX">Отменить</button></div>
+    <div style="height:48px"></div>
+  </div>
+  <dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-head"><h3 id="dlgT" style="padding-top:6px">Выбрать победителя?</h3><button class="icon-btn" id="dlgX" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></div>
+    <div class="dlg-body"><p class="mut">Пример текста. Выбор победителя нельзя отменить, остальные решения останутся оценёнными.</p><div class="notice biz"><svg class="i" aria-hidden="true"><use href="#triangle"/></svg><div>Студент получит ваш контакт.</div></div></div>
+    <div class="dlg-foot"><button class="btn quiet" id="dlgC">Отмена</button><button class="btn" id="dlgOk">Выбрать</button></div></dialog>
+
+  <div class="demo fr"><div class="cap" style="padding:12px 20px 0">ШАПКА (desktop) · .nav, .links, .on, .compact</div>
+    <header class="nav" style="margin-top:8px"><div class="wrap"><a class="logo" href="#"><i>M</i>Mansap</a><nav class="links" aria-label="Пример"><a class="on" href="#">Задания</a><a href="#">Шаблоны</a><a href="#">Для компаний</a></nav><div class="tools"><button class="lng">RU</button><button class="btn sm">Войти</button></div></div></header>
+  </div>
+  <div class="cols2">
+    <div class="demo"><div class="cap">НИЖНЯЯ НАВИГАЦИЯ (до 760px)</div>
+      <nav class="bnav" aria-label="Пример"><a href="#" aria-current="page"><svg class="i" aria-hidden="true"><use href="#house"/></svg>Главная</a><a href="#"><svg class="i" aria-hidden="true"><use href="#search"/></svg>Задания</a><a href="#"><svg class="i" aria-hidden="true"><use href="#file"/></svg>Кабинет</a><a href="#"><svg class="i" aria-hidden="true"><use href="#user"/></svg>Профиль</a></nav>
+    </div>
+    <div class="demo"><div class="cap">КНОПКА ПОМОЩНИКА</div><div class="fabbox"><button class="fab" type="button" aria-label="Помощник"><svg class="i" aria-hidden="true"><use href="#sparkles"/></svg><span>Помощник</span></button></div></div>
+  </div>
+  <div class="demo fr"><div class="cap" style="padding:12px 20px 0">ПОДВАЛ</div>
+    <footer class="foot-site" style="margin-top:8px"><div class="wrap cols"><div><a class="logo" href="#" style="color:var(--ink)"><i>M</i>Mansap</a><p style="max-width:36ch">Задания от реальных компаний и доказанный опыт для студентов.</p></div><div><h4>Студентам</h4><a href="#">Задания</a><br><a href="#">Портфолио</a></div><div><h4>Компаниям</h4><a href="#">Шаблоны</a><br><a href="#">Политика</a></div></div></footer>
+  </div>
+</div></section>
+
+<section class="s" id="frag"><div class="wrap">
+  <h2>Фрагменты страниц</h2><p class="sub">Собраны из тех же классов. Все данные ниже: «Пример».</p>
+
+  <div class="demo fr"><div class="cap" style="padding:12px 20px 0">ГЕРОЙ ГЛАВНОЙ</div>
+    <div class="wrap hero">
+      <div><span class="pill sm">Пример</span><h1 style="margin-top:14px">Доказанный опыт вместо резюме</h1><p class="lead">Берите реальные задания от компаний, получайте оценку по чек-листу и собирайте портфолио из проверенных работ.</p>
+        <div class="row"><button class="btn">Найти задание<svg class="i s16" aria-hidden="true"><use href="#arrow-right"/></svg></button><button class="btn ghost">Разместить задание</button></div></div>
+      <div class="card"><div class="eyebrow" style="margin-bottom:16px">Путь работы · Пример</div>
+        <ol class="chain tone-stu">
+          <li><span class="n"><svg class="i" aria-hidden="true"><use href="#file"/></svg></span><div><b>Задание</b><span class="t">Контент-план для кофейни на месяц</span></div></li>
+          <li><span class="n"><svg class="i" aria-hidden="true"><use href="#check"/></svg></span><div><b>Чек-лист</b><span class="proof"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span class="proof-cap">4 из 5</span></div></li>
+          <li><span class="n"><svg class="i" aria-hidden="true"><use href="#msg"/></svg></span><div><b>Оценка компании</b><span class="t">Комментарий и результат по пунктам</span></div></li>
+          <li class="tone-biz"><span class="n"><svg class="i" aria-hidden="true"><use href="#trophy"/></svg></span><div><b>Строка в портфолио</b><span class="t">Публичная ссылка на проверенную работу</span></div></li>
+        </ol></div>
+    </div>
+  </div>
+
+  <div class="demo"><div class="cap">ТРИ КАРТОЧКИ ЗАДАНИЙ · «Пример»</div>
+    <div class="grid3">
+      <article class="card link task tone-stu"><div class="top"><span class="dir"><span class="tile"><svg class="i" aria-hidden="true"><use href="#msg"/></svg></span>SMM</span><span class="pill tone-stu dot">Открыто</span></div>
+        <h3><a href="#">Контент-план для кофейни на месяц</a></h3><p>Составьте план публикаций для Instagram: темы, форматы и сроки выхода. Нужен один месяц.</p>
+        <div class="meta"><span><svg class="i s16" aria-hidden="true"><use href="#clock"/></svg>до 20 января</span><span>Отзыв</span></div>
+        <div class="foot"><span><span class="proof" role="img" aria-label="Пример: 5 пунктов проверки"><i></i><i></i><i></i><i></i><i></i></span> <span class="proof-cap">5 пунктов</span></span><button class="icon-btn fav" aria-pressed="false" aria-label="Сохранить: Контент-план для кофейни"><svg class="i" aria-hidden="true"><use href="#bookmark"/></svg></button></div></article>
+      <article class="card link task tone-biz"><div class="top"><span class="dir"><span class="tile"><svg class="i" aria-hidden="true"><use href="#grid"/></svg></span>Дизайн</span><span class="pill tone-stu dot">Открыто</span></div>
+        <h3><a href="#">Макет карточки товара для магазина</a></h3><p>Нарисуйте карточку товара для интернет-магазина в двух размерах: экран телефона и компьютера.</p>
+        <div class="meta"><span><svg class="i s16" aria-hidden="true"><use href="#clock"/></svg>до 25 января</span><span>Стажировка</span></div>
+        <div class="foot"><span><span class="proof" role="img" aria-label="Пример: 4 пункта проверки"><i></i><i></i><i></i><i></i></span> <span class="proof-cap">4 пункта</span></span><button class="icon-btn fav" aria-pressed="true" aria-label="Убрать из избранного: Макет карточки"><svg class="i" aria-hidden="true"><use href="#bookmark"/></svg></button></div></article>
+      <article class="card link task tone-stu"><div class="top"><span class="dir"><span class="tile"><svg class="i" aria-hidden="true"><use href="#globe"/></svg></span>Сайт</span><span class="pill dot">На проверке</span></div>
+        <h3><a href="#">Одностраничный сайт для студии йоги</a></h3><p>Соберите страницу с расписанием, ценами и формой записи. Текст дадим.</p>
+        <div class="meta"><span><svg class="i s16" aria-hidden="true"><use href="#clock"/></svg>до 30 января</span><span>Оплата</span></div>
+        <div class="foot"><span><span class="proof" role="img" aria-label="Пример: 6 пунктов проверки"><i></i><i></i><i></i><i></i><i></i><i></i></span> <span class="proof-cap">6 пунктов</span></span><button class="icon-btn fav" aria-pressed="false" aria-label="Сохранить: Сайт для студии йоги"><svg class="i" aria-hidden="true"><use href="#bookmark"/></svg></button></div></article>
+    </div>
+  </div>
+
+  <div class="demo"><div class="cap">СТРАНИЦА ЗАДАНИЯ: ШАПКА И БОКОВАЯ ПАНЕЛЬ · «Пример»</div>
+    <nav class="crumbs" aria-label="Путь"><a href="#">Задания</a><span aria-hidden="true">/</span><span>Контент-план для кофейни</span></nav>
+    <div class="tp tone-stu">
+      <div class="doc">
+        <header style="display:grid;gap:12px"><div class="row"><span class="pill tone-stu dot">Открыто</span><span class="pill tone-stu">SMM</span><span class="pill sm">Пример</span></div><h1 style="font-size:clamp(28px,3.4vw,36px)">Контент-план для кофейни на месяц</h1><p class="mut" style="max-width:62ch">Составьте план публикаций для Instagram: темы, форматы и сроки выхода. Подойдёт любой уровень подготовки.</p></header>
+        <div class="tabs" role="tablist" aria-label="Разделы задания"><button role="tab" aria-selected="true">Описание</button><button role="tab" aria-selected="false">Чек-лист</button><button role="tab" aria-selected="false">Решения<span class="cnt">7</span></button></div>
+        <div><h2>Чек-лист оценки</h2><ul class="clist"><li><span class="nn">01</span>План покрывает все 4 недели месяца</li><li><span class="nn">02</span>Для каждой публикации указан формат</li><li><span class="nn">03</span>Темы связаны с продуктом кофейни</li><li><span class="nn">04</span>Есть дни и время выхода</li><li><span class="nn">05</span>Нет повторов тем подряд</li></ul></div>
+      </div>
+      <aside class="card side" aria-label="О задании"><div><div class="eyebrow">Награда</div><div style="font-size:24px;font-weight:600;letter-spacing:-.02em">Отзыв компании</div></div>
+        <button class="btn wide">Взять задание</button><button class="btn ghost wide"><svg class="i s16" aria-hidden="true"><use href="#bookmark"/></svg>Сохранить</button>
+        <dl><div><dt>Срок</dt><dd class="num">до 20 января</dd></div><div><dt>Пунктов проверки</dt><dd><span class="proof"><i></i><i></i><i></i><i></i><i></i></span></dd></div><div><dt>Решений</dt><dd class="num">7</dd></div><div><dt>Компания</dt><dd>Кофейня «Пример»</dd></div></dl></aside>
+    </div>
+  </div>
+
+  <div class="demo"><div class="cap">СТРОКА ОЦЕНКИ РЕШЕНИЯ · «Пример»</div>
+    <div class="table tone-stu" role="table" aria-label="Решения">
+      <div class="trow head" role="row"><span role="columnheader">Студент</span><span role="columnheader">Отправлено</span><span role="columnheader">Чек-лист</span><span role="columnheader"></span></div>
+      <div class="trow" role="row"><div class="who" role="cell"><span class="ava">АС</span><div><b style="font-weight:500">Студент А.</b><div class="mut" style="font-size:13px">Университет, 2 курс</div></div></div><span role="cell" class="mut num">12 января</span><span role="cell"><span class="proof" role="img" aria-label="Пример: выполнено 4 из 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span> <span class="proof-cap">4 из 5</span></span><div class="act" role="cell"><span class="pill tone-stu">Оценено</span></div></div>
+      <div class="trow" role="row"><div class="who" role="cell"><span class="ava">БК</span><div><b style="font-weight:500">Студент Б.</b><div class="mut" style="font-size:13px">Колледж, 3 курс</div></div></div><span role="cell" class="mut num">13 января</span><span role="cell"><span class="proof" role="img" aria-label="Пример: не оценено, 5 пунктов"><i></i><i></i><i></i><i></i><i></i></span> <span class="proof-cap">не оценено</span></span><div class="act" role="cell"><button class="btn sm">Оценить</button></div></div>
+      <div class="trow tone-biz" role="row"><div class="who" role="cell"><span class="ava">ВМ</span><div><b style="font-weight:500">Студент В.</b><div class="mut" style="font-size:13px">Университет, 4 курс</div></div></div><span role="cell" class="mut num">11 января</span><span role="cell"><span class="proof" role="img" aria-label="Пример: выполнено 5 из 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span> <span class="proof-cap">5 из 5</span></span><div class="act" role="cell"><span class="pill tone-biz"><svg class="i s16" aria-hidden="true"><use href="#trophy"/></svg>Победитель</span></div></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('themeBtn');
+  var names=['bg','band','s1','s2','line','line-strong','ink','mut','accent-student','accent-student-text','accent-student-soft','accent-business','accent-business-text','accent-business-soft','danger-solid','danger-text','danger-soft','focus'];
+  function sw(){var cs=getComputedStyle(root);document.getElementById('sw').innerHTML=names.map(function(n){var v=cs.getPropertyValue('--'+n).trim();return '<div><i style="background:var(--'+n+')"></i><span>--'+n+'<br>'+v+'</span></div>'}).join('')}
+  function set(light){root.classList.toggle('light',light);btn.setAttribute('aria-pressed',String(!light));btn.querySelector('span').textContent=light?'Тёмная тема':'Светлая тема';btn.querySelector('use').setAttribute('href',light?'#moon':'#sun');sw()}
+  btn.addEventListener('click',function(){set(!root.classList.contains('light'))});set(true);
+  document.querySelectorAll('[role=tablist]').forEach(function(l){l.addEventListener('click',function(e){var t=e.target.closest('[role=tab]');if(!t)return;l.querySelectorAll('[role=tab]').forEach(function(x){x.setAttribute('aria-selected',x===t)})})});
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')})});
+  document.querySelectorAll('.fav').forEach(function(c){c.addEventListener('click',function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')})});
+  var d=document.getElementById('dlg'),t=document.getElementById('toast');
+  document.getElementById('openDlg').onclick=function(){d.showModal()};
+  ['dlgX','dlgC','dlgOk'].forEach(function(i){document.getElementById(i).onclick=function(){d.close()}});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+  document.getElementById('openToast').onclick=function(){t.classList.toggle('on')};
+  document.getElementById('toastX').onclick=function(){t.classList.remove('on')};
+})();
+</script>
+</body>
+</html>
