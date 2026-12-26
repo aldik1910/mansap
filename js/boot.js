@@ -51,21 +51,7 @@ $('c-lint').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');i
 $('c-nomat').addEventListener('change',()=>{$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked});
 setMats(null);
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
-// ---------- тема: система / светлая / тёмная ----------
-(()=>{
-  const R=document.documentElement,box=$('tt'),btn=[...box.querySelectorAll('button')],sys=matchMedia('(prefers-color-scheme: light)');
-  let cur='light';try{const t=localStorage.getItem('mansap-theme');if(t==='dark'||t==='system')cur=t}catch(e){}
-  const light=()=>cur==='light'||cur==='system'&&sys.matches;
-  const mark=()=>btn.forEach((b,i)=>{const on=b.dataset.themeSet===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on)box.style.setProperty('--n',i)});
-  const paint=()=>{R.classList.toggle('light',light());document.querySelector('meta[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--bg').trim()};
-  // Тема меняется сразу, без раскрытия кругом (D8). Узел #tt может сидеть в шапке или в окне: слушаем весь документ.
-  const change=()=>{mark();paint()};
-  const pick=b=>{if(b.dataset.themeSet===cur)return;cur=b.dataset.themeSet;try{localStorage.setItem('mansap-theme',cur)}catch(e){}change()};
-  document.addEventListener('click',e=>{const b=e.target.closest?.('#tt button');if(b)pick(b)});
-  box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const b=btn[(btn.indexOf(document.activeElement)+d+btn.length)%btn.length];b.focus();pick(b)});
-  sys.addEventListener('change',()=>{if(cur==='system')change()});
-  mark();paint();
-})();
+try{localStorage.removeItem('mansap-theme')}catch(e){}// тема теперь одна, старый выбор не нужен
 // «Войти» у гостя возвращает на этот же экран, у вошедшего окно «Аккаунт». «Меню» только у гостя на телефоне.
 $('who').addEventListener('click',()=>{if(S.user)return accountDlg();backRoute=curBack();login('student','signin')});
 $('reg').addEventListener('click',()=>{backRoute=curBack();login('student','signup')});
@@ -78,7 +64,7 @@ $('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;lift();try{
 lift();
 $('dlg').addEventListener('close',()=>{backRoute='';askNow=null;undock()});
 // тема и язык возвращаются в шапку, если окно с ними заменили другим содержимым или экран стал широким
-new MutationObserver(()=>{if(!$('dlg-body').contains(TT))undock()}).observe($('dlg-body'),{childList:true});
+new MutationObserver(()=>{if(!$('dlg-body').contains(LNG))undock()}).observe($('dlg-body'),{childList:true});
 phone.addEventListener('change',()=>{if(!phone.matches)undock();else if($('dlg').open)dock()});
 // Правило form[data-dirty] (D2, E1): метка появляется при первом вводе в форму оценки или решения, снимается успешной отправкой.
 for(const t of ['input','change'])document.addEventListener(t,e=>{const f=e.target.closest?.('form[data-eval],#sub-form');if(f)f.setAttribute('data-dirty','')});

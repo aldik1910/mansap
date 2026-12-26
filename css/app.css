@@ -9,14 +9,7 @@
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* ===== Шапка: меню по ролям, аккаунт, на телефоне одна строка 64px ===== */
-.logo,.tt{flex-shrink:0}
-.tt{--w:44px;position:relative;display:inline-flex;flex:none;height:44px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--s1)}
-.tt button{position:relative;width:var(--w);height:100%;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:color .15s var(--ease)}
-.tt button:hover{color:var(--ink)}
-.tt button[aria-checked=true]{color:var(--accent-student-text)}
-.tt .i{width:18px;height:18px}
-.tt-on{position:absolute;left:2px;top:2px;bottom:2px;width:calc(var(--w) - 4px);border-radius:var(--r-sm);transform:translateX(calc(var(--n,1)*var(--w)));transition:transform .2s var(--ease)}
-@media(prefers-reduced-motion:reduce){.tt-on{transition:none}}
+.logo{flex-shrink:0}
 #dlg-body>.row:first-child{padding-right:52px}
 /* Казахские подписи меню длиннее русских */
 html[lang=kk] .links :is(a,button){padding-inline:10px}

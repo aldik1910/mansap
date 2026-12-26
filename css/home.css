@@ -233,9 +233,9 @@ details .ans p{color:var(--mut);max-width:60em;font-size:16px}
 [data-role=guest] .cta-side+.cta-side{border-left:1px solid var(--line)}
 @media(max-width:740px){[data-role=guest] .cta-side+.cta-side{border-left:0;border-top:1px solid var(--line)}}
 
-/* ===== Телефон и карусель: экран всегда тёмный, поэтому все его цвета свои ===== */
+/* ===== Телефон и карусель: цвета экрана те же, что у сайта ===== */
 .phone{width:min(290px,100%);background:var(--frame);border-radius:36px;padding:12px;box-shadow:inset 0 0 0 2px var(--ph-edge);position:relative;z-index:1}
-.scr{background:var(--ph-bg);border-radius:26px;color:var(--ph-ink);--ink:var(--ph-ink);--bg:var(--ph-bg);--mut:var(--ph-mut);--s1:var(--ph-s1);--s2:var(--ph-s2);--line:var(--ph-line);--line-strong:var(--ph-mut);--accent-student-text:var(--accent-student);--accent-business-text:var(--accent-business);--accent-student-soft:var(--ph-stu-soft);--accent-business-soft:var(--ph-biz-soft)}
+.scr{background:var(--bg);border-radius:26px;color:var(--ink)}
 .pc{position:relative;z-index:1;display:grid;justify-items:center;gap:16px;width:min(290px,100%)}
 .pc .phone{width:100%}
 .isl{position:absolute;top:20px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:12px;background:var(--frame);z-index:3}
@@ -256,14 +256,14 @@ details .ans p{color:var(--mut);max-width:60em;font-size:16px}
 .posts span{aspect-ratio:1;border-radius:var(--r-sm);background:var(--s2)}
 .posts span:nth-child(1){background:var(--accent-business-soft);box-shadow:inset 0 0 0 1px var(--accent-business)}
 .posts span:nth-child(2){background:var(--accent-student-soft);box-shadow:inset 0 0 0 1px var(--accent-student)}
-.fld{font-size:13px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 10px;color:var(--ph-ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:36px}
+.fld{font-size:13px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 10px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:36px}
 .fld .cur{display:inline-block;width:1px;height:1em;background:var(--accent-student);vertical-align:-2px;margin-left:1px}
 .fakebtn{min-height:40px;border-radius:var(--r-md);background:var(--accent-student);color:var(--on-accent);display:grid;place-items:center;font-weight:500;font-size:15px;transition:transform .15s var(--ease)}
-.fakebtn.ghost{background:none;color:var(--ph-ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.fakebtn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
 .fakebtn.press{transform:translateY(1px)}
 .mscore{justify-items:center;text-align:center;padding:16px 14px;background:var(--accent-business-soft);border-color:var(--accent-business)}
-.mscore .num{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--accent-business)}
-.mstars{display:flex;gap:3px;color:var(--accent-business)}
+.mscore .num{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--accent-business-text)}
+.mstars{display:flex;gap:3px;color:var(--accent-business-text)}
 .mstars .i{fill:currentColor;width:16px;height:16px;transition:opacity .2s var(--ease)}
 .motion .mstars .i{opacity:.25}.motion .mstars .i.on{opacity:1}
 .chk{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}

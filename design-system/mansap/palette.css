@@ -23,16 +23,10 @@
   --accent-950: 29 21 2;
 }
 
-/* Вторая тема: те же имена, другие значения */
-/* html[data-theme="second"] { --mansap-dark-600: R G B; ... } */
-
 /* ===== Роли цветов (используются на сайте) =====
    Источник правды: css/tokens.css. Этот файл только копия ролевых цветов для справки.
    Мятный: студенческое, главное действие, выбранное. Янтарный: бизнес, награды, победитель (тихая роль).
-   Красный: только ошибки и удаление. Графит --ink: текст, кнопка помощника, тост. Светлая тема по умолчанию (D7). */
+   Красный: только ошибки и удаление. Графит --ink: текст, кнопка помощника, тост. Тема одна, светлая (D12). */
 :root{
-  --bg:#0b0f0f;--band:#0e1313;--s1:#111616;--s2:#182020;--line:#263030;--line-strong:#6b7b78;--ink:#eef3f1;--mut:#9aa8a5;--accent-student:#2dd4aa;--accent-student-hover:#5be3c1;--accent-student-text:#2dd4aa;--accent-student-soft:#11332b;--accent-business:#f2c14e;--accent-business-text:#f2c14e;--accent-business-soft:#342c14;--danger:#fc4830;--danger-solid:#fc4830;--on-danger:#1a0a07;--danger-text:#ff7a63;--danger-soft:#3a1a15;--on-accent:#052e24;--focus:#2dd4aa;--navbg:rgba(11,15,15,.96);--backdrop:rgba(3,6,6,.72);--star-light:#f2c14e;
-}
-:root.light{
   --bg:#f8faf9;--band:#f1f4f3;--s1:#ffffff;--s2:#eff2f1;--line:#e1e6e4;--line-strong:#848f8c;--ink:#101615;--mut:#55615e;--accent-student:#2dd4aa;--accent-student-hover:#26c29b;--accent-student-text:#0b6b53;--accent-student-soft:#def7ef;--accent-business:#f2c14e;--accent-business-text:#7a5200;--accent-business-soft:#fbf1d6;--danger:#fc4830;--danger-solid:#c7301a;--on-danger:#ffffff;--danger-text:#b42a14;--danger-soft:#fde8e4;--on-accent:#052e24;--focus:#0b6b53;--navbg:rgba(248,250,249,.96);--backdrop:rgba(16,22,21,.4);--star-light:#7a5200;
 }
