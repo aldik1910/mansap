@@ -499,6 +499,9 @@ dialog{border:0;border-radius:var(--r);padding:0;background:var(--s1);color:var(
 dialog::backdrop{background:var(--backdrop)}
 .dlg{padding:clamp(20px,4vw,34px);display:grid;gap:18px}
 .x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--s2);display:grid;place-items:center}
+/* Помощник студента всегда под рукой. Ниже cookie-плашки и всплывающих сообщений. */
+.btn.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;box-shadow:var(--shadow)}
+body:has(.fab:not([hidden])) footer{padding-bottom:88px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:18px;font-weight:600;display:none;gap:14px;align-items:center;z-index:40;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .toast a{font-weight:700;color:inherit}
@@ -781,6 +784,7 @@ dialog::backdrop{background:var(--backdrop)}
 
 <footer><div class="wrap"><span>Mansap · платформа реальных задач для студентов · Казахстан</span><span class="fc"><a href="https://t.me/magnus1910" target="_blank" rel="noopener">Telegram @magnus1910</a><a href="privacy.html">Политика конфиденциальности</a></span></div></footer>
 
+<button type="button" class="btn fab" id="fab" data-act="chat" aria-haspopup="dialog" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#sparkles"/></svg><span>Помощник</span></button>
 <div class="toast" id="toast" role="status"></div>
 <div class="cookie" id="cookie" role="region" aria-label="Cookies" hidden><p>Сайт использует cookies и хранилище браузера только для работы: чтобы помнить вход, тему и язык. Рекламных и аналитических cookies нет. <a href="privacy.html">Подробнее</a></p><button class="btn sm" id="cookie-ok">Понятно</button></div>
 
@@ -1725,6 +1729,7 @@ function render(){
   spy();
   $('logo').setAttribute('href','#'+(u?START[role]:'home'));
   $('who').innerHTML=u?'<span>'+esc(u.name+(u.role==='company'?L(' · организация'):L(' · студент')))+'</span>':ic('log-in')+L('<span>Войти</span>');
+  $('fab').hidden=!(u?.role==='student'&&prefs&&askChat&&loaded);
   if(pub)return renderPublic(pub);
   ({home:renderHome,tasks:renderFeed,create:renderCreate,cabinet:renderCabinet,portfolio:renderPortfolio})[view]();
   setTimeout(maybeSurvey,0);
