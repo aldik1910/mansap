@@ -43,7 +43,6 @@ function maybeSurvey(){
   surveyed=true;prefs&&askChat?askChat(true):askInterests(true);
 }
 // Насколько задание подходит под ответы (награда важнее срока, срок важнее объёма): считает market.js, здесь только обёртки.
-const daysTo=d=>mkDays(d);
 const fit=t=>mkFit(t,feedCtx());
 const suits=t=>mkSuits(t,feedCtx());
 // ---------- лента заданий #tasks (PAGE_STRUCTURE §2) ----------

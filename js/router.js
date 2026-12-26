@@ -138,6 +138,7 @@ function render(){
   if(r.view!=='tasks'&&typeof sheetOn==='function'&&sheetOn())feedSheet(false);
   const sec=r.view==='p'?'portfolio':r.view;
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+sec));
+  document.documentElement.classList.remove('boot','pre-home','pre-tasks'); // ставит скрипт в <head> index.html
   paintNav(r,role);
   ({home:renderHome,tasks:renderFeed,templates:renderTemplates,create:renderCreate,task:renderTask,cabinet:renderCabinet,review:renderReview,p:()=>renderPublic(r.id)})[r.view]();
   const key=hashOf(r);
