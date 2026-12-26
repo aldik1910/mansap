@@ -28,15 +28,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="css/components.css?v=5">
-<link rel="stylesheet" href="css/home.css?v=5">
-<link rel="stylesheet" href="css/market.css?v=5">
-<link rel="stylesheet" href="glass.css?v=5">
-<link rel="stylesheet" href="chat.css?v=5">
-<link rel="stylesheet" href="career.css?v=5">
-<link rel="stylesheet" href="team.css?v=5">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/tokens.css?v=6">
+<link rel="stylesheet" href="css/components.css?v=6">
+<link rel="stylesheet" href="css/home.css?v=6">
+<link rel="stylesheet" href="css/market.css?v=6">
+<link rel="stylesheet" href="css/create.css?v=6">
+<link rel="stylesheet" href="glass.css?v=6">
+<link rel="stylesheet" href="chat.css?v=6">
+<link rel="stylesheet" href="career.css?v=6">
+<link rel="stylesheet" href="team.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -287,50 +288,103 @@
 
 <!-- CREATE -->
 <section class="view" id="v-create"><div class="wrap">
-  <div class="vhead"><h1 id="c-head">Новое <em>задание</em></h1><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
+  <div class="vhead"><h1 id="c-head">Новое <em>задание</em></h1><p id="c-lead">Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
   <div class="seg" id="c-mode" role="group" aria-label="Кому нужна работа" hidden><button type="button" class="on" data-act="team-solo" aria-pressed="true">Одно задание</button><button type="button" data-act="team-mode" aria-pressed="false">Команда на проект</button></div>
   <div id="t-new" hidden></div>
-  <div class="create" id="c-solo">
-    <div class="tgrid compact" id="c-tpl"></div>
-    <form class="panel form" id="c-form">
-      <h3 id="c-title">Шаблон не выбран</h3>
-      <fieldset class="own" id="c-own" hidden disabled>
-        <label>Название задания<input id="c-name" required maxlength="120" placeholder="Например, афиша для открытия"></label>
-        <label>Направление<select id="c-dir"><option>Другое</option></select></label>
-        <button type="button" class="swap" id="c-ex" data-act="own-ex">Показать пример для направления</button>
-        <label>Что нужно получить<textarea id="c-res" required maxlength="500" placeholder="Например, афиша А3 в PDF и версия для Instagram"></textarea></label>
-        <label>Чек-лист оценки<textarea id="c-crit" required aria-describedby="c-crit-h" placeholder="Есть дата и адрес&#10;Читается издалека&#10;В цветах бренда"></textarea><span class="mut" id="c-crit-h" style="font-weight:400">Каждый пункт с новой строки, от 2 до 8. По ним вы оцените решения.</span></label>
-      </fieldset>
-      <label>Название бизнеса<input id="c-co" required placeholder="Например, кофейня «Уют»"></label>
-      <label>О бизнесе и задаче<textarea id="c-about" required placeholder="Кто вы, для кого работаете, что важно учесть"></textarea></label>
-      <div id="c-lint" class="lint" role="status" hidden></div>
-      <div id="c-ai" class="lint" hidden><button type="button" class="btn sm ghost" id="c-ai-go" data-act="ai-check"></button><span class="mut">Текст задания уйдёт в ИИ-сервис Groq. Не пишите в нём телефоны и личные данные.</span><div id="c-ai-out" role="status"></div></div>
-      <fieldset class="mats"><legend>Материалы для студентов</legend>
-        <fieldset id="c-mats" aria-label="Ссылки на материалы"><div id="c-mrows" class="mats"></div>
-          <button type="button" class="btn sm ghost" data-madd="c-mrows" style="justify-self:start">Добавить ссылку</button></fieldset>
-        <div class="checks"><label><input type="checkbox" id="c-nomat">Материалов нет</label></div>
-        <span class="mut" style="font-size:15px">До 5 ссылок на https://. Откройте доступ «всем, у кого есть ссылка», иначе студенты ничего не увидят. Ссылки видят все посетители сайта, поэтому не выкладывайте секретные документы.</span>
-      </fieldset>
-      <div class="two">
-        <label>Срок сдачи<input type="date" id="c-dl" required></label>
-        <label>Награда<select id="c-rw"><option value="money">Оплата</option><option value="intern">Стажировка</option><option value="review">Отзыв и кейс</option></select></label>
+  <div class="cw" id="c-solo">
+    <div class="notice biz" id="c-wait" role="status" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><div>Размещение заданий для вашей организации приостановлено. Если это ошибка, напишите нам в Telegram @magnus1910.</div></div>
+    <div class="notice biz" id="c-late" role="status" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><div>Сначала подведите итог по прошлому заданию: выберите победителя или отметьте «Никто не подошёл». <a href="#cabinet/tasks">Мои задания</a></div></div>
+    <div class="notice stu" id="c-draft" role="status" hidden></div>
+    <div class="cw-top" id="c-top">
+      <div class="cw-bar"><p class="cw-n" id="c-stepn" role="status"></p><button type="button" class="btn quiet sm" id="c-cancel" data-act="cancel" hidden>Отменить изменения</button></div>
+      <ol class="stepper cw-steps" id="c-steps" aria-label="Шаги"></ol>
+    </div>
+    <form class="panel form cw-form" id="c-form" novalidate>
+      <div class="cw-chosen" id="c-chosen" hidden><span class="tile" id="c-chosen-i" aria-hidden="true"></span><p class="cw-ct" id="c-title">Шаблон не выбран</p><button type="button" class="btn quiet sm" id="c-chg" data-cw="step" data-cwto="tpl">Изменить шаблон</button></div>
+
+      <section class="cw-s" data-s="tpl" aria-labelledby="csh-tpl">
+        <h2 class="cw-h" id="csh-tpl">Выберите шаблон</h2>
+        <p class="mut">Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p>
+        <div class="tgrid compact" id="c-tpl"></div>
+        <span class="err" id="c-tpl-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span>
+      </section>
+
+      <section class="cw-s" data-s="biz" aria-labelledby="csh-biz" hidden>
+        <h2 class="cw-h" id="csh-biz">О бизнесе</h2>
+        <div class="field"><label for="c-co">Название бизнеса</label><input id="c-co" required autocomplete="organization" enterkeyhint="next" placeholder="Например, кофейня «Уют»"><span class="err" id="c-co-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+        <div class="field"><label for="c-about">О бизнесе и задаче</label><textarea id="c-about" required rows="4" placeholder="Кто вы, для кого работаете, что важно учесть"></textarea><span class="err" id="c-about-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+      </section>
+
+      <section class="cw-s" data-s="name" aria-labelledby="csh-name" hidden>
+        <h2 class="cw-h" id="csh-name">Название и направление</h2>
+        <fieldset class="own" id="c-own" hidden disabled>
+          <div class="field"><label for="c-name">Название задания</label><input id="c-name" required maxlength="120" enterkeyhint="next" placeholder="Например, афиша для открытия"><span class="err" id="c-name-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+          <div class="field"><label for="c-dir">Направление</label><select id="c-dir"><option>Другое</option></select></div>
+          <button type="button" class="swap" id="c-ex" data-act="own-ex">Показать пример для направления</button>
+        </fieldset>
+      </section>
+
+      <section class="cw-s" data-s="res" aria-labelledby="csh-res" hidden>
+        <h2 class="cw-h" id="csh-res">Результат и чек-лист</h2>
+        <fieldset class="own" id="c-own2" hidden disabled>
+          <div class="field"><label for="c-res">Что нужно получить</label><textarea id="c-res" required rows="3" maxlength="500" placeholder="Например, афиша А3 в PDF и версия для Instagram"></textarea><span class="err" id="c-res-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+          <div class="field"><label for="c-crit">Чек-лист оценки</label><textarea id="c-crit" required rows="4" aria-describedby="c-crit-h" placeholder="Есть дата и адрес&#10;Читается издалека&#10;В цветах бренда"></textarea><span class="hint" id="c-crit-h">Каждый пункт с новой строки, от 2 до 8. По ним вы оцените решения.</span><span class="err" id="c-crit-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+        </fieldset>
+        <div class="cw-ro" id="c-tplro" hidden><b>Что нужно получить</b><p id="c-tplres"></p><p class="hint">Из шаблона, пункты не меняются</p></div>
+        <div id="c-checks-w"><b class="lbl">Как оценят</b><ul id="c-checks"></ul></div>
+      </section>
+
+      <section class="cw-s" data-s="mat" aria-labelledby="csh-mat" hidden>
+        <h2 class="cw-h" id="csh-mat">Материалы для студентов</h2>
+        <div class="field">
+          <fieldset id="c-mats" class="mats" aria-label="Ссылки на материалы"><div id="c-mrows" class="mats"></div>
+            <button type="button" class="btn sm ghost" data-madd="c-mrows" style="justify-self:start">Добавить ссылку</button></fieldset>
+          <div class="checks"><label><input type="checkbox" id="c-nomat">Материалов нет</label></div>
+          <span class="hint">До 5 ссылок на https://. Откройте доступ «всем, у кого есть ссылка», иначе студенты ничего не увидят. Ссылки видят все посетители сайта, поэтому не выкладывайте секретные документы.</span>
+          <span class="err" id="c-mat-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span>
+        </div>
+      </section>
+
+      <section class="cw-s" data-s="term" aria-labelledby="csh-term" hidden>
+        <h2 class="cw-h" id="csh-term">Срок и награда</h2>
+        <div class="two">
+          <div class="field"><label for="c-dl">Срок сдачи</label><input type="date" id="c-dl" required><span class="err" id="c-dl-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+          <div class="field"><label for="c-rw">Награда</label><select id="c-rw"><option value="money">Оплата</option><option value="intern">Стажировка</option><option value="review">Отзыв и кейс</option></select></div>
+        </div>
+        <div class="field" id="c-amt-l"><label for="c-amt">Сумма победителю, ₸</label><input type="number" id="c-amt" min="1000" step="500" value="10000" inputmode="numeric"><span class="hint">От 1 000 ₸</span><span class="err" id="c-amt-e" role="alert"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#triangle-alert"/></svg><span></span></span></div>
+      </section>
+
+      <section class="cw-s" data-s="chk" aria-labelledby="csh-chk" hidden>
+        <h2 class="cw-h" id="csh-chk">Проверка задания</h2>
+        <p class="mut">Простая проверка ищет набор букв вместо слов, повторы и слишком короткие тексты. Замечания не запрещают публикацию.</p>
+        <div id="c-lint" class="lint" role="status" hidden></div>
+        <p class="mut" id="c-lint-none" hidden>Простая проверка замечаний не нашла.</p>
+        <div id="c-ai" class="lint" hidden><button type="button" class="btn sm ghost" id="c-ai-go" data-act="ai-check"></button><span class="mut">Текст задания уйдёт в ИИ-сервис Groq. Не пишите в нём телефоны и личные данные.</span><div id="c-ai-out" role="status"></div></div>
+      </section>
+
+      <section class="cw-s" data-s="view" aria-labelledby="csh-view" hidden>
+        <h2 class="cw-h" id="csh-view">Предпросмотр и публикация</h2>
+        <div class="cw-prev" id="c-prev"></div>
+        <div class="cw-rules"><h3 class="cw-ph">Условия публикации</h3><p class="mut">Публикуя задание, вы соглашаетесь: права на решение победителя переходят вам после выдачи награды, остальные работы остаются у авторов, и использовать их без согласия и оплаты нельзя. В течение 7 дней после срока нужно выбрать победителя или объяснить, почему никто не подошёл.</p></div>
+        <p id="c-cost" class="note tone-biz"></p>
+        <p id="c-rev" class="note tone-stu" hidden>Первое задание новой организации мы проверяем вручную. После одобрения его увидят студенты, а следующие будут публиковаться сразу.</p>
+        <div class="notice err" id="c-err" role="alert" hidden></div>
+      </section>
+
+      <div class="cw-nav" id="c-nav">
+        <button type="button" class="btn ghost" id="c-back" data-cw="back" hidden><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#arrow-left"/></svg>Назад</button>
+        <button type="button" class="btn" id="c-next" data-cw="next">Дальше</button>
+        <button class="btn" id="c-go" type="submit" hidden>Опубликовать задание</button>
       </div>
-      <label id="c-amt-l">Сумма победителю, ₸<input type="number" id="c-amt" min="1000" step="500" value="10000"></label>
-      <div id="c-checks-w"><span class="mut" style="font-size:15px">Чек-лист оценки</span><ul id="c-checks"></ul></div>
-      <p id="c-wait" class="note tone-biz" role="status" hidden>Размещение заданий для вашей организации приостановлено. Если это ошибка, напишите нам в Telegram @magnus1910.</p>
-      <p id="c-late" class="note tone-biz" role="status" hidden>Сначала подведите итог по прошлому заданию: выберите победителя или отметьте «Никто не подошёл». <a href="#cabinet/tasks">Мои задания</a></p>
-      <p class="mut" style="font-size:15px;margin:0">Публикуя задание, вы соглашаетесь: права на решение победителя переходят вам после выдачи награды, остальные работы остаются у авторов, и использовать их без согласия и оплаты нельзя. В течение 7 дней после срока нужно выбрать победителя или объяснить, почему никто не подошёл.</p>
-      <p id="c-cost" class="note tone-biz"></p>
-      <p id="c-rev" class="note tone-stu" hidden>Первое задание новой организации мы проверяем вручную. После одобрения его увидят студенты, а следующие будут публиковаться сразу.</p>
-      <button class="btn" id="c-go" type="submit">Опубликовать задание</button>
-      <button class="btn ghost" id="c-cancel" type="button" data-act="cancel" hidden>Отменить изменения</button>
     </form>
+    <div class="card cw-fin" id="c-fin" role="status" hidden></div>
   </div>
 </div></section>
 
 <!-- TEMPLATES -->
 <section class="view" id="v-templates"><div class="wrap">
-  <div class="vhead"><h1>Шаблоны <em>заданий</em></h1><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
+  <div class="vhead"><h1>Библиотека шаблонов</h1><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
+  <div class="notice stu" id="tpl-note" role="status" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#info"/></svg><div><b>Шаблоны создают организации</b><p>Студентам доступны примеры заданий: так выглядят готовые задания.</p></div></div>
   <div class="tgrid" id="tpl-grid"></div>
 </div></section>
 
@@ -393,13 +447,13 @@
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button><div class="dlg" id="dlg-body"></div></dialog>
 
 <!-- Казахский словарь нужен только казахской версии -->
-<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=5"><\/script>')</script>
-<script src="lang.js?v=5"></script>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=6"><\/script>')</script>
+<script src="lang.js?v=6"></script>
 <script>L.page()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="chat.js?v=5"></script>
-<script src="career.js?v=5"></script>
-<script src="team.js?v=5"></script>
+<script src="chat.js?v=6"></script>
+<script src="career.js?v=6"></script>
+<script src="team.js?v=6"></script>
 <script>
 // Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
 // Publishable key публичный по задумке: доступ к данным ограничивают правила в базе.
@@ -408,21 +462,21 @@ const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const CONSENT_VER='2026-12-25-4';
 </script>
-<script src="js/data.js?v=5"></script>
-<script src="js/core.js?v=5"></script>
-<script src="js/home.js?v=5"></script>
-<script src="js/fav.js?v=5"></script>
-<script src="js/market.js?v=5"></script>
-<script src="js/draft.js?v=5"></script>
-<script src="js/feed.js?v=5"></script>
-<script src="js/create.js?v=5"></script>
-<script src="js/cabinet.js?v=5"></script>
-<script src="js/portfolio.js?v=5"></script>
-<script src="js/task.js?v=5"></script>
-<script src="js/auth.js?v=5"></script>
-<script src="js/router.js?v=5"></script>
-<script src="js/boot.js?v=5"></script>
-<script src="js/motion.js?v=5"></script>
-<script src="glass.js?v=5"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/core.js?v=6"></script>
+<script src="js/home.js?v=6"></script>
+<script src="js/fav.js?v=6"></script>
+<script src="js/market.js?v=6"></script>
+<script src="js/draft.js?v=6"></script>
+<script src="js/feed.js?v=6"></script>
+<script src="js/create.js?v=6"></script>
+<script src="js/cabinet.js?v=6"></script>
+<script src="js/portfolio.js?v=6"></script>
+<script src="js/task.js?v=6"></script>
+<script src="js/auth.js?v=6"></script>
+<script src="js/router.js?v=6"></script>
+<script src="js/boot.js?v=6"></script>
+<script src="js/motion.js?v=6"></script>
+<script src="glass.js?v=6"></script>
 </body>
 </html>

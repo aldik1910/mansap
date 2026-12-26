@@ -10,7 +10,7 @@ let loadErr=false;
 const waiting=()=>loadErr?empty('inbox',L('Не удалось загрузить задания'),L('Проверьте интернет и попробуйте ещё раз.'),L('<button type="button" class="btn sm ghost" data-act="reload">Повторить</button>')):L`<div class="empty load" role="status" style="grid-column:1/-1">Загружаем задания…</div>`;
 
 function tplCard(t,btn){
-  const D=DIR[t.dir],sel=btn&&selTpl===t.id,n=t.checks.length;
+  const D=DIR[t.dir],sel=btn&&cwSel(t.id),n=t.checks.length;
   return L`<button type="button" class="tplc tone-${D.c}${sel?' sel':''}" data-tpl="${t.id}"${btn?` aria-pressed="${sel}"`:''}>
     <span class="top"><span><span class="ico">${ic(D.i)}</span>${dirPill(t.dir)}</span></span>
     <h3>${t.title}</h3><p>${t.res}</p>
@@ -21,7 +21,7 @@ function tplCard(t,btn){
 const critList=()=>$('c-crit').value.split('\n').map(x=>x.trim()).filter(Boolean);
 const critHtml=a=>a.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('');
 function ownCard(plain){
-  const sel=!plain&&selTpl==='own';
+  const sel=!plain&&cwSel('own');
   return L`<button type="button" class="tplc tone-stu${sel?' sel':''}" data-tpl="own" aria-pressed="${sel}">
     <span class="top"><span><span class="ico">${ic('pencil-line')}</span><span class="pill tone-stu">Своё</span></span></span>
     <h3>С чистого листа</h3><p>Сами придумаете название, результат и чек-лист оценки.</p>

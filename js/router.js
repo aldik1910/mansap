@@ -131,7 +131,7 @@ function render(){
   if(g.say)toast(g.say);
   if(g.login){backRoute=g.back||'';setTimeout(()=>login(...g.login),0)}
   if(r.view==='create'&&r.id&&(r.id==='own'||TPL.some(t=>t.id===r.id)))selTpl=r.id;
-  if(r.view!=='create'&&(form.id||form.rep))resetForm();
+  if(r.view!=='create')cwLeave();
   here=r;
   if(r.view!=='task')$('t-abar')?.remove();
   if(r.view!=='tasks'&&typeof sheetOn==='function'&&sheetOn())feedSheet(false);
@@ -146,9 +146,23 @@ function render(){
   setTimeout(maybeSurvey,0);
 }
 
-// Библиотека шаблонов: те же карточки, что на главной, и «С чистого листа». Клик ведёт на #create/<шаблон>.
+// Библиотека шаблонов (PAGE_STRUCTURE §4): шесть карточек и «С чистого листа». У каждой результат, чек-лист по кнопке и пример задания.
+// Компания и гость идут на #create/<шаблон> (гость сначала регистрируется и возвращается на тот же адрес), студенту доступны только примеры.
+const tplEx=id=>EXAMPLES.find(x=>x.tpl===id&&!x.only)?.id||'ex7';
+function tplPage(t,stu){
+  const own=!t,D=own?{c:'stu',i:'pencil-line'}:DIR[t.dir],id=own?'own':t.id,n=own?0:t.checks.length;
+  const use=stu?'':`<a class="btn" href="#create/${id}" data-tpl="${id}">${own?L('Создать своё'):L('Использовать шаблон')}${ic('arrow-right','s16')}</a>`;
+  const ex=`<a class="btn${stu?'':' ghost'}" href="#task/${tplEx(id)}">${L('Смотреть пример')}</a>`;
+  return `<article class="tplc tone-${D.c}"><div class="top"><span><span class="ico">${ic(D.i)}</span>${own?L('<span class="pill tone-stu">Своё</span>'):dirPill(t.dir)}</span></div>
+    <h3>${own?L('С чистого листа'):t.title}</h3><p>${own?L('Сами придумаете название, результат и чек-лист оценки.'):t.res}</p>
+    ${own?L`<span class="cl">${ic('check','s16')}От 2 до 8 своих пунктов</span>`:`<details class="tp-det"><summary class="cl">${L`${ic('check','s16')}${n} ${plural(n,L('пункт'),L('пункта'),L('пунктов'))} в чек-листе`}</summary><ol class="tp-checks all">${t.checks.map((c,i)=>`<li><span class="num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${c}</span></li>`).join('')}</ol></details>`}
+    ${own?'':`<p class="tp-time">${L`Обычно ${t.time}`}</p>`}
+    <div class="acts">${use}${ex}</div></article>`;
+}
 function renderTemplates(){
-  $('tpl-grid').innerHTML=ownCard(true)+TPL.map(t=>tplCard(t,false)).join('');
+  const stu=S.user?.role==='student';
+  $('tpl-note').hidden=!stu;
+  $('tpl-grid').innerHTML=TPL.map(t=>tplPage(t,stu)).join('')+tplPage(null,stu);
 }
 
 document.addEventListener('click',async e=>{
@@ -164,7 +178,7 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.act)onAct(b);
   else if(b.dataset.madd){const x=$(b.dataset.madd);if(x.children.length>=(+x.dataset.max||5))return toast(L('Больше ссылок добавить нельзя: всего до 5'));x.insertAdjacentHTML('beforeend',matRow());x.lastElementChild.querySelector('input').focus()}
   else if('mdel' in b.dataset){const w=b.closest('.mrow'),x=w.parentNode;w.remove();if(!x.children.length)x.innerHTML=matRow()}
-  else if(b.dataset.tpl){selTpl=b.dataset.tpl;const h='create/'+selTpl;if(location.hash==='#'+h)render();else location.hash=h}
+  else if(b.dataset.tpl)tplGo(b.dataset.tpl);
   else if(b.dataset.f){feedSet({dir:b.dataset.f})}
   else if(b.dataset.pf){pfId=b.dataset.pf;if($('dlg').open)$('dlg').close();const r=route();if(r.view==='cabinet'&&r.tab==='students')renderPortfolio();else location.hash='cabinet/students';window.scrollTo({top:0})}
   else if(b.dataset.fav){favToggle(b.dataset.fav)}
@@ -176,7 +190,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='logout'){
     // с личных экранов уходим на главную, на публичных (задание, шаблоны, портфолио, лента) остаёмся
     const priv=PRIVATE.includes(route().view);
-    await sb.auth.signOut().catch(()=>{});S=blank();wipe();loaded=false;save();$('dlg').close();
+    await sb.auth.signOut().catch(()=>{});draft.clear();S=blank();wipe();loaded=false;save();$('dlg').close();
     if(priv&&location.hash!=='#home')location.hash='home';
     render();window.scrollTo({top:0});toast(L('Вы вышли из аккаунта'));sync(true);
   }

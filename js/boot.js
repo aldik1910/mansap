@@ -3,32 +3,7 @@ document.addEventListener('submit',async e=>{
   if(f.id==='sub-form')submitSolution(f);
   else if(f.id==='login-form')doAuth(f);
   else if(f.id==='ask-form')runAsk(f);
-  else if(f.id==='c-form'){
-    if(S.user?.role!=='company')return login('company','signup');
-    const own=selTpl==='own',T=tpl(selTpl),rw=$('c-rw').value,go=$('c-go'),crit=critList();
-    const title=own?$('c-name').value.trim():T.title,res=$('c-res').value.trim();
-    if(own&&(!title||!res))return toast(ERR['bad data']);
-    if(own&&(crit.length<2||crit.length>8)){$('c-crit').focus();return toast(L('В чек-листе должно быть от 2 до 8 пунктов, каждый с новой строки'))}
-    if(own&&crit.some(c=>c.length>200)){$('c-crit').focus();return toast(L('Пункт чек-листа длиннее 200 символов. Сократите его'))}
-    // Замечания не запрещают публикацию: второе нажатие проходит.
-    const bad=showLint().filter(x=>x.bad).map(x=>x.t).join();
-    if(bad&&bad!==lintOk){lintOk=bad;$('c-lint').scrollIntoView({block:'center'});return toast(L('Посмотрите замечания к заданию. Если всё верно, нажмите кнопку ещё раз'))}
-    busy(go,true,form.id?L('Сохраняем…'):L('Публикуем…'));
-    try{
-      if(!S.user.approved)throw new Error('not approved');
-      const dl=$('c-dl').value;
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<todayKZ()&&!(form.id&&dl===S.tasks.find(t=>t.id===form.id)?.dl))throw new Error('bad deadline');
-      const materials=$('c-nomat').checked?[]:readMats($('c-mrows'));
-      if(!materials.length&&!$('c-nomat').checked)throw new Error('no materials');
-      const row={tpl:selTpl,title,dir:own?$('c-dir').value:null,res:own?res:null,criteria:own?crit:null,materials,co:$('c-co').value.trim()||S.user.name,about:$('c-about').value.trim(),dl,rw,amt:rw==='money'?Math.max(0,Math.round(Number($('c-amt').value)||0)):0};
-      const id=form.id,T0=sb.from('tasks'),done=(await q((id?T0.update(row).eq('id',id):T0.insert(row)).select('id,review'),'task'))[0];
-      if(!done)throw new Error('not allowed');
-      if(done.review==='pending')notify('pending',done.id);
-      busy(go,false);resetForm();
-      await sync(true);location.hash='cabinet/tasks';
-      toast(done.review==='pending'?L('Задание «')+esc(title)+L('» на проверке. Мы пришлём письмо с решением'):id?L('Изменения сохранены'):L('Задание «')+esc(title)+L('» опубликовано в ленте'));
-    }catch(err){toast(errText(err));busy(go,false)}
-  }
+  else if(f.id==='c-form')cwPublish(); // шаги, проверки и отправка: create.js
   else if(f.dataset.eval){
     const s=S.subs.find(x=>x.id===f.dataset.eval),t=S.tasks.find(x=>x.id===s.task),T=tplOf(t);
     const c=T.checks.map((_,i)=>f.elements['c'+i].checked?1:0),txt=f.elements.txt.value.trim();
@@ -45,9 +20,9 @@ document.addEventListener('submit',async e=>{
 });
 
 $('c-crit').addEventListener('input',critShow);
-$('c-form').addEventListener('input',()=>{clearTimeout(lintT);lintT=setTimeout(showLint,500)});
+// ввод в форме мастера (проверка, черновик, ошибки у полей) слушает create.js
 $('c-dir').addEventListener('change',ownHints);
-$('c-lint').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b)$(b.dataset.lf).focus()});
+$('c-lint').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b)cwFocus(b.dataset.lf)});
 $('c-nomat').addEventListener('change',()=>{$('c-mats').hidden=$('c-mats').disabled=$('c-nomat').checked});
 setMats(null);
 $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').value==='money'?'':'none'});
@@ -99,6 +74,7 @@ let hIdx=history.state?.i??0,undo=false;history.replaceState({...history.state,i
 window.addEventListener('hashchange',e=>{
   if(undo){undo=false;return}// это возврат на запись, с которой человек хотел уйти
   const from=hashRoute(e.oldURL),to=route(),si=history.state?.i,same=hashOf(from)===hashOf(to);
+  if(!same)cwPre(); // черновик мастера записан сразу; не записался: форма считается несохранённой
   if(!same&&dirtyForm()){
     const tgt=location.hash,back=si==null?-1:hIdx-si;
     if(back){undo=true;history.go(back)}

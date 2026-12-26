@@ -33,15 +33,45 @@ const taskPill=s=>`<span class="pill ${s.c}">${ic(s.i,'s16')}${s.l}</span>`;
 const taskNote=(tone,icon,title,html)=>`<div class="notice ${tone}" role="status">${ic(icon)}<div><b>${title}</b>${html||''}</div></div>`;
 // Одна главная кнопка для боковой панели и нижней полосы: {link|login|go, label}. cls: «btn wide» или «btn».
 const taskMainBtn=(m,cls)=>!m?'':m.href?`<a class="${cls}" href="${m.href}">${m.label}</a>`:m.login?`<button type="button" class="${cls}" data-login="student" data-back="${esc(m.id)}">${m.label}</button>`:`<button type="button" class="${cls}" data-tk="go" data-state="${m.state}">${m.label}</button>`;
-function taskAbar(html){
-  let a=$('t-abar');
+// Закреплённая полоса действия (.abar): одна на экран. id и подпись у каждого экрана свои (задание: t-abar, мастер: c-abar).
+function abarSet(id,label,html){
+  let a=$(id);
   if(!html){a?.remove();return}
-  if(!a){a=document.createElement('div');a.id='t-abar';a.className='abar';a.setAttribute('role','region');a.setAttribute('aria-label',L('Действия с заданием'));document.body.insertBefore(a,$('fab'))}
+  if(!a){a=document.createElement('div');a.id=id;a.className='abar';a.setAttribute('role','region');a.setAttribute('aria-label',label);document.body.insertBefore(a,$('fab'))}
   put(a,html);
 }
+const taskAbar=html=>abarSet('t-abar',L('Действия с заданием'),html);
 // Загрузка и «не найдено»: страница без боковой панели и без нижней полосы.
 const taskPlain=h=>{put($('t-body'),h);put($('t-note'),'');put($('t-act'),'');put($('t-rules'),'');put($('t-side'),'');put($('t-more'),'');taskAbar('')};
 const taskSkel=()=>`<h1 class="sr">${L('Задание')}</h1><div class="load" aria-busy="true"><span class="sr" role="status">${L('Загружаем задания…')}</span><span class="sk t"></span><div class="card task" aria-hidden="true"><span class="sk"></span><span class="sk"></span><span class="sk b"></span></div><div class="card task" aria-hidden="true"><span class="sk"></span><span class="sk"></span></div></div>`;
+
+// Заголовок и описание задания. Один вид для страницы и предпросмотра мастера (PAGE_STRUCTURE §5): o.head тег заголовка, o.all чек-лист без сворачивания.
+const taskDays=t=>!t.ex&&!t.closed&&t.dl?mkDays(t.dl):NaN;
+const taskSum=(t,n)=>[rwText(t),t.ex?L('Пример'):t.closed?L('Завершено'):L('до ')+fdate(t.dl),t.ex?L('для примера'):n+' '+plural(n,L('решение'),L('решения'),L('решений'))].join(' · ');
+function taskBodyHtml(t,T,st,n,o={}){
+  const chk=T.checks,hd=`<${o.head||'h1'}>${T.title}</${o.head||'h1'}>`;
+  return L`<div class="tp-top"><span class="tile tone-${DIR[T.dir].c}">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}${taskPill(st)}${t.proj?`<span class="pill tone-stu">${ic('users','s16')}${L('Команда')}</span>`:''}</div>
+    <div>${hd}<p class="tp-co">${t.at?L`${esc(t.co)} · опубликовано ${fdate(t.at)}`:esc(t.co)}</p></div>
+    <p class="tp-sum">${esc(taskSum(t,n))}</p>
+    <section class="tp-sec"><h2>О бизнесе и задаче</h2><p class="tp-about">${esc(t.about)}</p></section>
+    <section class="tp-sec"><h2>Что нужно получить</h2><p>${T.res}</p></section>
+    <section class="tp-sec"><h2>Как оценят</h2><ol class="tp-checks${o.all?' all':''}">${chk.map((c,i)=>`<li><span class="num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${c}</span></li>`).join('')}</ol>${chk.length>3&&!o.all?`<button type="button" class="btn quiet sm tp-more" data-tk="checks" aria-expanded="false">${L('Показать все')}</button>`:''}</section>
+    ${t.mat?L`<section class="tp-sec"><h2>Материалы</h2>${t.mat.length?matList(t.mat):L('<p class="mut">Дополнительных материалов нет, всё нужное в описании.</p>')}</section>`:''}`;
+}
+const taskRulesHtml=t=>t.proj?'':L`<div class="notice stu">${ic('info')}<div><b>Правила</b><p>Работа остаётся у автора. Права на решение победителя переходят компании после выдачи награды. Файл откроет любой, у кого есть ссылка, не добавляйте личные документы.</p></div></div>`;
+// Награда, срок, число решений и статус. btns: кнопки действий (на странице), в предпросмотре пусто.
+function taskSideHtml(t,T,st,n,btns=''){
+  const chk=T.checks,days=taskDays(t),rw=`<span class="rew">${ic(RWI[t.rw]||RWI.review,'s24')}${rwText(t)}</span>`;
+  const rows=[
+    t.ex?'':[L('Срок'),esc(t.closed?L('Завершено'):L('до ')+fdate(t.dl)+(days>=0?', '+days+' '+plural(days,L('день'),L('дня'),L('дней')):''))],
+    [L('Решений'),t.ex?L('для примера'):String(n)],
+    t.by&&!t.out&&!t.ex?[L('Итог'),L('до ')+fdate(t.by)]:'',
+    [L('Пунктов проверки'),`${homeProof(0,chk.length,homePts(chk.length))}<span class="proof-cap">${chk.length}</span>`],
+    [L('Статус'),taskPill(st)]
+  ].filter(Boolean);
+  return `<div class="tp-rewbox tone-biz"><span class="eyebrow">${t.proj?L('Награда за вашу часть'):L('Награда победителю')}</span>${rw}<span class="tp-rwn">${t.proj?L('когда компания примет работу'):L('все участники получают отзыв, невыбранные работы остаются у авторов')}</span></div>
+    <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${btns}`;
+}
 
 let armedFor='';// задание, в форме которого человек уже начал: главная кнопка остаётся «Отправить до …», даже если форму перерисовали
 function renderTask(){
@@ -94,34 +124,15 @@ function renderTask(){
     act=L`<div class="sub"><p>Чтобы сдать решение, нужен бесплатный аккаунт студента. После входа вы вернётесь к этому заданию.</p><button class="btn" data-login="student" data-back="${esc(t.id)}" style="justify-self:start">Сдать решение</button></div>`;
     main={login:1,id:t.id,label:L('Войти и сдать решение')};
   }
-  const form=/id="sub-form"/.test(act),rw=`<span class="rew">${ic(RWI[t.rw]||RWI.review,'s24')}${rwText(t)}</span>`;
-  const nTxt=t.ex?L('для примера'):n+' '+plural(n,L('решение'),L('решения'),L('решений'));
-  const days=!t.ex&&!t.closed&&t.dl?mkDays(t.dl):NaN;
-  const sum=[rwText(t),t.ex?L('Пример'):t.closed?L('Завершено'):L('до ')+fdate(t.dl),nTxt].join(' · ');
-  const chk=T.checks;
-  put($('t-body'),L`<div class="tp-top"><span class="tile tone-${DIR[T.dir].c}">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}${taskPill(st)}${t.proj?`<span class="pill tone-stu">${ic('users','s16')}${L('Команда')}</span>`:''}</div>
-    <div><h1>${T.title}</h1><p class="tp-co">${t.at?L`${esc(t.co)} · опубликовано ${fdate(t.at)}`:esc(t.co)}</p></div>
-    <p class="tp-sum">${esc(sum)}</p>
-    <section class="tp-sec"><h2>О бизнесе и задаче</h2><p class="tp-about">${esc(t.about)}</p></section>
-    <section class="tp-sec"><h2>Что нужно получить</h2><p>${T.res}</p></section>
-    <section class="tp-sec"><h2>Как оценят</h2><ol class="tp-checks">${chk.map((c,i)=>`<li><span class="num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${c}</span></li>`).join('')}</ol>${chk.length>3?`<button type="button" class="btn quiet sm tp-more" data-tk="checks" aria-expanded="false">${L('Показать все')}</button>`:''}</section>
-    ${t.mat?L`<section class="tp-sec"><h2>Материалы</h2>${t.mat.length?matList(t.mat):L('<p class="mut">Дополнительных материалов нет, всё нужное в описании.</p>')}</section>`:''}`);
+  const form=/id="sub-form"/.test(act);
+  put($('t-body'),taskBodyHtml(t,T,st,n));
   put($('t-note'),form&&!contact?.on_submit?L(`<div class="notice biz" role="status">${ic('triangle-alert')}<p>Компания не сможет связаться с вами: она не видит ваш Telegram.</p><button type="button" class="btn sm ghost" data-act="contact">Указать контакт</button></div>`):'');
   put($('t-act'),act);
-  put($('t-rules'),t.proj?'':L`<div class="notice stu">${ic('info')}<div><b>Правила</b><p>Работа остаётся у автора. Права на решение победителя переходят компании после выдачи награды. Файл откроет любой, у кого есть ссылка, не добавляйте личные документы.</p></div></div>`);
+  put($('t-rules'),taskRulesHtml(t));
   // боковая панель: награда, срок, статус и главное действие
   const fvB=t.proj?'':`<button type="button" class="btn ghost" data-fav="${esc(t.id)}" aria-pressed="${fav.has(t.id)}">${ic('bookmark','s16')}${L('Сохранить')}</button>`;
   const shB=`<button type="button" class="btn ghost" data-share="${esc(t.id)}">${ic('share-2','s16')}${L('Поделиться')}</button>`;
-  const rows=[
-    t.ex?'':[L('Срок'),esc(t.closed?L('Завершено'):L('до ')+fdate(t.dl)+(days>=0?', '+days+' '+plural(days,L('день'),L('дня'),L('дней')):''))],
-    [L('Решений'),t.ex?L('для примера'):String(n)],
-    t.by&&!t.out&&!t.ex?[L('Итог'),L('до ')+fdate(t.by)]:'',
-    [L('Пунктов проверки'),`${homeProof(0,chk.length,homePts(chk.length))}<span class="proof-cap">${chk.length}</span>`],
-    [L('Статус'),taskPill(st)]
-  ].filter(Boolean);
-  put($('t-side'),`<div class="tp-rewbox tone-biz"><span class="eyebrow">${t.proj?L('Награда за вашу часть'):L('Награда победителю')}</span>${rw}<span class="tp-rwn">${t.proj?L('когда компания примет работу'):L('все участники получают отзыв, невыбранные работы остаются у авторов')}</span></div>
-    <dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    ${taskMainBtn(main,'btn wide')}<div class="tp-sec2">${fvB}${shB}</div>`);
+  put($('t-side'),taskSideHtml(t,T,st,n,`${taskMainBtn(main,'btn wide')}<div class="tp-sec2">${fvB}${shB}</div>`));
   taskAbar(main?`${taskMainBtn(main,'btn')}${t.proj?'':`<button type="button" class="icon-btn" data-fav="${esc(t.id)}" aria-pressed="${fav.has(t.id)}" aria-label="${L('Сохранить')}" title="${L('Сохранить')}">${ic('bookmark')}</button>`}<button type="button" class="icon-btn" data-share="${esc(t.id)}" aria-label="${L('Поделиться')}" title="${L('Поделиться')}">${ic('share-2')}</button>`:'');
   // ещё в направлении: до трёх открытых заданий
   const more=t.ex?[]:S.tasks.filter(x=>live(x)&&x.id!==t.id&&tplOf(x).dir===T.dir).slice().reverse().slice(0,3);

@@ -1,0 +1,119 @@
+/* =====================================================================
+   Создание задания по шагам (#create) и библиотека шаблонов (#templates).
+   Только переменные из tokens.css. Подключается после market.css, до app.css:
+   где app.css задаёт то же, здесь селекторы длиннее.
+   ===================================================================== */
+
+/* ===== Каркас мастера ===== */
+.cw{display:grid;gap:16px;max-width:840px}
+.cw .notice a{color:var(--accent-student-text);font-weight:500}
+.cw .notice>div{min-width:0;overflow-wrap:anywhere}
+.cw-top{display:grid;gap:12px}
+.cw-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:36px}
+.cw-n{font-size:14px;font-weight:600}
+#c-draft .row{margin-top:10px}
+#c-draft p{margin-top:2px}
+
+/* шаги: полоса из сегментов, пройденные кнопками (на телефоне только полоса) */
+.cw-steps{gap:6px}
+.cw-steps li::before{content:none}
+.cw-steps button{display:grid;align-content:start;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.cw-steps button::before{content:"";height:8px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.cw-steps li.done button::before,.cw-steps li[aria-current=step] button::before{background:var(--accent-student-text);box-shadow:none}
+.cw-steps button:disabled{cursor:default}
+.cw-steps li.done button:hover .lb{text-decoration:underline}
+.cw-steps .lb{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .cw-steps .lb{display:none}
+  .cw-steps button{min-height:8px;pointer-events:none}
+}
+
+.cw-form{display:grid;gap:20px;padding:clamp(16px,3vw,28px)}
+.cw-s{display:grid;gap:20px;align-content:start}
+.cw-h{font-size:22px;line-height:1.25;letter-spacing:-.01em}
+.cw-ph{font-size:15px;font-weight:600;color:var(--mut)}
+.cw-chosen{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.cw-chosen .tile{--dcs:var(--s2);--dct:var(--ink)}
+.cw-ct{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+
+/* поля шага: подпись, поле, подсказка, ошибка (рамка, значок и слово, цвет не единственный признак) */
+.cw .field{display:grid;gap:6px;min-width:0}
+.cw .field>label{font-size:14px;font-weight:500}
+.cw .hint{font-size:13px;font-weight:400;color:var(--mut);overflow-wrap:anywhere}
+.cw .field>.err{display:none;align-items:flex-start;gap:6px;font-size:13px;font-weight:500;color:var(--danger-text)}
+.cw .field>.err .i{margin-top:1px}
+.cw .field>.err.on{display:flex}
+.cw [aria-invalid=true]{border-color:var(--danger-text);box-shadow:inset 0 0 0 1px var(--danger-text)}
+.cw textarea{resize:vertical}
+#c-about{min-height:112px}
+.cw .own{gap:20px}
+.cw .own .swap{min-height:44px}
+.cw .checks label{min-height:44px}
+.cw .mrow .btn{min-width:44px}
+.cw-ro{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--s2)}
+.cw-ro p{overflow-wrap:anywhere}
+#c-checks-w{display:grid;gap:8px}
+#c-checks-w .lbl{font-size:14px;font-weight:500}
+#c-checks-w ul{margin:0}
+#c-checks li span{overflow-wrap:anywhere}
+.cw .lint{max-width:100%}
+.cw .lint .swap{min-height:44px;padding:0}
+
+/* кнопки шага: «Назад» слева, главная справа; до 1100px вместо них нижняя полоса */
+.cw-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;padding-top:20px;border-top:1px solid var(--line)}
+.cw-nav #c-back{margin-right:auto}
+.cw-nav .btn{min-width:140px}
+#c-abar .btn.ghost{flex:0 1 40%}
+@media(max-width:1100px){
+  body:has(.abar):not(.kb) .cw-nav{display:none}
+  .kb #c-abar{display:none}
+}
+
+/* ===== Предпросмотр: тот же вид, что у студента ===== */
+.cw-prev{display:grid;gap:20px;min-width:0}
+.cw-pv{margin:0}
+.cw-pcard{grid-template-columns:minmax(0,420px)}
+.cw-pcard .card.task{pointer-events:none}
+.cw-tp{display:grid;gap:24px;min-width:0}
+.cw-tp .tp-main{max-width:none}
+.cw-tp .tp-sum{display:block}
+.cw-tp h4{font-size:18px;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cw-tp h4:has(+.tp-co){font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.02em}
+.cw-tp aside.card.side{position:static}
+.cw-rules{display:grid;gap:8px}
+.cw-rules p{font-size:15px}
+#c-err{margin:0}
+#c-err>div{overflow-wrap:anywhere}
+
+/* ===== Экран успеха ===== */
+.cw-fin{display:grid;justify-items:start;gap:14px;padding:clamp(20px,4vw,32px)}
+.cw-fin h2{font-size:clamp(24px,3vw,32px)}
+.cw-fin p{overflow-wrap:anywhere}
+.cw-fin a:not(.btn){color:var(--accent-student-text);font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+
+/* ===== Библиотека шаблонов ===== */
+#tpl-note{margin-bottom:16px}
+.tplc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tplc .acts .btn{flex:1 1 auto}
+.tplc .tp-time{font-size:13px;color:var(--mut)}
+.tp-det{border-top:1px solid var(--line)}
+.tp-det summary{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;list-style:none;cursor:pointer}
+.tp-det summary::-webkit-details-marker{display:none}
+.tp-det summary::after{content:"";flex:none;width:7px;height:7px;margin-left:auto;margin-right:4px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s var(--ease)}
+.tp-det[open] summary::after{transform:rotate(-135deg)}
+.tp-det summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.tp-det .tp-checks{padding-bottom:6px}
+
+/* раскрытый чек-лист одной карточки не растягивает соседние */
+#tpl-grid{align-items:start}
+
+/* при фокусе поле не прячется под нижнюю полосу: ошибка под полем тоже видна */
+@media(max-width:1100px){
+  .cw :is(input,textarea,select){scroll-margin-block:96px 160px}
+  .cw .own,.cw .cw-s{scroll-margin-bottom:160px}
+}
+
+/* список «Как оценят»: галочка вместо точки */
+#c-checks{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#c-checks li{display:flex;gap:8px;align-items:flex-start}
+#c-checks .i{flex:none;margin-top:2px;color:var(--accent-student-text)}

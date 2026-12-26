@@ -88,7 +88,7 @@ const ERR={
 };
 const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:ERR.error)};
 // Сменился аккаунт: в форме и скрытых разделах не должно остаться данных прошлого человека.
-function wipe(){teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;cabF='all';resetForm();
+function wipe(){if(S.user)draft.foreign(S.user.id);teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;cabF='all';resetForm();
   // начатые формы прошлого человека не переносим на страницы нового
   document.querySelectorAll('form[data-dirty]').forEach(f=>f.removeAttribute('data-dirty'));$('task-page').dataset.id='';$('t-abar')?.remove();
   $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('t-side').innerHTML=$('t-rules').innerHTML=$('t-more').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=''}
