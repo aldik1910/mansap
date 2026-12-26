@@ -1,0 +1,69 @@
+/* =====================================================================
+   Окно входа и регистрации (js/auth.js). Только переменные из tokens.css.
+   Подключается после app.css. На телефоне окно занимает весь экран,
+   главная кнопка прилипает к низу, окно прокручивается при низкой высоте.
+   ===================================================================== */
+
+#dlg[data-auth]{width:min(480px,calc(100% - 24px));scroll-padding-block:16px 120px}
+#dlg[data-auth] .dlg{--ap:clamp(20px,4vw,28px);gap:20px;padding:var(--ap);overflow-wrap:anywhere}
+#dlg[data-auth] h2{padding-right:52px;font-size:clamp(22px,5.4vw,26px);line-height:1.2;letter-spacing:-.02em}
+#dlg[data-auth] h2:focus{outline:none}
+#l-sub{margin-top:-12px;font-size:15px}
+
+/* выбор роли: два варианта, выбранный виден не только цветом (галочка и вес) */
+.af-role{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.af-cap{grid-column:1/-1;font-size:14px;font-weight:500}
+.af-role label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--s1);font-size:15px;font-weight:500;cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.af-role label:hover{border-color:var(--ink)}
+.af-role input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.af-role .i{display:none;color:var(--accent-student-text)}
+.af-role label:has(:checked){background:var(--accent-student-soft);border-color:var(--accent-student-text);font-weight:600}
+.af-role label:has(:checked) .i{display:block}
+.af-role label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+
+/* форма */
+.af{display:grid;gap:16px}
+.af .field{min-width:0}
+.af .field>label,.af-cap{color:var(--ink)}
+.af .hint{overflow-wrap:anywhere}
+.af .field>.err{align-items:flex-start;font-weight:500}
+.af .field>.err .i{margin-top:1px}
+.af [aria-invalid=true]{border-color:var(--danger-text);box-shadow:inset 0 0 0 1px var(--danger-text)}
+.af .check input[aria-invalid=true]{box-shadow:0 0 0 1px var(--danger-text)}
+.af .input{font-size:16px;text-overflow:ellipsis}
+
+/* пароль: «Показать» внутри поля, на всю высоту поля (44px) */
+.pw{position:relative;display:block}
+.pw input{padding-right:112px}
+.pw button{position:absolute;right:0;top:0;min-width:44px;height:100%;padding:0 14px;border:0;border-left:1px solid var(--line);border-radius:0 var(--r-sm) var(--r-sm) 0;background:transparent;color:var(--accent-student-text);font-size:14px;font-weight:500}
+.pw button:hover{background:var(--s2)}
+.pw button:focus-visible{outline-offset:-2px}
+
+.af-forgot{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-top:-8px;color:var(--accent-student-text);font-size:15px;font-weight:500}
+.af-forgot:hover{color:var(--ink)}
+
+/* согласие: вся строка нажимается, текст читается в несколько строк */
+.af-consent{align-items:flex-start;gap:12px;padding:6px 0;font-size:14px;line-height:1.45}
+.af-consent input{margin-top:1px}
+.af-consent a{color:var(--accent-student-text);font-weight:500}
+.af-minor{display:block;margin-top:6px;color:var(--mut)}
+
+.af-foot{position:sticky;bottom:0;z-index:1;display:grid;gap:12px;margin:0 calc(-1*var(--ap));padding:12px var(--ap) calc(12px + env(safe-area-inset-bottom));background:var(--s1);border-top:1px solid var(--line)}
+.af-swap{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0}
+.af-swap .swap{display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding-inline:4px}
+
+/* короткая форма входа: кнопка в общем потоке, без полосы */
+.af[data-mode=signin] .af-foot{position:static;margin:0;padding:0;border:0}
+
+/* «Проверьте почту» */
+.af-mail{display:flex;flex-wrap:wrap;gap:8px}
+#m-err,#m-ok{margin:0}
+
+/* телефон: во весь экран, крестик не уходит при прокрутке; главная кнопка прилипает к низу на любой ширине */
+@media(max-width:600px){
+  #dlg[data-auth]{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
+  #dlg[data-auth] .x{position:sticky;top:8px;margin:8px 8px -52px auto;z-index:2;background:var(--s1)}
+  #dlg[data-auth] .dlg{padding-bottom:0}
+  .af-swap{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .af-mail .btn{flex:1 1 100%}
+}

@@ -118,15 +118,9 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;margin:0
 .share{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin:16px 0}
 .share>div:first-child{flex:1 1 280px;display:grid;gap:6px;min-width:0}
 .share code{font-size:14px;overflow-wrap:anywhere;color:var(--mut)}
-.pw{position:relative;display:block}
-.pw input{padding-right:104px}
-.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:36px;padding:6px 12px;border:0;border-radius:var(--r-sm);background:var(--s2);color:var(--ink);font-size:14px;font-weight:500}
 .err{margin:0;color:var(--danger-text);font-size:14px;font-weight:500}
 .swap{border:0;background:none;padding:0;min-height:44px;color:var(--accent-student-text);font-weight:500;text-decoration:underline;cursor:pointer}
-.consent label{align-items:flex-start;font-size:14px;line-height:1.45}
-.consent input{margin-top:1px}
-.checks.consent label{align-items:flex-start}
-.consent a,.cookie a{color:var(--accent-student-text)}
+.cookie a{color:var(--accent-student-text)}
 .cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:35;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 20px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);width:min(720px,calc(100% - 20px));font-size:14px}
 .cookie p{margin:0;color:var(--mut)}
 .cookie .btn{flex:none}

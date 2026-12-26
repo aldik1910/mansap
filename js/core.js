@@ -38,6 +38,8 @@ function fail(e,ctx){
   const err=new Error(k);err.raw=m;return err;
 }
 async function q(req,ctx){const {data,error}=await req;if(error)throw fail(error,ctx);return data}
+// Сервер отдаёт не больше 1000 строк. Берём самые новые, а порядок оставляем прежним: от старых к новым.
+const last=req=>q(req.order('created_at',{ascending:false})).then(a=>(a||[]).reverse());
 const ERR={
   exists:L('Эта почта уже зарегистрирована. Нажмите «Войти» ниже.'),
   'invalid login':L('Неверная почта или пароль'),
@@ -184,9 +186,9 @@ async function sync(force,again){
     if(S.user&&!uid)dropSession();
     const [user,tasks,counts,subs,mine,cl,sc,pr,,pj,tk,mt]=await Promise.all([
       loadUser(session),
-      q(sb.from('tasks').select('*').order('created_at')),
+      last(sb.from('tasks').select('*')),
       q(sb.rpc('task_counts')),
-      uid?q(sb.from('submissions').select('*, profiles(name, study)').order('created_at')):Promise.resolve([]),
+      uid?last(sb.from('submissions').select('*, profiles(name, study)')):Promise.resolve([]),
       uid?q(sb.rpc('my_contact')).catch(()=>null):null,
       uid?q(sb.from('reward_claims').select('submission_id,resolved_at')).catch(()=>[]):[],
       uid&&S.user?.role!=='student'?q(sb.rpc('student_contacts')).catch(()=>({})):{},

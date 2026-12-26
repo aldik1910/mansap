@@ -141,20 +141,6 @@ textarea.input{min-height:96px;resize:vertical}
 .trow .act{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 @media(max-width:760px){.trow{grid-template-columns:1fr auto;padding:14px 16px}.trow.head{display:none}.trow .who{grid-column:1/-1}}
 
-/* ===== Панель фильтров .fpanel: на телефоне нижний лист, иначе ряд полей ===== */
-.fpanel{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
-.fpanel .field{flex:1 1 180px}
-.fpanel .fp-actions{display:flex;gap:8px;align-items:center}
-.fpanel .fp-body{display:contents}
-.fpanel .fp-open,.fpanel .fp-close{display:none}
-@media(max-width:760px){
-  .fpanel .fp-open{display:inline-flex}
-  .fpanel .fp-body{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-dialog);display:none;flex-direction:column;gap:16px;max-height:80vh;overflow-y:auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom));background:var(--s1);border-top:1px solid var(--line);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--shadow)}
-  .fpanel.open .fp-body{display:flex;animation:pop .2s var(--ease)}
-  .fpanel .fp-close{display:inline-grid}
-  .fpanel .field{flex:none}
-}
-
 /* ===== Закреплённая полоса действия .abar: одна главная кнопка, до 1100px ===== */
 .abar{display:none}
 @media(max-width:1100px){
