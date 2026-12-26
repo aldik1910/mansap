@@ -52,10 +52,6 @@ html[lang=kk] .links :is(a,button){padding-inline:10px}
 .note{border-radius:var(--r-md);padding:12px 14px;font-size:14px;font-weight:500;background:var(--dcs);color:var(--ink)}
 .card{padding:clamp(18px,2.4vw,24px)}
 
-/* ===== Заголовок блока в кабинете ===== */
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
-.head p{max-width:40em;color:var(--mut);font-size:16px}
-
 /* ===== Шаблоны и задания (кнопки-карточки) ===== */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .tgrid.compact{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
@@ -136,8 +132,6 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;margin:0
 @media(max-width:480px){.mrow{grid-template-columns:minmax(0,1fr) 44px}.mrow input{grid-column:1/-1;grid-row:2}}
 .matl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
 .matl a{display:inline-flex;gap:8px;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.award{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:grid;gap:12px;background:var(--s1)}
-.steps3{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .reject{border-radius:var(--r-md);padding:14px 16px;background:var(--danger-soft);border:1px solid var(--danger-text);color:var(--ink);overflow-wrap:anywhere}
 .checks+.note{font-weight:500}
 .cab{display:grid;gap:16px}
@@ -189,11 +183,6 @@ input[type=file]::file-selector-button{font:inherit;font-weight:500;min-height:3
 .ints{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:12px}
 .ints[hidden]{display:none}
 .feed-h{grid-column:1/-1;margin-top:12px}
-.mysubs{margin:16px 0;display:grid;gap:10px}
-.mysubs ul{list-style:none;margin:0;padding:0;display:grid}
-.mysubs li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
-.mysubs li>div{flex:1 1 280px;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
-.mysubs .warn{color:var(--danger-text)}
 .checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 12px;border-radius:var(--r-sm);background:var(--s1);cursor:pointer;font-size:15px;font-weight:500}
 .checks input{min-height:0}
 .live{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-md);background:var(--accent-business-soft)}
@@ -212,17 +201,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:500;min-height:3
 .win{position:relative}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 
-/* портфолио */
-.pf{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-@media(max-width:900px){.pf{grid-template-columns:1fr}}
-.pf.solo{grid-template-columns:1fr;max-width:900px}
-.pcard{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
-@media(max-width:600px){.pcard{grid-template-columns:auto 1fr}.pcard .rating{grid-column:1/-1}}
-.pcard .ava{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;font-weight:600;font-size:26px;background:var(--accent-student);color:var(--on-accent)}
-.pcard .ava.alt{background:var(--accent-business)}
-.rating{text-align:right}
-.works{display:grid;gap:16px;margin-top:16px}
-.work{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:12px}
+/* отзыв компании (портфолио, кабинет, оценка): остальное портфолио в css/cabinet.css */
 .quote{font-size:16px;line-height:1.5;font-weight:500}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .rank button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid transparent;background:none;color:var(--mut);font-size:15px;font-weight:500;text-align:left;transition:color .15s var(--ease)}
@@ -259,7 +238,6 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
 .tabs a[role=tab]{display:inline-flex;align-items:center;text-decoration:none}
 .ph{font-size:20px;margin-bottom:12px}
 .stats{margin-block:16px}
-.won{border-color:var(--accent-business-text)}
 .notice>div{flex:1;min-width:0}
 .notice p{margin-top:2px;color:var(--mut)}
 .notice>.btn{flex:none}

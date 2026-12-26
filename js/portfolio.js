@@ -1,17 +1,22 @@
-// Карточка студента и его оценённые работы. works: [{s, t}] где t = {tpl, co}.
+// Работа в портфолио: направление, название, компания, дата, содержимое, оценка, отзыв, метки. Свою награду видит только владелец.
+function pfWork(s,t,me){
+  const T=tplOf(t),D=DIR[T.dir]||DIR['Другое'],team=t.team||t.proj,win=s.ev.win,v=score(s.ev),k=win&&me?Math.max(0,RWST.findIndex(x=>x[0]===s.ev.rwd)):0;
+  const marks=(team?`<span class="pill tone-stu">${ic('users','s16')}${L('Команда')}</span>`:'')+(win?(team?`<span class="pill tone-stu">${ic('check','s16')}${L('Принято')}</span>`:`<span class="pill tone-biz">${ic('trophy','s16')}${L('Победитель')}</span>`):'');
+  return `<article class="card pp-work tone-${D.c}">
+    <div class="pp-top"><span class="pp-dir"><span class="tile">${ic(D.i)}</span>${L(T.dir)}</span>${marks?`<span class="pp-marks">${marks}</span>`:''}</div>
+    <h3>${T.title}</h3>
+    <p class="pp-meta mut"><span>${esc(t.co)}</span><span>${L`Сдано ${fdate(s.at)}`}</span></p>
+    ${subContent(s)}
+    <div class="pp-ev"><div class="pp-sc">${scoreHtml(v)}${stars(v)}</div><p class="quote">«${esc(s.ev.txt)}»</p><p class="pp-by mut">— ${esc(t.co)}</p></div>
+    ${me&&win?`<p class="pp-rw">${ic('banknote','s16')}<span>${RWST[k][1]}</span>${k<2?`<a href="#cabinet/overview">${L('Награда и контакт')}</a>`:`<span data-wc="${esc(s.task)}"></span>`}</p>`:''}</article>`;
+}
+// Карточка студента и его оценённые работы. works: [{s, t}] где t = {tpl, co}. extra: me, pend, share (ссылка), act (кнопки в карточке), none (пусто).
 function pfHtml(p,works,i,extra){
   const n=works.length;
-  return L`<div class="panel pcard">
-      <div class="ava${i%2?' alt':''}">${esc(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-      <div><h3 style="font-size:26px">${esc(p.name)}</h3><p class="mut">${esc(p.study)}</p>
-      <p class="mut" style="margin-top:8px;font-size:15px">${n} ${plural(n,L('работа'),L('работы'),L('работ'))} в портфолио${extra.pend?L` · ${extra.pend} на проверке`:''}</p></div>
-    </div>${extra.share||''}
-    <div class="works">${n?works.map(({s,t})=>{const T=tplOf(t);return `<article class="work">
-      <div class="row" style="justify-content:space-between"><span class="row" style="gap:10px"><span class="ico tone-${DIR[T.dir].c}">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}${t.team||t.proj?L`<span class="pill">${ic('users','s16')}Команда</span>`:''}</span>${s.ev.win?(t.team||t.proj?L`<span class="pill solid tone-stu">${ic('check','s16')}Принято</span>`:winPill(s.id)):''}</div>
-      <h3>${T.title}</h3><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span>
-      ${subContent(s)}
-      <div class="row" style="justify-content:space-between">${scoreHtml(score(s.ev))}${stars(score(s.ev))}</div>
-      <p class="quote">«${esc(s.ev.txt)}»</p><span class="mut" style="font-size:15px">— ${esc(t.co)}</span>${extra.me&&s.ev.win?awardBox(s,t):''}</article>`}).join(''):extra.none}</div>`;
+  return `<section class="card pp-head"><span class="pp-ava" aria-hidden="true">${esc(ini(p.name))}</span>
+    <div class="pp-who"><h2>${esc(p.name)}</h2>${p.study?`<p class="mut">${esc(p.study)}</p>`:''}
+      <p class="pp-n">${L`${n} ${plural(n,L('работа'),L('работы'),L('работ'))} в портфолио${''}`}${extra.pend?`<span class="pill tone-biz">${ic('clock','s16')}${L`${extra.pend} на проверке`}</span>`:''}</p></div>${extra.act?`<div class="pp-act">${extra.act}</div>`:''}</section>${extra.share||''}
+    <div class="pp-list">${n?works.map(({s,t})=>pfWork(s,t,extra.me)).join(''):extra.none}</div>`;
 }
 // Что происходит с решением, которое не победило.
 function subState(s,t){
@@ -22,16 +27,18 @@ function subState(s,t){
   if(late(t))return L('Компания не подвела итог вовремя. Пока она не ответит, новые задания ей недоступны');
   return t.by?L('Компания подводит итог до ')+fdate(t.by):s.ev?L('Оценено'):L('Ждёт оценки');
 }
+// Решения без победы одним списком (строки вкладки «Мои задания»).
 function mySubs(){
   const a=S.subs.filter(s=>s.stId===S.user.id&&!s.ev?.win).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(x=>x.t);
   if(!loaded||!a.length)return '';
-  return L`<div class="panel mysubs"><h3>Мои решения</h3><p class="mut" style="font-size:15px">Работы принадлежат вам. Компания может использовать только решение победителя и только после награды.</p><ul>${a.map(({s,t})=>{
-    const c=claims[s.id],open=c&&!c.resolved_at;
-    return L`<li><div><b>${tplOf(t).title}</b><span class="mut">${esc(t.co)} · сдано ${fdate(s.at)}</span><p${late(t)?' class="warn"':''}>${subState(s,t)}</p>${open?L('<p class="mut" style="font-size:15px">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>'):c?L('<p class="mut" style="font-size:15px">Обращение рассмотрено.</p>'):''}</div>${open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag')}</li>`}).join('')}</ul></div>`;
+  return `<div class="table sc-table">${a.map(stRow).join('')}</div>`;
 }
 const pubUrl=id=>location.origin+location.pathname+'#p/'+id;
+const pfSkel=()=>`<div class="load" aria-busy="true" role="status"><span class="sr">${L('Загружаем портфолио…')}</span><div class="card pp-head" aria-hidden="true"><span class="sk t"></span><span class="sk"></span></div><div class="card" aria-hidden="true"><span class="sk t"></span><span class="sk b"></span></div></div>`;
+const pfMissing=()=>empty('search',L('Портфолио не найдено. Проверьте ссылку.'),'','<a class="btn sm ghost" href="#home">'+L('На главную')+'</a>');
 function renderPortfolio(){
   const me=S.user.role==='student';
+  if(me)$('pf').dataset.id='';
   const ids=Object.keys(S.students).sort((a,b)=>S.students[a].name.localeCompare(S.students[b].name,'ru'));
   if(me)pfId=S.user.id;
   else if(!pfId||!S.students[pfId])pfId=ids[0];
@@ -39,35 +46,38 @@ function renderPortfolio(){
   $('pf-sub').textContent=me?L('Ваши выполненные задания, оценки и отзывы организаций.'):L('Студенты, которые прислали решения на ваши задания: их работы и отзывы.');
   $('pf-list').hidden=me;$('pf-grid').classList.toggle('solo',me);
   $('rank').innerHTML=me?'':ids.map(id=>`<li><button type="button" class="${id===pfId?'on':''}" data-pf="${esc(id)}"><span>${esc(S.students[id].name)}</span></button></li>`).join('');
+  if(me&&!loaded){put($('pf'),waiting());return}
   const p=S.students[pfId]||(me?{name:S.user.name,study:S.user.study}:null);
-  if(!p){$('pf').innerHTML=loaded?empty('users',L('Студентов пока нет'),L('Здесь появятся студенты, которые пришлют решения на ваши задания.'),'<a class="btn biz" href="#create">'+ic('layout-template')+L('Создать задание</a>')):L('<div class="empty">Загружаем…</div>');return}
+  if(!p){put($('pf'),loaded?empty('users',L('Студентов пока нет'),L('Здесь появятся студенты, которые пришлют решения на ваши задания.'),'<a class="btn sm biz" href="#create">'+ic('layout-template','s16')+L('Создать задание</a>')):pfSkel());return}
   const i=Math.max(0,ids.indexOf(pfId));
   // Организация видит все оценённые работы студента, как в его публичном портфолио.
-  if(!me){const id=pfId;return loadPf(id,d=>{if(pfId!==id||route().view!=='cabinet'||route().tab!=='students')return;$('pf').innerHTML=d==='missing'?L('<div class="empty">Портфолио не найдено</div>'):pfHtml(d.student,d.works.map(w=>({s:w,t:w.task})),i,{none:empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))})})}
+  if(!me){const id=pfId;return loadPf(id,d=>{if(pfId!==id||route().view!=='cabinet'||route().tab!=='students')return;put($('pf'),d==='missing'?pfMissing():pfHtml(d.student,d.works.map(w=>({s:w,t:w.task})),i,{none:empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))}))})}
   const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(w=>w.t);
-  const pend=me?S.subs.filter(s=>s.stId===pfId&&!s.ev).length:0;
-  const share=L`<div class="panel share"><div><b>Публичная ссылка на портфолио</b><p class="mut" style="font-size:15px">Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.</p><code>${esc(pubUrl(pfId))}</code></div><div class="row"><button type="button" class="btn sm" data-copy="${esc(pubUrl(pfId))}">${ic('copy','s16')}Скопировать</button><a class="btn sm ghost" href="#p/${esc(pfId)}">${ic('external-link','s16')}Открыть</a></div></div>`;
-  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?share:'',none:me?empty('folder-open',L('Портфолио пока пустое'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание</a>')):empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))});
+  const pend=S.subs.filter(s=>s.stId===pfId&&!s.ev).length;
+  const share=`<section class="card pp-share" aria-labelledby="pp-sh"><div><h2 id="pp-sh">${L('Публичная ссылка на портфолио')}</h2><p class="mut">${L('Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.')}</p><code>${esc(pubUrl(pfId))}</code><p class="mut">${L('В ссылке видны имя, место учёбы и оценённые работы. Почты и контактов там нет.')}</p></div><div class="row"><button type="button" class="btn" data-copy="${esc(pubUrl(pfId))}">${ic('copy','s16')}${L('Скопировать')}</button><a class="btn ghost" href="#p/${esc(pfId)}">${ic('external-link','s16')}${L('Открыть')}</a></div></section>`;
+  put($('pf'),pfHtml(p,works,i,{me,pend,share,none:empty('folder-open',L('Портфолио пока пустое'),L('Сдайте решение. Когда компания его оценит, работа появится здесь.'),stFind())}));
   fillContacts();
 }
 // Публичное портфолио по ссылке #p/<id>: доступно всем, без входа.
 const pubCache={};
 async function loadPf(id,draw){
   if(pubCache[id])return draw(pubCache[id]);
-  $('pf').innerHTML=L('<div class="empty">Загружаем портфолио…</div>');
+  if($('pf').dataset.id!==id||!$('pf').firstChild)put($('pf'),pfSkel()); // уже нарисованное портфолио при обновлении данных не мигает
   try{const d=isId(id)?await q(sb.rpc('public_portfolio',{p_id:id})):null;pubCache[id]=d||'missing'}
-  catch(e){$('pf').innerHTML=`<div class="empty">${esc(errText(e))}</div>`;return}
-  draw(pubCache[id]);
+  catch(e){$('pf').dataset.id='';put($('pf'),empty('inbox',esc(errText(e)),'',L('<button type="button" class="btn sm ghost" data-act="reload">Повторить</button>')));return}
+  $('pf').dataset.id=id;draw(pubCache[id]);
 }
 async function renderPublic(id){
   hostPf($('pf-pub'));
   $('pf-h').textContent=L('Портфолио');
   $('pf-sub').textContent=L('Работы, выполненные для организаций на Mansap, с их оценками и отзывами.');
   $('pf-list').hidden=true;$('pf-grid').classList.add('solo');
+  const own=S.user?.id===id;
   const draw=d=>{
-    if(d==='missing'){$('pf').innerHTML=L('<div class="empty">Портфолио не найдено. Проверьте ссылку.</div>');return}
+    if(d==='missing'){put($('pf'),pfMissing());return}
     const works=d.works.map(w=>({s:w,t:w.task}));
-    $('pf').innerHTML=pfHtml(d.student,works,0,{none:empty('folder-open',L('Оценённых работ пока нет'),L('Они появятся после первой оценки компании.'))})+(S.user?'':L('<div class="panel share"><div><b>Тоже хотите портфолио из реальных задач?</b><p class="mut" style="font-size:15px">Регистрация бесплатная для школьников и студентов.</p></div><button class="btn sm" data-login="student">Зарегистрироваться</button></div>'));
+    put($('pf'),pfHtml(d.student,works,0,{act:own?`<button type="button" class="btn ghost" data-copy="${esc(pubUrl(id))}">${ic('copy','s16')}${L('Копировать ссылку')}</button>`:'',none:empty('folder-open',L('Оценённых работ пока нет'),L('Они появятся после первой оценки компании.'),own?stFind():'')})
+      +(S.user?'':`<div class="notice stu pp-join"><div><b>${L('Тоже хотите портфолио из реальных задач?')}</b><p>${L('Регистрация бесплатная для школьников и студентов.')}</p></div><button type="button" class="btn sm" data-login="student">${L('Зарегистрироваться')}</button></div>`));
   };
   loadPf(id,d=>{if(route().view==='p'&&route().id===id)draw(d)});
 }

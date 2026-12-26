@@ -162,8 +162,8 @@ const kz=d=>new Date(+new Date(d)+5*36e5).toISOString().slice(0,10);
 const decideBy=t=>{let d=t.closed?[t.dl,kz(t.updated_at)].sort()[0]:t.dl;if(d<'2026-12-25')d='2026-12-25';return new Date(+new Date(d+'T00:00:00Z')+7*864e5).toISOString().slice(0,10)};
 // Итог не подведён вовремя: решения есть, победителя и ответа нет.
 const late=t=>!!t.by&&!t.out&&t.rev==='approved'&&t.n>0&&t.by<todayKZ();
-const mapTask=(t,n)=>({id:t.id,at:t.created_at.slice(0,10),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,dir:t.dir,res:t.res,criteria:t.criteria,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,mat:t.materials,rev:t.review||'approved',note:t.review_note,shut:t.closed,out:t.outcome,outNote:t.outcome_note,by:t.outcome===undefined?null:decideBy(t),closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0,proj:t.project_id||null,n0:t.created_at});
-const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,file:s.file,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner,rwd:s.reward}:null});
+const mapTask=(t,n)=>({id:t.id,at:kz(t.created_at),co:t.co,coId:t.org_id,title:t.title,tpl:t.tpl,dir:t.dir,res:t.res,criteria:t.criteria,about:t.about,dl:t.dl,rw:t.rw,amt:t.amt,mat:t.materials,rev:t.review||'approved',note:t.review_note,shut:t.closed,out:t.outcome,outNote:t.outcome_note,by:t.outcome===undefined?null:decideBy(t),closed:t.closed||t.dl<todayKZ(),n:n[t.id]||0,proj:t.project_id||null,n0:t.created_at});
+const mapSub=s=>({id:s.id,at:kz(s.created_at),task:s.task_id,st:s.profiles?.name||'',stId:s.student_id,kind:s.kind,content:s.content,file:s.file,ev:s.evaluated_at?{c:s.checks||[],txt:s.feedback||'',win:!!s.winner,rwd:s.reward}:null});
 // Студенты видят только одобренные задания с открытым приёмом.
 // Роли командных проектов показывает team.js, в общей ленте их нет.
 const live=t=>!t.closed&&!t.proj&&(t.rev||'approved')==='approved';

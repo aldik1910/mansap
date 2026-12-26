@@ -26,63 +26,86 @@ function renderCabinet(){
   $('cab').setAttribute('aria-labelledby','tab-'+tab);$('cab').dataset.role=u.role;
   // начатая оценка командной роли в этой вкладке не должна пропасть
   if($('cab').dataset.tab===tab&&dirtyIn($('cab')))return;
+  const fa=document.activeElement,fk=fa?.closest?.('#cab-f')&&(fa.dataset.cf||fa.dataset.cof); // чип фильтра в фокусе: после перерисовки фокус остаётся на нём
   const html=(co?CO:ST)[tab]();
-  if(co)put($('cab'),html);else $('cab').innerHTML=html;
+  put($('cab'),html);
   $('cab').dataset.tab=tab;
+  if(fk)$('cab').querySelector(`[data-cf="${fk}"],[data-cof="${fk}"]`)?.focus({preventScroll:true});
   fillContacts();
 }
 
 // ---------- студент ----------
+// Статус решения глазами студента: словарь PAGE_STRUCTURE §0, всегда значок и слово.
+function stStatus(s,t){
+  const P=(l,i,c)=>({l,i,c:c||''});
+  if(s.ev?.win)return t.proj?P(L('Принято'),'check','tone-stu'):P(L('Победитель'),'trophy','tone-biz');
+  if(t.out==='winner')return P(L('Выбран другой победитель'),'flag');
+  if(t.out==='none')return P(L('Завершено без победителя'),'flag');
+  if(s.ev)return P(L('Оценено'),'check','tone-stu');
+  return P(L('Ждёт оценки'),'clock','tone-biz');
+}
+const srS=k=>`<h2 class="sr">${TAB_NAME.student[k]}</h2>`;
+const stFind=()=>'<a class="btn sm ghost" href="#tasks">'+ic('search','s16')+L('Найти задание')+'</a>';
+const stNone=()=>empty('folder-open',L('Вы пока ничего не сдавали'),L('Выберите задание, сдайте решение, и компания оценит его по чек-листу.'),stFind());
+// Строка вкладки «Мои задания»: задание, компания, дата, статус со строкой subState, действия (в том числе «Мою работу используют» и «Награду не получил(а)»).
+function stRow({s,t}){
+  const c=claims[s.id],open=c&&!c.resolved_at,win=s.ev?.win,st=stStatus(s,t),k=win?Math.max(0,RWST.findIndex(x=>x[0]===s.ev.rwd)):0,lt=!win&&late(t);
+  const note=open?L('Обращение отправлено. Мы разберёмся и напишем вам на почту.'):c?L('Обращение рассмотрено.'):'';
+  const acts=win?(k===1?actBtn('got',s.id,L('Награду получил(а)'),'check',' '):'')+(k<2&&!open?actBtn('miss',s.id,L('Награду не получил(а)'),'flag'):'')
+    :open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag');
+  return L`<div class="trow sc-row" data-s="${esc(s.id)}"><div class="sc-t"><b>${tplOf(t).title}</b><p class="sc-mt mut"><span>${esc(t.co)}</span><span>Сдано ${fdate(s.at)}</span></p></div><div class="sc-s"><span class="sc-p">${taskPill(st)}${s.ev?scoreHtml(score(s.ev)):''}</span><p class="${lt?'sc-late':'mut'}">${lt?ic('triangle-alert','s16'):''}${win?RWST[k][1]:subState(s,t)}</p>${note?`<p class="mut">${note}</p>`:''}</div><div class="act sc-act"><a class="btn sm ghost" href="#task/${esc(t.id)}">${L('Открыть задание')}</a>${acts}</div></div>`;
+}
 const ST={
-  // Награда и контакт, команды, просрочки, числа, «Для вас». Письма winner, reward и team ведут сюда.
+  // Порядок фиксирован (письма winner, reward и team ведут сюда): победа с контактом и наградой, команды, просрочки компаний, три числа, «Для вас».
   overview(){
     if(!loaded)return waiting();
     const all=mineSubs(),my=ints();
-    let h=all.filter(x=>x.s.ev?.win&&x.s.ev.rwd!=='received').map(({s,t})=>L`<section class="panel won tone-biz"><h2 class="ph">${t.proj?L('Вашу работу приняли'):L('Вы победили в задании')}: «${tplOf(t).title}»</h2>${awardBox(s,t)}</section>`).join('');
-    h+=contactPanel()+(team?.mine()||'');
+    let h=all.filter(x=>x.s.ev?.win&&x.s.ev.rwd!=='received').map(({s,t})=>L`<section class="card sc-win tone-biz" aria-labelledby="sc-w-${esc(s.id)}"><div class="sc-wh">${ic('trophy')}<div><h2 class="ph" id="sc-w-${esc(s.id)}">${t.proj?L('Вашу работу приняли'):L('Вы победили в задании')}: «${tplOf(t).title}»</h2><p class="mut">${esc(t.co)}</p></div></div>${awardBox(s,t)}</section>`).join('');
+    h+=team?.mine()||'';
     h+=all.filter(x=>!x.s.ev?.win&&late(x.t)).map(({s,t})=>{const c=claims[s.id],open=c&&!c.resolved_at;
       return notice('biz','triangle-alert',tplOf(t).title,subState(s,t),open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag'))}).join('');
-    if(!all.length)h+=empty('folder-open',L('Решений пока нет'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится в портфолио.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>');
-    else h+=`<div class="stats">${stat(L('Сдано решений'),all.length)}${stat(L('Ждут оценки'),all.filter(x=>kindOf(x)==='wait').length)}${stat(L('Оценено'),all.filter(x=>x.s.ev).length)}${stat(L('Побед'),all.filter(x=>x.s.ev?.win).length)}</div>`;
-    const done=new Set(all.map(x=>x.t.id)),open=S.tasks.filter(t=>live(t)&&!done.has(t.id)).reverse(),fitted=open.filter(t=>my.includes(tplOf(t).dir)).sort((a,b)=>fit(b)-fit(a)),rec=(fitted.length?fitted:open).slice(0,3);
-    if(rec.length)h+=`<section><div class="head"><h2 class="ph">${fitted.length?L('Для вас'):L('Свежие задания')}</h2><a class="btn ghost" href="#tasks">${L('Все задания')}${ic('arrow-right')}</a></div><div class="tasks">${rec.map(taskCard).join('')}</div></section>`;
+    if(!all.length)h+=stNone();
+    else h+=`<div class="stats">${stat(L('Сдано решений'),all.length)}${stat(L('Оценено'),all.filter(x=>x.s.ev).length)}${stat(L('Побед'),all.filter(x=>x.s.ev?.win).length)}</div>`;
+    if(!contact?.share)h+=contactPanel(); // контакт не открыт: компании не смогут связаться
+    const done=new Set(all.map(x=>x.t.id)),rec=S.tasks.filter(t=>live(t)&&!done.has(t.id)&&my.includes(tplOf(t).dir)).reverse().sort((a,b)=>fit(b)-fit(a)).slice(0,3);
+    if(rec.length)h+=`<section class="sc-sec" aria-labelledby="sc-rec"><div class="sc-hd"><h2 class="ph" id="sc-rec">${L('Для вас')}</h2><a class="btn sm ghost" href="#tasks">${L('Все задания')}${ic('arrow-right','s16')}</a></div><div class="tasks">${rec.map(t=>taskCard(t)).join('')}</div></section>`;
     return h;
   },
-  // Все решения с фильтром. Награда и контакт победителя на обзоре.
+  // Все решения с фильтром. Награда и контакт победителя на обзоре, действия с наградой и «Мою работу используют» в строке.
   tasks(){
     if(!loaded)return waiting();
-    const all=mineSubs(),F=[['all',L('Все')],['wait',L('Ждут оценки')],['rated',L('Оценены')],['end',L('Завершены')]],cnt=k=>k==='all'?all.length:all.filter(x=>kindOf(x)===k).length;
-    const list=all.filter(x=>cabF==='all'||kindOf(x)===cabF),roles=teams?.people.filter(m=>m.st===S.user.id).length||0;
-    return `<div class="filters" id="cab-f" role="group" aria-label="${L('Фильтр решений')}">${F.map(([k,l])=>`<button type="button" data-cf="${k}" class="${k===cabF?'on':''}" aria-pressed="${k===cabF}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>`
-      +(roles?`<p class="note tone-stu">${L('Вы участвуете в командных проектах: ')}${roles}. <a href="#cabinet/overview">${L('Открыть команды')}</a></p>`:'')
-      +(list.length?`<div class="panel mysubs"><ul>${list.map(({s,t})=>{
-        const c=claims[s.id],open=c&&!c.resolved_at;
-        return L`<li><div><b>${tplOf(t).title}</b><span class="mut">${esc(t.co)} · сдано ${fdate(s.at)}</span>${s.ev?.win?`<p>${winPill(s.id)}</p>`:`<p${late(t)?' class="warn"':''}>${subState(s,t)}</p>`}${open?L('<p class="mut" style="font-size:15px">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>'):c?L('<p class="mut" style="font-size:15px">Обращение рассмотрено.</p>'):''}</div><div class="row"><a class="btn sm ghost" href="#task/${esc(t.id)}">${L('Открыть задание')}</a>${s.ev?.win||open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag')}</div></li>`}).join('')}</ul></div>`
-        :all.length?empty('search',L('В этой группе пусто'),L('Выберите другую группу решений.'))
-        :empty('folder-open',L('Решений пока нет'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится в портфолио.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>'));
+    const all=mineSubs(),tm=team?.mine()||'',tmN=(tm.match(/class="panel tm-p/g)||[]).length;
+    if(!all.length&&!tm)return srS('tasks')+stNone();
+    const F=[['all',L('Все')],['wait',L('Ждут оценки')],['rated',L('Оценены')],['end',L('Завершены')],['team',L('Команды')]],cnt=k=>k==='all'?all.length:k==='team'?tmN:all.filter(x=>kindOf(x)===k).length;
+    const list=all.filter(x=>cabF==='team'?x.t.proj:cabF==='all'||kindOf(x)===cabF);
+    return srS('tasks')+`<div class="filters" id="cab-f" role="group" aria-label="${L('Фильтр решений')}">${F.map(([k,l])=>`<button type="button" data-cf="${k}" class="${k===cabF?'on':''}" aria-pressed="${k===cabF}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>`
+      +(cabF==='team'?tm:'')
+      +(list.length?`<div class="table sc-table">${list.map(stRow).join('')}</div>`
+        :cabF==='team'&&tm?'':empty('search',L('В этой группе пусто'),L('Выберите другую группу решений.'),`<button type="button" class="btn sm ghost" data-cf="all">${L('Показать все')}</button>`));
   },
   // Список в браузере (D4, вариант А): кнопка «Сохранить» на странице задания.
   saved(){
     if(!loaded)return waiting();
     const all=S.tasks.concat(EXAMPLES);fav.prune(all.map(t=>t.id));
     const list=fav.list().map(id=>all.find(t=>t.id===id)).filter(Boolean);
-    return (list.length?`<div class="tasks">${list.map(t=>taskCard(t)).join('')}</div>`
-      :empty('bookmark',L('Вы ещё ничего не сохраняли'),L('Нажмите «Сохранить» на странице задания.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>'))
-      +`<p class="mut" style="font-size:15px;margin-top:16px">${L('Список хранится в этом браузере: на другом устройстве его не будет.')}</p>`;
+    return srS('saved')+(list.length?`<div class="tasks">${list.map(t=>`<div class="sc-sv">${taskCard(t)}<button type="button" class="btn sm quiet" data-fav="${esc(t.id)}">${ic('x','s16')}${L('Убрать')}</button></div>`).join('')}</div>`
+      :empty('bookmark',L('Здесь будут сохранённые задания'),L('Нажмите «Сохранить» на странице задания.'),stFind()))
+      +`<p class="sc-note">${L('Список хранится в этом браузере: на другом устройстве его не будет.')}</p>`;
   },
   // Отзывы компаний из оценок
   reviews(){
     if(!loaded)return waiting();
     const a=mineSubs().filter(x=>x.s.ev);
-    return a.length?`<div class="works">${a.map(({s,t})=>L`<article class="work"><div class="row" style="justify-content:space-between"><b>${tplOf(t).title}</b>${scoreHtml(score(s.ev))}</div><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span><div>${stars(score(s.ev))}</div><p class="quote">«${esc(s.ev.txt)}»</p></article>`).join('')}</div>`
-      :empty('message-square-text',L('Отзывов пока нет'),L('Они появятся после первой оценки компании.'));
+    return srS('reviews')+(a.length?`<div class="sc-list">${a.map(({s,t})=>`<article class="card sc-rev"><div class="sc-rh"><h3>${tplOf(t).title}</h3>${taskPill(stStatus(s,t))}</div><p class="sc-mt mut"><span>${esc(t.co)}</span><span>${L`Сдано ${fdate(s.at)}`}</span></p><div class="sc-rs">${scoreHtml(score(s.ev))}${stars(score(s.ev))}</div><p class="quote">«${esc(s.ev.txt)}»</p></article>`).join('')}</div>`
+      :empty('message-square-text',L('Отзывов пока нет'),L('Они появятся, когда компания оценит вашу работу.'),mineSubs().length?'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К моим заданиям')+'</a>':stFind()));
   },
   // Направления с оценкой от 4 и карта профессии
   skills(){
     if(!loaded)return waiting();
     const best={};mineSubs().forEach(({s,t})=>{if(!s.ev)return;const d=tplOf(t).dir,r=score(s.ev);if(r>=4&&!(best[d]>=r))best[d]=r});
     const d=Object.keys(best);
-    return `<section class="panel"><h3>${L('Доказанные направления')}</h3>${d.length?`<div class="row" style="margin-top:12px">${d.map(k=>`<span class="pill tone-${DIR[k].c}">${ic(DIR[k].i,'s16')}${INTL[k]||L(k)} · ${best[k]}</span>`).join('')}</div>`:''}<p class="mut" style="font-size:15px;margin-top:12px">${d.length?L('Направление засчитано, когда компания оценила работу на 4 или выше.'):L('Пока таких нет: направление засчитывается, когда компания оценила работу на 4 или выше.')}</p></section>`+(career?.html()||'');
+    return srS('skills')+(d.length?`<section class="card sc-sk" aria-labelledby="sc-sk-h"><h2 class="ph" id="sc-sk-h">${L('Доказанные направления')}</h2><div class="row">${d.map(k=>`<span class="pill tone-${DIR[k].c}">${ic(DIR[k].i,'s16')}${INTL[k]||L(k)} · ${best[k]}</span>`).join('')}</div><p class="mut">${L('Направление засчитано, когда компания оценила работу на 4 или выше.')}</p></section>`
+      :empty('graduation-cap',L('Навыки появятся после первой оценки от 4'),L('Направление засчитывается, когда компания оценила работу на 4 или выше.'),stFind()))+(career?.html()||'');
   },
   settings(){
     if(!loaded)return waiting();
@@ -411,13 +434,13 @@ const RWST=[['waiting',L('Ожидает награды')],['given',L('Комп�
 function awardBox(s,t){
   const co=S.user.role==='company',k=Math.max(0,RWST.findIndex(x=>x[0]===s.ev.rwd)),cl=claims[s.id],open=cl&&!cl.resolved_at;
   const acts=co?(k===0?actBtn('given',s.id,L('Отметить: награда выдана'),'check','biz'):''):(k===1?actBtn('got',s.id,L('Награду получил(а)'),'check',' '):'')+(k<2&&!open?actBtn('miss',s.id,L('Награду не получил(а)'),'flag'):'');
-  return L`<div class="award"><b>Награда: ${esc(rwText(t))}</b>
-    <ol class="steps3" aria-label="Статус награды">${RWST.map((x,i)=>`<li class="pill ${i<=k?'tone-stu':''}"${i===k?' aria-current="step"':''}>${i<=k?ic('check','s16'):''}${x[1]}</li>`).join('')}</ol>
-    <p data-wc="${esc(s.task)}" style="overflow-wrap:anywhere">Загружаем контакт…</p>
-    ${!co&&!contact?.share&&k<2?L`<p>Компания не видит ваш контакт. <button type="button" class="swap" data-act="contact">Открыть контакт</button></p>`:''}
-    ${open?L('<p class="note tone-biz">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>'):cl&&k<2?L('<p class="mut" style="font-size:15px">Обращение рассмотрено. Если награды всё ещё нет, напишите снова.</p>'):''}
-    ${acts?`<div class="row">${acts}</div>`:''}
-    <p class="mut" style="font-size:15px">Награду выдаёт компания. Mansap деньги не принимает и не переводит.</p></div>`;
+  return L`<div class="aw"><b class="aw-t">Награда: ${esc(rwText(t))}</b>
+    <ol class="stepper aw-steps" aria-label="Статус награды">${RWST.map((x,i)=>`<li${i<k?' class="done"':''}${i===k?' aria-current="step"':''}><span>${i<=k?ic('check','s16'):''}${x[1]}</span></li>`).join('')}</ol>
+    <p class="aw-c" data-wc="${esc(s.task)}">Загружаем контакт…</p>
+    ${!co&&!contact?.share&&k<2?L`<p class="aw-n">Компания не видит ваш контакт. <button type="button" class="swap" data-act="contact">Открыть контакт</button></p>`:''}
+    ${open?L('<p class="aw-n">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>'):cl&&k<2?L('<p class="aw-n">Обращение рассмотрено. Если награды всё ещё нет, напишите снова.</p>'):''}
+    ${acts?`<div class="aw-a">${acts}</div>`:''}
+    <p class="aw-h">Награду выдаёт компания. Mansap деньги не принимает и не переводит.</p></div>`;
 }
 // Окно с вопросом: подтверждение или короткая форма. run получает форму, ошибка остаётся в окне.
 let askNow=null;

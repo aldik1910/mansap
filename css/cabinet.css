@@ -1,8 +1,9 @@
 /* =====================================================================
-   Кабинет компании (#cabinet/<вкладка>) и страница оценки (#review/<id>).
+   Кабинет компании и студента (#cabinet/<вкладка>), страница оценки (#review/<id>)
+   и портфолио (#p/<id>, вкладки «Портфолио» студента и «Студенты» компании).
    Только переменные из tokens.css и компоненты components.css.
    Подключается после create.css и до app.css: где app.css задаёт то же самое,
-   здесь селекторы длиннее. Кабинет студента этих правил не использует.
+   здесь селекторы длиннее. Имена: cb-, rv- (компания), sc-, aw- (студент), pp- (портфолио).
    ===================================================================== */
 
 /* ===== Кабинет компании: общее ===== */
@@ -202,3 +203,116 @@
   #cab .stat .k{line-height:1.3}
   #cab .stat .v{font-size:24px}
 }
+
+/* =====================================================================
+   Кабинет студента
+   ===================================================================== */
+#cab[data-role=student]{gap:24px}
+#cab[data-role=student] :is(.stats,.tm-mine){margin:0}
+.sc-sec{display:grid;gap:16px}
+.sc-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.sc-hd .ph{margin:0}
+.sc-list{display:grid;gap:12px}
+.sc-note{font-size:14px;color:var(--mut)}
+.sc-mt,.pp-meta{display:flex;flex-wrap:wrap;font-size:14px}
+.sc-mt span:first-child,.pp-meta span:first-child{overflow-wrap:anywhere}
+.sc-mt span+span::before,.pp-meta span+span::before{content:"·";margin-inline:6px}
+
+/* победа: контакт компании, награда со степпером, действия */
+.sc-win{display:grid;gap:16px;padding:clamp(16px,2.4vw,24px);border-color:var(--accent-business-text)}
+.sc-wh{display:flex;gap:12px;align-items:flex-start}
+.sc-wh>.i{margin-top:3px;color:var(--accent-business-text)}
+.sc-wh>div{display:grid;gap:2px;min-width:0}
+.sc-wh .ph{margin:0;overflow-wrap:anywhere}
+.aw{display:grid;gap:14px;min-width:0}
+.aw-t{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.aw-c{overflow-wrap:anywhere}
+.aw-c a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-student-text)}
+.aw-n{padding:10px 12px;border-radius:var(--r-md);background:var(--accent-business-soft);font-size:14px;overflow-wrap:anywhere}
+.aw-a{display:flex;flex-wrap:wrap;gap:8px}
+.aw-a .btn.sm{min-height:44px;white-space:normal;line-height:1.25;text-align:center}
+.aw-h{font-size:13px;color:var(--mut)}
+.stepper.aw-steps li span,.stepper.aw-steps li:not([aria-current=step]) span{display:inline-flex;align-items:flex-start;gap:6px}
+.aw-steps li .i{margin-top:2px}
+
+/* просрочка компании: строка-уведомление, действие справа (на телефоне под текстом) */
+#cab[data-role=student]>.notice{flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px}
+#cab[data-role=student]>.notice>div{flex:1 1 240px;overflow-wrap:anywhere}
+#cab[data-role=student]>.notice>.btn{margin-left:auto;min-height:44px}
+#cab[data-role=student]>.notice .i{align-self:flex-start;margin-top:2px}
+
+/* «Мои задания»: строки таблицы */
+.sc-table .trow{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 250px;align-items:start;gap:16px 24px;padding:14px 20px}
+.sc-t{display:grid;gap:2px;min-width:0}
+.sc-t b{overflow-wrap:anywhere}
+.sc-s{display:grid;gap:6px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.sc-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.sc-p .pill{max-width:100%;white-space:normal}
+.sc-p .score{font-size:18px}
+.sc-late{display:flex;align-items:flex-start;gap:6px;color:var(--danger-text)}
+.sc-late .i{margin-top:2px}
+.sc-table .sc-act{flex-direction:column;align-items:stretch;justify-content:flex-start}
+.sc-act .btn{width:100%;white-space:normal;line-height:1.25;text-align:center}
+.sc-act .btn.sm{min-height:44px}
+@media(max-width:900px){
+  .sc-table .trow{grid-template-columns:minmax(0,1fr);gap:10px}
+  .sc-table .sc-act{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .sc-act .btn{width:auto}
+}
+@media(max-width:560px){.sc-act .btn{flex:1 1 auto}}
+
+/* отзывы, навыки, сохранённые */
+.sc-rev{display:grid;gap:10px;padding:clamp(16px,2.4vw,24px)}
+.sc-rh{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}
+.sc-rh h3{flex:1 1 200px;font-size:18px;overflow-wrap:anywhere}
+.sc-rh .pill{max-width:100%;white-space:normal}
+.sc-rs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sc-rev .quote,.pp-work .quote{overflow-wrap:anywhere}
+.sc-sk{display:grid;gap:12px;padding:clamp(16px,2.4vw,24px)}
+.sc-sk .ph{margin:0}
+.sc-sk .pill{white-space:normal}
+.sc-sv{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px}
+.sc-sv>.btn{justify-self:start}
+
+/* =====================================================================
+   Портфолио: вкладка студента, «Студенты» компании и публичная страница #p/<id>
+   ===================================================================== */
+.pf{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.pf.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+@media(max-width:900px){.pf{grid-template-columns:minmax(0,1fr)}}
+#pf{display:grid;gap:16px;min-width:0}
+.pp-head{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;padding:clamp(16px,2.4vw,24px)}
+.pp-ava{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent-student);color:var(--on-accent);font-size:22px;font-weight:600}
+.pp-who{flex:1 1 220px;display:grid;gap:4px;min-width:0}
+.pp-who h2{font-size:clamp(22px,3vw,28px);line-height:1.2;overflow-wrap:anywhere}
+.pp-n{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px;color:var(--mut)}
+.pp-act{flex:none}
+.load .pp-head{display:grid;gap:10px}
+.pp-share{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,2.4vw,24px)}
+.pp-share>div:first-child{flex:1 1 300px;display:grid;gap:6px;min-width:0}
+.pp-share h2{font-size:18px}
+.pp-share code{display:block;padding:8px 10px;border-radius:var(--r-sm);background:var(--s2);font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pp-list{display:grid;gap:16px;min-width:0}
+.pp-work{display:grid;gap:12px;padding:clamp(16px,2.4vw,24px);min-width:0}
+.pp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.pp-dir{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--dct)}
+.pp-marks{display:flex;flex-wrap:wrap;gap:6px}
+.pp-work h3{font-size:18px;overflow-wrap:anywhere}
+.pp-work .content{padding:14px;border-radius:var(--r-sm);background:var(--s2);overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
+.pp-ev{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.pp-sc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pp-by{font-size:14px;overflow-wrap:anywhere}
+.pp-rw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;font-weight:500}
+.pp-rw .i{color:var(--accent-business-text)}
+.pp-rw a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-student-text)}
+.pp-join{flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 20px}
+.pp-join>div{flex:1 1 260px}
+.pp-join>.btn{min-height:44px}
+@media(max-width:560px){
+  .pp-act{flex:1 1 100%}
+  .pp-act .btn,.pp-share .row .btn,.pp-join>.btn{width:100%}
+  .pp-share .row{width:100%}
+  .pp-share .row .btn{flex:1 1 100%}
+  .pp-ava{width:56px;height:56px;font-size:20px}
+}
+@media(max-width:560px){#cab[data-role=student]>.notice>.btn{flex:1 1 100%}}
