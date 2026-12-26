@@ -35,6 +35,16 @@ window.L.page=()=>{
   };
   go(document.body);document.title=piece(document.title);HTML.classList.remove('tr-wait');
 };
+// Подсказки у незаполненных полей браузер пишет на своём языке. Пишем свои, на языке сайта.
+addEventListener('invalid',e=>{
+  const f=e.target,v=f.validity;f.setCustomValidity('');
+  const m=v.valueMissing?(f.type==='checkbox'?'Отметьте это поле':'Заполните это поле')
+    :v.typeMismatch&&f.type==='email'?'Напишите почту полностью, например name@mail.kz'
+    :v.typeMismatch&&f.type==='url'?'Напишите ссылку полностью, начиная с https://'
+    :v.tooShort?'Слишком коротко':v.rangeUnderflow?'Число или дата меньше допустимых':v.rangeOverflow?'Число или дата больше допустимых':v.valid?'':'Проверьте это поле';
+  if(m)f.setCustomValidity(L(m));
+},true);
+for(const t of ['input','change'])addEventListener(t,e=>e.target.setCustomValidity?.(''),true);
 // Переключатель в шапке перезагружает страницу. Если человек уже что-то написал, сначала спрашиваем.
 if(btn){
   if(KK){btn.textContent='РУС';btn.lang='ru';btn.title='Перейти на русский';btn.setAttribute('aria-label',btn.title)}

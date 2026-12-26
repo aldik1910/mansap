@@ -916,6 +916,13 @@ $$;
 
 -- Письмо для скрипта Google: кому и что отправить. Вызывается только скриптом (он знает секрет)
 -- от имени пользователя, который совершил действие. Каждое письмо отдаётся один раз.
+-- Письма идут на языке получателя. Сайт запоминает его в данных входа (user_metadata.lang).
+create or replace function private.mail_kk(p_email text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.users where email = p_email and raw_user_meta_data ->> 'lang' = 'kk')
+$$;
+revoke execute on function private.mail_kk(text) from public, anon, authenticated;
+
 create or replace function public.notify_payload(p_secret text, p_kind text, p_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -936,6 +943,9 @@ begin
     select * into t from public.tasks where id = s.task_id;
     select * into st from public.profiles where id = s.student_id;
     select email into addr from auth.users where id = t.org_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: «' || t.title || '» тапсырмасына жаңа шешім келді',
+      'body', 'Сәлеметсіз бе!' || E'\n\n' || st.name || ' «' || t.title || '» тапсырмасына шешім жіберді.' || E'\n\n' || 'Шешім:' || E'\n' || s.content || E'\n\n' || 'Шешімді бағалау: ' || site || '#cabinet' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: новое решение по заданию «' || t.title || '»',
       'body', 'Здравствуйте!' || E'\n\n' || st.name || ' отправил(а) решение по заданию «' || t.title || '».' || E'\n\n'
@@ -951,6 +961,9 @@ begin
     select * into t from public.tasks where id = s.task_id;
     select * into st from public.profiles where id = s.student_id;
     select email into addr from auth.users where id = s.student_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: «' || t.co || '» жұмысыңызды бағалады',
+      'body', 'Сәлеметсіз бе, ' || st.name || '!' || E'\n\n' || '«' || t.co || '» «' || t.title || '» тапсырмасына берген шешіміңізді бағалады: ' || s.score || ' (5-тен).' || E'\n\nПікір:\n' || s.feedback || E'\n\n' || 'Жұмыс портфолиоңызға қосылды: ' || site || '#p/' || st.id || E'\nБұл сілтемені түйіндемеге тіркеуге болады.\n\nMansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: «' || t.co || '» оценили вашу работу',
       'body', 'Здравствуйте, ' || st.name || '!' || E'\n\n' || t.co || ' оценили ваше решение по заданию «' || t.title || '»: '
@@ -968,6 +981,9 @@ begin
     select * into t from public.tasks where id = s.task_id;
     select * into st from public.profiles where id = s.student_id;
     select email into addr from auth.users where id = s.student_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', case when t.project_id is null then 'Mansap: сіз жеңдіңіз, «' else 'Mansap: жұмысыңыз қабылданды, «' end || t.title || '»',
+      'body', 'Сәлеметсіз бе, ' || st.name || '!' || E'\n\n' || '«' || t.co || '» ' || case when t.project_id is null then 'сіздің шешіміңізді үздік деп таңдады' else 'командалық жобадағы сіздің бөлігіңізді қабылдады' end || '. Сыйақы: ' || case t.rw when 'money' then t.amt || ' теңге' when 'intern' then 'тағылымдама' else 'пікір және кейс' end || '.' || E'\n\n' || case when exists (select 1 from private.contacts c where c.user_id = st.id and c.share) then 'Компания сіздің байланысыңызды қазірдің өзінде көріп тұр.' else 'Компания сізбен хабарласа алуы үшін оған байланысыңызды ашыңыз.' end || E'\nКомпанияның байланысы және сыйақы мәртебесі: ' || site || '#portfolio' || E'\n\nСыйақыны компания береді. Mansap ақша қабылдамайды және аудармайды.\n\nMansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', case when t.project_id is null then 'Mansap: вы победили в задании «' else 'Mansap: вашу работу приняли, «' end || t.title || '»',
       'body', 'Здравствуйте, ' || st.name || '!' || E'\n\n' || t.co || case when t.project_id is null then ' выбрали ваше решение лучшим' else ' приняли вашу часть командного проекта' end || '. Награда: '
@@ -987,6 +1003,9 @@ begin
     select * into t from public.tasks where id = s.task_id;
     select * into st from public.profiles where id = s.student_id;
     select email into addr from auth.users where id = s.student_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: «' || t.co || '» сыйақы бергенін белгіледі',
+      'body', 'Сәлеметсіз бе, ' || st.name || '!' || E'\n\n' || '«' || t.co || '» «' || t.title || '» тапсырмасы үшін сыйақы бергенін белгіледі.' || E'\n\n' || 'Алдыңыз ба? Растаңыз. Алмасаңыз, «Сыйақыны алмадым» түймесін басыңыз, біз анықтаймыз: ' || site || '#portfolio' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: «' || t.co || '» отметили, что выдали награду',
       'body', 'Здравствуйте, ' || st.name || '!' || E'\n\n' || t.co || ' отметили, что выдали награду за задание «' || t.title || '».'
@@ -1005,6 +1024,9 @@ begin
     select * into j from public.projects where id = t.project_id;
     select * into st from public.profiles where id = who;
     select email into addr from auth.users where id = who;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: команда жиналды, «' || j.title || '»',
+      'body', 'Сәлеметсіз бе, ' || st.name || '!' || E'\n\n' || '«' || j.title || '» жобасының (' || t.co || ') командасы жиналды, жұмысты бастауға болады.' || E'\n\n' || 'Сіздің рөліңіз: ' || t.title || E'\nТапсыру мерзімі: ' || to_char(t.dl, 'DD.MM.YYYY') || E'\n\n' || 'Қатысушылар және сіздің жұмыс бөлігіңіз: ' || site || '#portfolio' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: команда собрана, «' || j.title || '»',
       'body', 'Здравствуйте, ' || st.name || '!' || E'\n\n' || 'Команда проекта «' || j.title || '» (' || t.co || ') собрана, можно начинать.'
@@ -1019,6 +1041,9 @@ begin
       returning * into j;
     if j.id is null then return null; end if;
     select email into addr from auth.users where id = j.org_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: команда жиналды, «' || j.title || '»',
+      'body', 'Сәлеметсіз бе!' || E'\n\n' || '«' || j.title || '» жобасының барлық рөлі алынды, команда жұмысқа кірісті. Жұмысқа берілген күн: ' || j.days || '.' || E'\n\n' || 'Қатысушылар және олардың жұмыстары: ' || site || '#cabinet' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: команда собрана, «' || j.title || '»',
       'body', 'Здравствуйте!' || E'\n\n' || 'Все роли в проекте «' || j.title || '» заняты, команда начинает работу. Дней на работу: ' || j.days || '.'
@@ -1035,6 +1060,9 @@ begin
     select * into t from public.tasks where id = p_id;
     select * into st from public.profiles where id = who;
     select email into addr from auth.users where id = who;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: «' || t.title || '» рөліңіз босатылды',
+      'body', 'Сәлеметсіз бе, ' || st.name || '!' || E'\n\n' || '«' || t.co || '» командалық жобадағы «' || t.title || '» рөліңізді босатты.' || E'\n\n' || 'Себебі: ' || why || E'\n\n' || 'Басқа тапсырмалар мен командалар: ' || site || '#tasks' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: ваша роль «' || t.title || '» освобождена',
       'body', 'Здравствуйте, ' || st.name || '!' || E'\n\n' || t.co || ' освободили вашу роль «' || t.title || '» в командном проекте.'
@@ -1049,6 +1077,9 @@ begin
       returning * into t;
     if t.id is null then return null; end if;
     select email into addr from auth.users where id = t.org_id;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', case when t.review = 'approved' then 'Mansap: «' || t.title || '» тапсырмасы жарияланды' else 'Mansap: «' || t.title || '» тапсырмасын түзету керек' end,
+      'body', 'Сәлеметсіз бе!' || E'\n\n' || case when t.review = 'approved' then 'Біз «' || t.title || '» тапсырмасын тексердік, студенттер оны таспада көріп тұр. Келесі тапсырмалар бірден жарияланады.' else 'Біз «' || t.title || '» тапсырмасын тексердік, әзірге оны жариялай алмаймыз.' || E'\n\n' || 'Себебі: ' || coalesce(t.review_note, '') || E'\n\n' || 'Тапсырманы түзетіп, қайта жіберіңіз.' end || E'\n\n' || 'Тапсырмаларыңыз: ' || site || '#cabinet' || E'\n\n' || 'Mansap'); end if;
     return jsonb_build_object('to', addr,
       'subject', case when t.review = 'approved' then 'Mansap: задание «' || t.title || '» опубликовано'
                       else 'Mansap: задание «' || t.title || '» нужно исправить' end,
@@ -1067,6 +1098,9 @@ begin
         and (x.notified_pending_at is null or x.notified_pending_at < x.pending_at)
       returning * into t;
     if t.id is null then return null; end if;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: тапсырма тексеруде «' || t.title || '»',
+      'body', '«' || t.co || '» ұйымы (' || (select email from auth.users where id = me) || ') тапсырманы тексеруге жіберді: «' || t.title || '».' || E'\n\n' || 'Мақұлдау немесе қабылдамау: ' || site || 'admin.html'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: задание на проверке «' || t.title || '»',
       'body', 'Организация «' || t.co || '» (' || (select email from auth.users where id = me) || ') отправила задание на проверку: «'
@@ -1078,6 +1112,9 @@ begin
     update public.profiles set notified_admin_at = now()
       where id = me and role = 'company' and notified_admin_at is null returning * into p;
     if p.id is null then return null; end if;
+    if private.mail_kk(addr) then return jsonb_build_object('to', addr,
+      'subject', 'Mansap: «' || p.name || '» ұйымы тіркелді',
+      'body', '«' || p.name || '» ұйымы тіркелді (' || (select email from auth.users where id = me) || ').' || case when p.verified then E'\n\nОның тапсырмалары тексерусіз бірден жарияланады. Басқару беті: ' else E'\n\nОның алғашқы тапсырмасы сізге тексеруге келеді: ' end || site || 'admin.html'); end if;
     return jsonb_build_object('to', addr,
       'subject', 'Mansap: зарегистрировалась организация «' || p.name || '»',
       'body', 'Зарегистрировалась организация «' || p.name || '» (' || (select email from auth.users where id = me) || ').'

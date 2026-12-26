@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Mansap: опыт, который видно ещё до первой работы">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Тёмный сайт-прототип платформы, где малый бизнес публикует задания из готовых шаблонов, а студенты сдают решения и собирают портфолио. Можно войти как компания или студент, создать задание, отправить решение, оценить его по чек-листу и увидеть отзыв в портфолио. Есть тарифы для компаний: первое задание бесплатно, разовая оплата, пакет и подписка. Яркие сиреневые, лаймовые и оранжевые карточки-бенто с наклейками; есть тёмная и светлая тема с переключателем. Похоже на биржу фриланса или платформу стажировок.">
-<script>(function(){var l;try{l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
+<script>(function(){var l,q;try{var u=new URL(location.href);q=u.searchParams.get("lang");if(q==="kk"||q==="ru"){localStorage.setItem("mansap-lang",q);u.searchParams.delete("lang");history.replaceState(null,"",u.pathname+u.search+u.hash)}l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=q==="kk"||/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
 <script>try{var t=localStorage.getItem("mansap-theme");if(t==="light"||t==="system"&&matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}window.MOTION=!matchMedia("(prefers-reduced-motion: reduce)").matches;if(window.MOTION)document.documentElement.classList.add("motion")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -999,6 +999,8 @@ async function sync(force,again){
   try{
     const {data:{session}}=await sb.auth.getSession();
     const uid=session?.user.id||'';
+    // Письма о решениях и командах база пишет на этом языке.
+    if(uid&&session.user.user_metadata?.lang!==L.lang)sb.auth.updateUser({data:{lang:L.lang}}).catch(()=>{});
     // Сессия закончилась: выходим из аккаунта, но задания всё равно загружаем как гость.
     if(S.user&&!uid)dropSession();
     const [user,tasks,counts,subs,mine,cl,sc,pr,,pj,tk,mt]=await Promise.all([
@@ -1619,7 +1621,8 @@ function login(role,mode){
   (u?$('logout'):up?$('l-n'):$('l-email')).focus();
 }
 // Экран «Проверьте почту»: аккаунт заработает после перехода по ссылке из письма.
-const mailBack=()=>location.origin+location.pathname;
+// ?lang: письмо придёт на этом языке, и страница по ссылке из него откроется на нём же.
+const mailBack=()=>location.origin+location.pathname+'?lang='+L.lang;
 function checkMail(email,role,sent){
   $('dlg-body').innerHTML=L`<span class="ico lg tone-stu">${ic('send','s24')}</span>
     <h2 style="font-size:32px;padding-right:40px">Проверьте почту</h2>
@@ -1662,7 +1665,7 @@ async function doAuth(f){
       if(password.length<8){busy(go,false);return show(ERR.password)}
       const tg=co?'':normContact($('l-tg').value);
       if(tg===null){busy(go,false);$('l-tg').focus();return show(ERR['bad contact'])}
-      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:mailBack(),data:{role,name:$('l-n').value.trim(),study:co?'':$('l-study').value.trim(),...(co?{}:{contact:tg}),consent_at:new Date().toISOString(),consent_version:CONSENT_VER}}});
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:mailBack(),data:{role,lang:L.lang,name:$('l-n').value.trim(),study:co?'':$('l-study').value.trim(),...(co?{}:{contact:tg}),consent_at:new Date().toISOString(),consent_version:CONSENT_VER}}});
       if(error)throw fail(error);
       // Включено подтверждение почты: входа ещё нет. Для занятой почты Supabase отдаёт пустой список identities.
       if(!data.session){

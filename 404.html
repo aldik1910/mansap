@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Mansap · Страница не найдена</title>
 <meta name="theme-color" content="#0f121c">
+<script>(function(){var l,q;try{var u=new URL(location.href);q=u.searchParams.get("lang");if(q==="kk"||q==="ru"){localStorage.setItem("mansap-lang",q);u.searchParams.delete("lang");history.replaceState(null,"",u.pathname+u.search+u.hash)}l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=q==="kk"||/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
 <script>
 // GitHub Pages показывает эту страницу для любого неизвестного адреса, в том числе вложенного,
 // поэтому ссылки строим от корня сайта: /mansap/ на GitHub Pages и / локально.
@@ -36,11 +37,13 @@ h1{margin:0;font-size:clamp(26px,5vw,34px);line-height:1.15}
 p{margin:0;color:var(--mut);font-size:18px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--accent-student);color:var(--on-accent)}
 :focus-visible{outline:2px solid var(--accent-student-text);outline-offset:2px}
+html.tr-wait body{visibility:hidden}
+.lng{margin-left:auto;min-height:44px;min-width:52px;padding:8px 14px;border-radius:14px;border:0;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
 <a class="skip" href="#main" data-root>Перейти к содержимому</a>
-<header class="nav"><div class="wrap"><a class="logo" href="./" data-root><i>m</i>Mansap</a></div></header>
+<header class="nav"><div class="wrap"><a class="logo" href="./" data-root><i>m</i>Mansap</a><button class="lng" id="lng" type="button" lang="kk" aria-label="Қазақ тіліне ауысу" title="Қазақ тіліне ауысу">ҚАЗ</button></div></header>
 <main id="main" tabindex="-1">
   <div class="card">
     <div class="code" aria-hidden="true">4<span>0</span>4</div>
@@ -49,6 +52,8 @@ p{margin:0;color:var(--mut);font-size:18px}
     <a class="btn" href="./" data-root>На главную</a>
   </div>
 </main>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="'+ROOT+'kk.js"><\/script>');document.write('<script src="'+ROOT+'lang.js"><\/script>')</script>
+<script>L.page()</script>
 <script>
 document.querySelectorAll('a[data-root]').forEach(a=>{if(a.getAttribute('href')==='./')a.href=ROOT});
 document.querySelector('.skip').onclick=e=>{e.preventDefault();document.getElementById('main').focus()};
