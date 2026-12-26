@@ -88,9 +88,33 @@ const ERR={
 };
 const errText=e=>{const m=e?.message||String(e);return ERR[m]||(/fetch|network|load/i.test(m)?ERR.network:ERR.error)};
 // Сменился аккаунт: в форме и скрытых разделах не должно остаться данных прошлого человека.
-function wipe(){teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;resetForm();$('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=''}
-function dropSession(){if(!S.user)return;S=blank();wipe();save();location.hash='home';render();toast(ERR.auth)}
+function wipe(){teams=null;team?.reset();filter=null;prefs=null;aiRes=null;surveyed=false;contact=null;claims={};stContacts={};for(const k in wcCache)delete wcCache[k];reeval=null;pfId=null;cabF='all';resetForm();
+  // начатые формы прошлого человека не переносим на страницы нового
+  document.querySelectorAll('form[data-dirty]').forEach(f=>f.removeAttribute('data-dirty'));$('task-page').dataset.id='';
+  $('cab').innerHTML=$('pf').innerHTML=$('rank').innerHTML=$('win-note').innerHTML=$('t-body').innerHTML=$('t-note').innerHTML=$('t-act').innerHTML=$('rv-head').innerHTML=$('rv-list').innerHTML=''}
+// Сессия кончилась: с личных экранов уходим на главную, на публичных остаёмся.
+function dropSession(){if(!S.user)return;S=blank();wipe();save();if(PRIVATE.includes(route().view))location.hash='home';render();toast(ERR.auth)}
 const typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('form'))};
+// Правило form[data-dirty]: экран не трогает блок, где человек уже начал заполнять форму (оценка, решение с файлом).
+// Метку ставит boot.js при первом вводе, снимает успешная отправка. put: один блок, patch: список блоков по ключу.
+const dirtyIn=el=>!!el.querySelector('form[data-dirty]');
+const lastHtml=new WeakMap();
+function put(el,html){
+  if(dirtyIn(el))return false;
+  if(el.firstChild&&lastHtml.get(el)===html)return true;
+  el.innerHTML=html;lastHtml.set(el,html);return true;
+}
+// items: [[ключ, html], …]. Блок с начатой формой остаётся как есть, новые добавляются, пропавшие убираются.
+function patch(box,items){
+  const keys=new Set(items.map(x=>x[0]));
+  [...box.children].forEach(c=>{if(!keys.has(c.dataset.pk)&&!dirtyIn(c)){lastHtml.delete(c);c.remove()}});
+  let prev=null;
+  items.forEach(([k,h])=>{
+    let c=[...box.children].find(x=>x.dataset.pk===k);
+    if(!c){c=document.createElement('div');c.dataset.pk=k;box.insertBefore(c,prev?prev.nextSibling:box.firstChild)}
+    put(c,h);prev=c;
+  });
+}
 // Сегодня по времени Казахстана (UTC+5): после срока задание закрыто.
 const todayKZ=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const isId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));

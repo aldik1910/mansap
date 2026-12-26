@@ -25,7 +25,7 @@ document.addEventListener('submit',async e=>{
       if(!done)throw new Error('not allowed');
       if(done.review==='pending')notify('pending',done.id);
       busy(go,false);resetForm();
-      await sync(true);location.hash='cabinet';
+      await sync(true);location.hash='cabinet/tasks';
       toast(done.review==='pending'?L('Задание «')+esc(title)+L('» на проверке. Мы пришлём письмо с решением'):id?L('Изменения сохранены'):L('Задание «')+esc(title)+L('» опубликовано в ленте'));
     }catch(err){toast(errText(err));busy(go,false)}
   }
@@ -38,8 +38,8 @@ document.addEventListener('submit',async e=>{
       const r=await q(sb.from('submissions').update({checks:c,feedback:txt}).eq('id',s.id).select('id'),'eval');
       if(!r.length)throw new Error('not allowed');
       notify('evaluated',s.id);
-      reeval=null;await sync(true);
-      toast(L`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#portfolio" data-pf="${esc(s.stId)}">Открыть</a>`);
+      reeval=null;f.removeAttribute('data-dirty');await sync(true);
+      toast(L`Оценка ${score({c})} / 5 сохранена. Студент получит письмо, работа уже в портфолио <a href="#cabinet/students" data-pf="${esc(s.stId)}">Открыть</a>`);
     }catch(err){toast(errText(err));busy(go,false)}
   }
 });
@@ -54,29 +54,37 @@ $('c-rw').addEventListener('change',()=>{$('c-amt-l').style.display=$('c-rw').va
 // ---------- тема: система / светлая / тёмная ----------
 (()=>{
   const R=document.documentElement,box=$('tt'),btn=[...box.querySelectorAll('button')],sys=matchMedia('(prefers-color-scheme: light)');
-  let cur='light',token=0;try{const t=localStorage.getItem('mansap-theme');if(t==='dark'||t==='system')cur=t}catch(e){}
+  let cur='light';try{const t=localStorage.getItem('mansap-theme');if(t==='dark'||t==='system')cur=t}catch(e){}
   const light=()=>cur==='light'||cur==='system'&&sys.matches;
   const mark=()=>btn.forEach((b,i)=>{const on=b.dataset.themeSet===cur;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on)box.style.setProperty('--n',i)});
   const paint=()=>{R.classList.toggle('light',light());document.querySelector('meta[name=theme-color]').content=getComputedStyle(R).getPropertyValue('--bg').trim()};
-  function change(from){
-    if(light()===R.classList.contains('light')||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){mark();paint();return}
-    const id=++token,r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,max=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    R.classList.add('theming');
-    const vt=document.startViewTransition(()=>{mark();paint()});
-    vt.ready.then(()=>R.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${max}px at ${x}px ${y}px)`]},{duration:700,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-    vt.finished.finally(()=>{if(id===token)R.classList.remove('theming')});
-  }
-  const pick=b=>{if(b.dataset.themeSet===cur)return;cur=b.dataset.themeSet;try{localStorage.setItem('mansap-theme',cur)}catch(e){}change(b)};
-  // пока идёт анимация, браузер отдаёт клики всей странице, поэтому кнопку ищем по координатам
-  document.addEventListener('click',e=>{const b=e.target===R?btn.find(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom}):e.target.closest?.('#tt button');if(b)pick(b)});
+  // Тема меняется сразу, без раскрытия кругом (D8). Узел #tt может сидеть в шапке или в окне: слушаем весь документ.
+  const change=()=>{mark();paint()};
+  const pick=b=>{if(b.dataset.themeSet===cur)return;cur=b.dataset.themeSet;try{localStorage.setItem('mansap-theme',cur)}catch(e){}change()};
+  document.addEventListener('click',e=>{const b=e.target.closest?.('#tt button');if(b)pick(b)});
   box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const b=btn[(btn.indexOf(document.activeElement)+d+btn.length)%btn.length];b.focus();pick(b)});
-  sys.addEventListener('change',()=>{if(cur==='system')change(btn[0])});
+  sys.addEventListener('change',()=>{if(cur==='system')change()});
   mark();paint();
 })();
-$('who').addEventListener('click',()=>login(S.user?.role||'student','signin'));
+// «Войти» у гостя возвращает на этот же экран, у вошедшего окно «Аккаунт». «Меню» только у гостя на телефоне.
+$('who').addEventListener('click',()=>{if(S.user)return accountDlg();backRoute=curBack();login('student','signin')});
+$('reg').addEventListener('click',()=>{backRoute=curBack();login('student','signup')});
+$('menu-btn').addEventListener('click',menuDlg);
+// Помощник стоит выше плашки cookies
+const lift=()=>{const c=$('cookie');document.body.style.setProperty('--lift',!c||c.hidden?'0px':c.offsetHeight+8+'px')};
+addEventListener('resize',lift);
 try{if(!localStorage.getItem('mansap-cookies'))$('cookie').hidden=false}catch(e){$('cookie').hidden=false}
-$('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
-$('dlg').addEventListener('close',()=>{backTask='';askNow=null});
+$('cookie-ok').addEventListener('click',()=>{$('cookie').hidden=true;lift();try{localStorage.setItem('mansap-cookies','1')}catch(e){}});
+lift();
+$('dlg').addEventListener('close',()=>{backRoute='';askNow=null;undock()});
+// тема и язык возвращаются в шапку, если окно с ними заменили другим содержимым или экран стал широким
+new MutationObserver(()=>{if(!$('dlg-body').contains(TT))undock()}).observe($('dlg-body'),{childList:true});
+phone.addEventListener('change',()=>{if(!phone.matches)undock();else if($('dlg').open)dock()});
+// Правило form[data-dirty] (D2, E1): метка появляется при первом вводе в форму оценки или решения, снимается успешной отправкой.
+for(const t of ['input','change'])document.addEventListener(t,e=>{const f=e.target.closest?.('form[data-eval],#sub-form');if(f)f.setAttribute('data-dirty','')});
+// Открытая клавиатура: нижняя панель и помощник не мешают (COORDINATION п.1)
+if(window.visualViewport){const kb=()=>document.body.classList.toggle('kb',visualViewport.height<innerHeight*.75&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName));visualViewport.addEventListener('resize',kb);document.addEventListener('focusout',()=>setTimeout(kb,100))}
+
 $('dlg').addEventListener('change',e=>{if(e.target.id==='a-minor')$('a-parent').hidden=!e.target.checked});
 $('dlg-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});

@@ -43,11 +43,11 @@ function renderPortfolio(){
   if(!p){$('pf').innerHTML=loaded?empty('users',L('Студентов пока нет'),L('Здесь появятся студенты, которые пришлют решения на ваши задания.'),'<a class="btn biz" href="#create">'+ic('layout-template')+L('Создать задание</a>')):L('<div class="empty">Загружаем…</div>');return}
   const i=Math.max(0,ids.indexOf(pfId));
   // Организация видит все оценённые работы студента, как в его публичном портфолио.
-  if(!me){const id=pfId;return loadPf(id,d=>{if(pfId!==id||location.hash!=='#portfolio')return;$('pf').innerHTML=d==='missing'?L('<div class="empty">Портфолио не найдено</div>'):pfHtml(d.student,d.works.map(w=>({s:w,t:w.task})),i,{none:empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))})})}
+  if(!me){const id=pfId;return loadPf(id,d=>{if(pfId!==id||route().view!=='cabinet'||route().tab!=='students')return;$('pf').innerHTML=d==='missing'?L('<div class="empty">Портфолио не найдено</div>'):pfHtml(d.student,d.works.map(w=>({s:w,t:w.task})),i,{none:empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))})})}
   const works=S.subs.filter(s=>s.stId===pfId&&s.ev).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(w=>w.t);
   const pend=me?S.subs.filter(s=>s.stId===pfId&&!s.ev).length:0;
   const share=L`<div class="panel share"><div><b>Публичная ссылка на портфолио</b><p class="mut" style="font-size:15px">Её можно открыть без входа. Приложите её к резюме на hh.kz или отправьте работодателю.</p><code>${esc(pubUrl(pfId))}</code></div><div class="row"><button type="button" class="btn sm" data-copy="${esc(pubUrl(pfId))}">${ic('copy','s16')}Скопировать</button><a class="btn sm ghost" href="#p/${esc(pfId)}">${ic('external-link','s16')}Открыть</a></div></div>`;
-  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?(team?.mine()||'')+(career?.html()||'')+contactPanel()+share+mySubs():'',none:me?empty('folder-open',L('Портфолио пока пустое'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание</a>')):empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))});
+  $('pf').innerHTML=pfHtml(p,works,i,{me,pend,share:me?share:'',none:me?empty('folder-open',L('Портфолио пока пустое'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится здесь.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание</a>')):empty('clock',L('Работ пока нет'),L('Работы этого студента ещё не оценены.'))});
   fillContacts();
 }
 // Публичное портфолио по ссылке #p/<id>: доступно всем, без входа.
@@ -60,6 +60,7 @@ async function loadPf(id,draw){
   draw(pubCache[id]);
 }
 async function renderPublic(id){
+  hostPf($('pf-pub'));
   $('pf-h').textContent=L('Портфолио');
   $('pf-sub').textContent=L('Работы, выполненные для организаций на Mansap, с их оценками и отзывами.');
   $('pf-list').hidden=true;$('pf-grid').classList.add('solo');
@@ -68,5 +69,5 @@ async function renderPublic(id){
     const works=d.works.map(w=>({s:w,t:w.task}));
     $('pf').innerHTML=pfHtml(d.student,works,0,{none:empty('folder-open',L('Оценённых работ пока нет'),L('Они появятся после первой оценки компании.'))})+(S.user?'':L('<div class="panel share"><div><b>Тоже хотите портфолио из реальных задач?</b><p class="mut" style="font-size:15px">Регистрация бесплатная для школьников и студентов.</p></div><button class="btn sm" data-login="student">Зарегистрироваться</button></div>'));
   };
-  loadPf(id,d=>{if(location.hash==='#p/'+id)draw(d)});
+  loadPf(id,d=>{if(route().view==='p'&&route().id===id)draw(d)});
 }

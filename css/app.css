@@ -8,7 +8,7 @@
 .ico.lg{width:44px;height:44px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
-/* ===== Шапка: старая разметка (меню и аккаунт переедут на следующем этапе) ===== */
+/* ===== Шапка: меню по ролям, аккаунт, на телефоне одна строка 64px ===== */
 .logo,.tt{flex-shrink:0}
 .tt{--w:44px;position:relative;display:inline-flex;flex:none;height:44px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--s1)}
 .tt button{position:relative;width:var(--w);height:100%;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:color .15s var(--ease)}
@@ -16,25 +16,41 @@
 .tt button[aria-checked=true]{color:var(--accent-student-text)}
 .tt .i{width:18px;height:18px}
 .tt-on{position:absolute;left:2px;top:2px;bottom:2px;width:calc(var(--w) - 4px);border-radius:var(--r-sm);transform:translateX(calc(var(--n,1)*var(--w)));transition:transform .2s var(--ease)}
-/* смена темы: без анимации страницы */
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-.theming *:not(.tt-on),.theming *::before,.theming *::after{transition:none!important}
 @media(prefers-reduced-motion:reduce){.tt-on{transition:none}}
 #dlg-body>.row:first-child{padding-right:52px}
 /* Казахские подписи меню длиннее русских */
 html[lang=kk] .links :is(a,button){padding-inline:10px}
-.who{flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--s1);color:var(--ink);font-size:15px;font-weight:500;transition:background-color .15s var(--ease)}
-.who:hover{background:var(--s2)}
-.who span{overflow:hidden;text-overflow:ellipsis}
+.links .btn{margin-inline:4px;padding:6px 14px;background:var(--accent-business);color:var(--on-accent)}
+.links .btn:hover{background:var(--accent-business);color:var(--on-accent);filter:brightness(.95)}
+.nav>.wrap>.btn,.nav>.wrap>.acct,.nav>.wrap>.menu-btn{flex:none}
+.acct{flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--s1);color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap;transition:background-color .15s var(--ease)}
+.acct:hover{background:var(--s2)}
+.acct .who-n{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.av-s{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-student);color:var(--on-accent);font-size:12px;font-weight:600}
+.menu-btn{display:none;border:1px solid var(--line-strong);background:var(--s1);color:var(--ink)}
+@media(max-width:1000px){#reg{display:none}}
 @media(max-width:760px){
-  .nav .wrap{flex-wrap:wrap;height:auto;padding-block:8px;gap:8px}
-  .links{order:3;flex-basis:100%;gap:0;justify-content:space-between;margin-inline:-8px}
-  .links a,.links button{padding:0 8px}
-  .logo{flex:1 0 auto}.who{max-width:min(44vw,calc(100vw - 346px))}
+  .links,.nav .tools{display:none}
+  .nav .wrap{gap:8px}
+  .logo{margin-right:auto}
+  .menu-btn{display:inline-grid}
+  .acct .who-n,.acct .i.s16{display:none}
+  .acct:has(.av-s){min-width:44px;justify-content:center;padding:0 7px}
 }
-@media(max-width:480px){html[lang=kk] .links :is(a,button){padding-inline:6px;font-size:14px}.logo{font-size:0;gap:0}.who{max-width:calc(100vw - 268px);padding-inline:12px}}
-@media(max-width:359px){.who{padding-inline:10px}.who .i{display:none}}
-@media(max-width:420px){.links a,.links button{padding-inline:8px}.links [data-scroll=tpls]{display:none}}
+@media(max-width:359px){.logo{font-size:0;gap:0}.acct{padding-inline:10px}.acct .i{display:none}}
+/* окна «Меню» и «Аккаунт»: строки по 48px, тема и язык на телефоне переезжают сюда */
+.dl-list{display:grid;gap:2px;margin:0 -8px}
+.dl-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 8px;border-radius:var(--r-sm);font-size:16px;font-weight:500;text-decoration:none}
+.dl-row:hover{background:var(--s2)}
+.dl-row .i{color:var(--accent-student-text)}
+.dock{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line)}
+.dock:empty{display:none}
+.dock .lng{min-width:64px}
+/* счётчик «нужно действие» в меню, вкладках и нижней панели */
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--accent-business-soft);color:var(--accent-business-text);box-shadow:inset 0 0 0 1px var(--accent-business-text);font-size:12px;font-weight:600;line-height:1}
+.bnav a span:not(.bdg){padding-inline:2px;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.bnav a .bdg{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+.kb .bnav,.kb .fab{display:none}
 
 /* ===== Метки и карточки старой разметки ===== */
 .pill.solid{background:var(--dcs);color:var(--dct)}
@@ -230,18 +246,21 @@ details .ans{padding-bottom:18px}
 details .ans p{color:var(--mut);max-width:60em;font-size:16px}
 .motion details .ans{transition:opacity .2s var(--ease),transform .2s var(--ease)}
 .motion details .ans.hide{opacity:0;transform:translateY(-6px)}
-footer{background:var(--band);border-top:1px solid var(--line);padding-block:32px;color:var(--mut);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-footer .fc{display:flex;flex-wrap:wrap;gap:8px 20px}
-footer a{overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
-footer a:hover{color:var(--ink)}
+.foot-site .fb p{margin-top:8px;max-width:34em}
+.foot-site .logo{color:var(--ink)}
+.foot-site nav{display:grid;align-content:start}
+.foot-site a{overflow-wrap:anywhere}
+.foot-site .logo:hover{text-decoration:none}
+.foot-site .fbot{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
 
 /* ===== Рабочие экраны ===== */
 .view{display:none}.view.on{display:block}
-#v-tasks,#v-create,#v-cabinet,#v-portfolio{padding-bottom:56px}
+#v-tasks,#v-create,#v-cabinet,#v-portfolio,#v-templates,#v-task,#v-review{padding-bottom:56px}
 .vhead{padding-block:36px 24px}
 .vhead p{color:var(--mut);margin-top:10px;max-width:44em;font-size:16px}
-.vhead h2 em{color:var(--accent-student-text)}
+.vhead h1{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em}
+.vhead :is(h1,h2) em{color:var(--accent-student-text)}
+h1:focus,[tabindex="-1"]:focus{outline:none}
 .form{display:grid;gap:16px}
 .form label{display:grid;gap:6px;font-weight:500;font-size:14px}
 input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--s1);font-size:16px;line-height:1.4;transition:border-color .15s var(--ease)}
@@ -388,6 +407,11 @@ input[type=file]::file-selector-button{font:inherit;font-weight:500;min-height:3
 .x:hover{background:var(--s2);color:var(--ink)}
 /* Помощник студента всегда под рукой: ниже cookie-плашки и всплывающих сообщений */
 body:has(.fab:not([hidden])) footer{padding-bottom:88px}
+.fab,.btn.fab{bottom:calc(16px + env(safe-area-inset-bottom) + var(--lift,0px))}
+@media(max-width:760px){
+  body:has(.bnav) .fab,body:has(.bnav) .btn.fab{bottom:calc(76px + env(safe-area-inset-bottom) + var(--lift,0px))}
+  body:has(.bnav) .cookie{bottom:calc(72px + env(safe-area-inset-bottom))}
+}
 .toast a{font-weight:600}
 .tnote{display:grid;gap:4px;align-content:start;padding:16px;border-radius:var(--r-md);background:var(--dcs)}
 .tnote .rew{font-size:20px}
@@ -400,3 +424,27 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
   *,*::before,*::after{transition-duration:0s!important;animation:none!important}
   .pcs{transform:none!important}
 }
+
+/* ===== Страница задания, оценка, вкладки кабинета ===== */
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;color:var(--mut);font-weight:500;text-decoration:none}
+.back:hover{color:var(--ink);text-decoration:underline}
+.tpage{display:grid;gap:20px;max-width:820px;padding-block:8px 24px}
+.tpage>div{display:grid;gap:16px;align-content:start}
+.tpage>div:empty{display:none}
+.tpage h1{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tpage form h2{font-size:20px}
+[data-fav][aria-pressed=true]{background:var(--accent-student-soft);border-color:var(--accent-student-text);color:var(--accent-student-text)}
+[data-fav][aria-pressed=true] .i{fill:currentColor}
+.tabs{margin-bottom:24px}
+.tabs a[role=tab]{display:inline-flex;align-items:center;text-decoration:none}
+.ph{font-size:20px;margin-bottom:12px}
+.stats{margin-block:16px}
+.won{border-color:var(--accent-business-text)}
+.notice>div{flex:1;min-width:0}
+.notice p{margin-top:2px;color:var(--mut)}
+.notice>.btn{flex:none}
+.kv{margin:12px 0;display:grid}
+.kv>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.saved{display:grid;gap:8px;align-content:start}
+.cab>.notice,.cab>.empty{margin:0}

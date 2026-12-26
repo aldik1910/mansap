@@ -28,13 +28,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=2">
-<link rel="stylesheet" href="css/components.css?v=2">
-<link rel="stylesheet" href="glass.css?v=2">
-<link rel="stylesheet" href="chat.css?v=2">
-<link rel="stylesheet" href="career.css?v=2">
-<link rel="stylesheet" href="team.css?v=2">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/tokens.css?v=3">
+<link rel="stylesheet" href="css/components.css?v=3">
+<link rel="stylesheet" href="glass.css?v=3">
+<link rel="stylesheet" href="chat.css?v=3">
+<link rel="stylesheet" href="career.css?v=3">
+<link rel="stylesheet" href="team.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -42,9 +42,13 @@
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" id="logo" href="#home"><i>m</i>Mansap</a>
   <nav class="links" id="links" aria-label="Разделы"></nav>
+  <div class="tools" id="tools">
   <div class="tt" id="tt" role="radiogroup" aria-label="Тема сайта"><span class="tt-on" aria-hidden="true"></span><button type="button" role="radio" data-theme-set="system" aria-checked="false" aria-label="Как в системе" title="Как в системе"><svg class="i" aria-hidden="true"><use href="img/icons.svg#monitor-cog"/></svg></button><button type="button" role="radio" data-theme-set="light" aria-checked="false" aria-label="Светлая тема" title="Светлая тема"><svg class="i" aria-hidden="true"><use href="img/icons.svg#sun"/></svg></button><button type="button" role="radio" data-theme-set="dark" aria-checked="false" aria-label="Тёмная тема" title="Тёмная тема"><svg class="i" aria-hidden="true"><use href="img/icons.svg#moon-star"/></svg></button></div>
   <button type="button" class="lng" id="lng" lang="kk" aria-label="Қазақ тіліне ауысу" title="Қазақ тіліне ауысу">ҚАЗ</button>
-  <button class="who" id="who">Войти</button>
+  </div>
+  <button type="button" class="acct" id="who">Войти</button>
+  <button type="button" class="btn" id="reg">Зарегистрироваться</button>
+  <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Меню" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="img/icons.svg#menu"/></svg></button>
 </div></header>
 
 <main id="main" tabindex="-1">
@@ -191,7 +195,7 @@
 
 <!-- TASKS -->
 <section class="view" id="v-tasks"><div class="wrap">
-  <div class="vhead"><h2>Лента <em>заданий</em></h2><p>Реальные задачи малого бизнеса со всего Казахстана. Выберите направление, откройте задание и сдайте решение до срока.</p></div>
+  <div class="vhead"><h1>Лента <em>заданий</em></h1><p>Реальные задачи малого бизнеса со всего Казахстана. Выберите направление, откройте задание и сдайте решение до срока.</p></div>
   <div id="win-note" hidden></div>
   <div class="ints" id="ints" hidden></div>
   <div class="filters" id="filters"></div>
@@ -201,7 +205,7 @@
 
 <!-- CREATE -->
 <section class="view" id="v-create"><div class="wrap">
-  <div class="vhead"><h2 id="c-head">Новое <em>задание</em></h2><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
+  <div class="vhead"><h1 id="c-head">Новое <em>задание</em></h1><p>Возьмите готовый шаблон с чек-листом или создайте задание с чистого листа.</p></div>
   <div class="seg" id="c-mode" role="group" aria-label="Кому нужна работа" hidden><button type="button" class="on" data-act="team-solo" aria-pressed="true">Одно задание</button><button type="button" data-act="team-mode" aria-pressed="false">Команда на проект</button></div>
   <div id="t-new" hidden></div>
   <div class="create" id="c-solo">
@@ -232,7 +236,7 @@
       <label id="c-amt-l">Сумма победителю, ₸<input type="number" id="c-amt" min="1000" step="500" value="10000"></label>
       <div id="c-checks-w"><span class="mut" style="font-size:15px">Чек-лист оценки</span><ul id="c-checks"></ul></div>
       <p id="c-wait" class="note tone-biz" role="status" hidden>Размещение заданий для вашей организации приостановлено. Если это ошибка, напишите нам в Telegram @magnus1910.</p>
-      <p id="c-late" class="note tone-biz" role="status" hidden>Сначала подведите итог по прошлому заданию: выберите победителя или отметьте «Никто не подошёл». <a href="#cabinet">Мои задания</a></p>
+      <p id="c-late" class="note tone-biz" role="status" hidden>Сначала подведите итог по прошлому заданию: выберите победителя или отметьте «Никто не подошёл». <a href="#cabinet/tasks">Мои задания</a></p>
       <p class="mut" style="font-size:15px;margin:0">Публикуя задание, вы соглашаетесь: права на решение победителя переходят вам после выдачи награды, остальные работы остаются у авторов, и использовать их без согласия и оплаты нельзя. В течение 7 дней после срока нужно выбрать победителя или объяснить, почему никто не подошёл.</p>
       <p id="c-cost" class="note tone-biz"></p>
       <p id="c-rev" class="note tone-stu" hidden>Первое задание новой организации мы проверяем вручную. После одобрения его увидят студенты, а следующие будут публиковаться сразу.</p>
@@ -242,23 +246,58 @@
   </div>
 </div></section>
 
-<!-- CABINET -->
-<section class="view" id="v-cabinet"><div class="wrap">
-  <div class="vhead"><h2>Мои <em>задания</em></h2><p id="cab-sub">Ваши задания и присланные решения. Отметьте пункты чек-листа, напишите отзыв — и работа сразу появится в портфолио студента.</p></div>
-  <div class="cab" id="cab"></div>
+<!-- TEMPLATES -->
+<section class="view" id="v-templates"><div class="wrap">
+  <div class="vhead"><h1>Шаблоны <em>заданий</em></h1><p>Каждый шаблон уже содержит описание результата и чек-лист, по которому компания оценит работу.</p></div>
+  <div class="tgrid" id="tpl-grid"></div>
 </div></section>
 
-<!-- PORTFOLIO -->
+<!-- TASK -->
+<section class="view" id="v-task"><div class="wrap">
+  <a class="back" id="t-back" href="#tasks"></a>
+  <article class="tpage" id="task-page" data-id="">
+    <div id="t-body"></div>
+    <div id="t-note"></div>
+    <div id="t-act"></div>
+  </article>
+</div></section>
+
+<!-- CABINET -->
+<section class="view" id="v-cabinet"><div class="wrap">
+  <div class="vhead"><h1>Кабинет</h1><p id="cab-sub"></p></div>
+  <div class="tabs" id="cab-tabs" role="tablist" aria-label="Разделы кабинета"></div>
+  <div class="cab" id="cab" role="tabpanel"></div>
+  <div id="cab-pf" hidden></div>
+</div></section>
+
+<!-- REVIEW -->
+<section class="view" id="v-review"><div class="wrap">
+  <a class="back" href="#cabinet/inbox"><svg class="i s16" aria-hidden="true"><use href="img/icons.svg#arrow-left"/></svg>К решениям</a>
+  <div class="vhead"><h1>Оценка <em>решений</em></h1></div>
+  <div class="cab">
+    <div id="rv-head"></div>
+    <div class="cab" id="rv-list"></div>
+  </div>
+</div></section>
+
+<!-- PUBLIC PORTFOLIO -->
 <section class="view" id="v-portfolio"><div class="wrap">
-  <div class="vhead"><h2 id="pf-h">Портфолио</h2><p id="pf-sub">Выполненные задания, оценки и отзывы организаций.</p></div>
-  <div class="pf" id="pf-grid">
+  <div class="vhead"><h1 id="pf-h">Портфолио</h1><p id="pf-sub">Выполненные задания, оценки и отзывы организаций.</p></div>
+  <div id="pf-pub"><div class="pf" id="pf-grid">
     <div id="pf"></div>
     <aside class="panel" id="pf-list"><h3 style="margin-bottom:14px">Студенты</h3><ol class="rank" id="rank"></ol></aside>
-  </div>
+  </div></div>
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>Mansap · платформа реальных задач для студентов · Казахстан</span><span class="fc"><a href="https://t.me/magnus1910" target="_blank" rel="noopener">Telegram @magnus1910</a><a href="privacy.html">Политика конфиденциальности</a></span></div></footer>
+<footer class="foot-site"><div class="wrap">
+  <div class="cols">
+    <div class="fb"><a class="logo" href="#home"><i>m</i>Mansap</a><p>Платформа реальных задач для студентов Казахстана. Mansap деньги не принимает и не переводит.</p></div>
+    <nav aria-label="Студентам"><h4>Студентам</h4><a href="#tasks">Найти задание</a><a href="#home" data-scroll="how">Как это работает</a><a href="#home" data-scroll="faq">Вопросы</a></nav>
+    <nav aria-label="Компаниям"><h4>Компаниям</h4><a href="#create">Разместить задание</a><a href="#templates">Шаблоны</a><a href="#home" data-scroll="prices">Тарифы</a></nav>
+  </div>
+  <div class="fbot"><a href="https://t.me/magnus1910" target="_blank" rel="noopener">Telegram @magnus1910<span class="sr"> (откроется в новой вкладке)</span></a><a href="privacy.html">Политика конфиденциальности</a></div>
+</div></footer>
 
 <button type="button" class="btn fab" id="fab" data-act="chat" aria-haspopup="dialog" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#sparkles"/></svg><span>Помощник</span></button>
 <div class="toast" id="toast" role="status"></div>
@@ -267,13 +306,13 @@
 <dialog id="dlg"><button class="x" id="dlg-x" aria-label="Закрыть"><svg class="i" aria-hidden="true"><use href="img/icons.svg#x"/></svg></button><div class="dlg" id="dlg-body"></div></dialog>
 
 <!-- Казахский словарь нужен только казахской версии -->
-<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=2"><\/script>')</script>
-<script src="lang.js?v=2"></script>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=3"><\/script>')</script>
+<script src="lang.js?v=3"></script>
 <script>L.page()</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="chat.js?v=2"></script>
-<script src="career.js?v=2"></script>
-<script src="team.js?v=2"></script>
+<script src="chat.js?v=3"></script>
+<script src="career.js?v=3"></script>
+<script src="team.js?v=3"></script>
 <script>
 // Данные: Supabase (supabase/schema.sql). Письма: скрипт Google Таблицы (google/apps-script.gs).
 // Publishable key публичный по задумке: доступ к данным ограничивают правила в базе.
@@ -282,18 +321,21 @@ const SB_KEY='sb_publishable_5Xi12ZVpWv3M4BGSLQRfaQ_Z4pKXaSx';
 const MAIL_URL='https://script.google.com/macros/s/AKfycby9cw3phPVXG9-vvK5PZXCBx2yEjvEH-FPD2HrOr_Nxx2xiTaQvZ_KgMIxhA3rsJkw/exec';
 const CONSENT_VER='2026-12-25-4';
 </script>
-<script src="js/data.js?v=2"></script>
-<script src="js/core.js?v=2"></script>
-<script src="js/home.js?v=2"></script>
-<script src="js/feed.js?v=2"></script>
-<script src="js/create.js?v=2"></script>
-<script src="js/cabinet.js?v=2"></script>
-<script src="js/portfolio.js?v=2"></script>
-<script src="js/task.js?v=2"></script>
-<script src="js/auth.js?v=2"></script>
-<script src="js/router.js?v=2"></script>
-<script src="js/boot.js?v=2"></script>
-<script src="js/motion.js?v=2"></script>
-<script src="glass.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/core.js?v=3"></script>
+<script src="js/home.js?v=3"></script>
+<script src="js/fav.js?v=3"></script>
+<script src="js/market.js?v=3"></script>
+<script src="js/draft.js?v=3"></script>
+<script src="js/feed.js?v=3"></script>
+<script src="js/create.js?v=3"></script>
+<script src="js/cabinet.js?v=3"></script>
+<script src="js/portfolio.js?v=3"></script>
+<script src="js/task.js?v=3"></script>
+<script src="js/auth.js?v=3"></script>
+<script src="js/router.js?v=3"></script>
+<script src="js/boot.js?v=3"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="glass.js?v=3"></script>
 </body>
 </html>

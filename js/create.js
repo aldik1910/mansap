@@ -41,7 +41,7 @@ function fillForm(t,rep){
   resetForm();form=rep?{rep:true}:{id:t.id};selTpl=t.tpl;
   if(t.tpl==='own'){$('c-name').value=t.title;fillDirs(tplOf(t).dir);$('c-res').value=t.res||'';$('c-crit').value=(t.criteria||[]).join('\n')}
   $('c-co').value=t.co;$('c-about').value=t.about;$('c-dl').value=rep?'':t.dl;$('c-rw').value=t.rw;$('c-amt').value=t.amt||10000;setMats(t.mat);
-  if(location.hash!=='#create')location.hash='create';else renderCreate();
+  if(route().view!=='create')location.hash='create';else renderCreate();
 }
 // ---------- проверка задания: простые правила сразу, ИИ по кнопке. Ничего не запрещаем, только подсказываем ----------
 let lintDir='',lintOk='',lintT=0;
@@ -81,7 +81,7 @@ function lint(){
   if(own&&C.some(junk))add(1,L('В чек-листе есть пункт, похожий на случайный набор букв.'),to('c-crit',L('Исправить чек-лист')));
   if(A&&junk(A))add(1,L('Описание похоже на случайный набор букв.'),to('c-about',L('Исправить описание')));
   const same=T&&own&&S.tasks.find(t=>live(t)&&t.coId===S.user?.id&&t.id!==form.id&&alike(T,tplOf(t).title)>=.6);
-  if(same)add(1,L`У вас уже есть похожее задание: «${tplOf(same).title}».`,L('<a href="#cabinet">Мои задания</a>'));
+  if(same)add(1,L`У вас уже есть похожее задание: «${tplOf(same).title}».`,L('<a href="#cabinet/tasks">Мои задания</a>'));
   if(own&&T&&!junk(T)){
     const hit=d=>{const k=OWN[d].k;return (k.test(T)?3:0)+(k.test(R)?2:0)+(k.test(A)?1:0)};
     const best=INTS.filter(d=>dbDirs.includes(d)).map(d=>[hit(d),d]).sort((a,b)=>b[0]-a[0])[0];

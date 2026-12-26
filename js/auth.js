@@ -1,12 +1,13 @@
 // ---------- регистрация и вход ----------
-let authMode='signup',backTask=''; // backTask: задание, к которому вернуть студента после входа
+let authMode='signup'; // куда вернуть после входа: backRoute (router.js), полный адрес
 const NAME_PH={student:L('Например, Аружан Сапарова'),company:L('Например, кофейня «Уют»')};
 function login(role,mode){
+  if(S.user)return accountDlg();
   if(mode)authMode=mode;
-  const co=role==='company',up=authMode==='signup',u=S.user;
+  const co=role==='company',up=authMode==='signup';
   const minor=L(' Мой контакт могут видеть компании, которым я сдаю решения. Если мне нет 18 лет, эти согласия подтверждает родитель или законный представитель.');
-  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${u?L('Аккаунт'):up?L('Регистрация'):L('Вход')}</h2>
-    ${u?L`<div class="sub" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span>Вы вошли: <b>${esc(u.name)}</b>${u.email?' · '+esc(u.email):''}</span><button type="button" class="btn sm ghost" id="logout">Выйти</button></div></div>`:L`
+  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${up?L('Регистрация'):L('Вход')}</h2>
+    ${L`
     ${up?L`<div class="seg" id="role" aria-label="Кто вы"><button type="button" class="${co?'':'on'}" aria-pressed="${!co}" data-r="student">Студент</button><button type="button" class="${co?'on':''}" aria-pressed="${co}" data-r="company">Организация</button></div>`:''}
     <form class="form" id="login-form" data-mode="${up?'signup':'signin'}" data-role="${co?'company':'student'}">
       ${up?`<label><span id="l-name">${co?L('Название организации'):L('Имя и фамилия')}</span><input id="l-n" required maxlength="120" autocomplete="${co?'organization':'name'}" placeholder="${NAME_PH[co?'company':'student']}"></label>`:''}
@@ -22,7 +23,30 @@ function login(role,mode){
     <p class="mut" style="margin:0">${up?L('Уже есть аккаунт?'):L('Ещё нет аккаунта?')} <button type="button" class="swap" data-swap="${up?'signin':'signup'}">${up?L('Войти'):L('Зарегистрироваться')}</button></p>`}`;
   $('dlg').dataset.cur='';
   if(!$('dlg').open)$('dlg').showModal();
-  (u?$('logout'):up?$('l-n'):$('l-email')).focus();
+  (up?$('l-n'):$('l-email')).focus();
+}
+// ---------- окна «Аккаунт» и «Меню» ----------
+// До 760px тема (#tt) и язык (#lng) переезжают в окно: те же узлы, на выходе возвращаются в шапку (COORDINATION п.2).
+const TT=$('tt'),LNG=$('lng'),phone=matchMedia('(max-width:760px)');
+const dock=()=>{const b=$('dlg-body').querySelector('[data-dock]');if(b&&phone.matches)b.append(TT,LNG)};
+const undock=()=>{if(TT.parentNode!==$('tools'))$('tools').append(TT,LNG)};
+const dlgRows=a=>`<nav class="dl-list">${a.map(([h,t,i,x])=>`<a class="dl-row" href="${h}" data-close${x||''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav>`;
+function openDlg(){$('dlg').dataset.cur='';if(!$('dlg').open)$('dlg').showModal();dock()}
+function accountDlg(){
+  const u=S.user,co=u.role==='company';
+  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${L('Аккаунт')}</h2>
+    <p style="overflow-wrap:anywhere"><b>${esc(u.name)}</b><br><span class="mut">${co?L('Организация'):L('Студент')}${u.email?' · '+esc(u.email):''}</span></p>
+    ${dlgRows(co?[['#cabinet/overview',L('Обзор'),'user-round'],['#cabinet/history',L('История'),'clock'],['#cabinet/reviews',L('Отзывы студентам'),'message-square-text'],['#cabinet/settings',L('Настройки'),'settings'],['#home',L('Тарифы'),'banknote',' data-scroll="prices"']]:[['#cabinet/overview',L('Кабинет'),'user-round'],['#cabinet/settings',L('Настройки'),'settings']])}
+    <div class="dock" data-dock></div>
+    <button type="button" class="btn ghost" id="logout">${ic('log-out')}${L('Выйти')}</button>`;
+  openDlg();
+}
+function menuDlg(){
+  $('dlg-body').innerHTML=`<h2 style="font-size:32px;padding-right:40px">${L('Меню')}</h2>
+    ${dlgRows([['#tasks',L('Задания'),'search'],['#templates',L('Шаблоны'),'layout-template'],['#home',L('Как это работает'),'circle-help',' data-scroll="how"'],['#home',L('Тарифы'),'banknote',' data-scroll="prices"'],['#home',L('Вопросы'),'info',' data-scroll="faq"']])}
+    <div class="dock" data-dock></div>
+    <button type="button" class="btn" data-reg>${L('Зарегистрироваться')}</button>`;
+  openDlg();
 }
 // Экран «Проверьте почту»: аккаунт заработает после перехода по ссылке из письма.
 // ?lang: письмо придёт на этом языке, и страница по ссылке из него откроется на нём же.
@@ -33,7 +57,7 @@ function checkMail(email,role,sent){
     <p>${sent?L('Мы отправили письмо на'):L('Почта ещё не подтверждена:')} <b style="overflow-wrap:anywhere">${esc(email)}</b>. Откройте ссылку из письма, и аккаунт заработает.</p>
     <p class="mut">Письма нет? Загляните в «Спам» и проверьте, нет ли ошибки в адресе.</p>
     <p class="err" id="m-err" role="alert" hidden></p><p class="mut" id="m-ok" role="status" hidden></p>
-    <div class="row"><button type="button" class="btn" id="m-again" data-email="${esc(email)}">Отправить ещё раз</button><button type="button" class="btn ghost" data-login="${role==='company'?'company':'student'}" data-back="${esc(backTask)}">Изменить почту</button></div>`;
+    <div class="row"><button type="button" class="btn" id="m-again" data-email="${esc(email)}">Отправить ещё раз</button><button type="button" class="btn ghost" data-login="${role==='company'?'company':'student'}" data-back="${esc(backRoute)}">Изменить почту</button></div>`;
   $('dlg').dataset.cur='';
   if(!$('dlg').open)$('dlg').showModal();
   $('m-again').focus();
@@ -51,10 +75,10 @@ async function mailAgain(b){
 function mailConfirmed(){
   const co=S.user.role==='company';let back='';
   try{back=localStorage.getItem('mansap-back')||'';localStorage.removeItem('mansap-back')}catch(e){}
-  if(co)notify('new_org',S.user.id);
-  goTo(co?'create':'tasks');render();
+  if(co)notify('new_org',S.user.id);else fav.merge(S.user.id);
+  // письма старой версии хранили id задания, новой полный адрес
+  goTo((okBack(backOf(back),S.user.role)||(co?'#create':'#tasks')).slice(1));render();
   toast(L('Почта подтверждена. ')+(co?L('Создайте первое задание'):L('Выберите задание в ленте')));
-  if(back&&!co)openTask(back);
 }
 async function doAuth(f){
   const err=$('l-err'),go=$('l-go'),show=m=>{err.textContent=m;err.hidden=false};
@@ -74,7 +98,7 @@ async function doAuth(f){
       // Включено подтверждение почты: входа ещё нет. Для занятой почты Supabase отдаёт пустой список identities.
       if(!data.session){
         if(data.user?.identities&&!data.user.identities.length)throw new Error('exists');
-        try{localStorage.setItem('mansap-back',co?'':backTask)}catch(e){}
+        try{localStorage.setItem('mansap-back',okBack(backRoute,role))}catch(e){}
         return checkMail(email,role,true);
       }
     }else{
@@ -85,14 +109,14 @@ async function doAuth(f){
     if(!user)throw new Error('error');
     S.user=user;S.subs=[];S.students={};wipe();loaded=false;save();
     if(up&&user.role==='company')notify('new_org',user.id);
-    const co=S.user.role==='company',back=co?'':backTask;
+    if(user.role==='student')fav.merge(user.id); // избранное гостя вливается в список студента
+    const co=S.user.role==='company',back=okBack(backRoute,user.role),task=route(back||'#home').view==='task';
     $('dlg').close();
-    location.hash=up?(co?'create':'tasks'):(co?'cabinet':'tasks');
+    // возврат на то место, откуда человек пришёл; иначе стартовый экран роли (UX_FLOW §5)
+    location.hash=(back||(co?(up?'#create':'#cabinet/overview'):'#tasks')).slice(1);
     render();
-    toast(up?(co?(S.user.approved?L('Готово! Создайте первое задание'):L('Размещение заданий для вашей организации приостановлено')):back?L('Готово! Теперь можно сдать решение'):L('Готово! Выберите задание в ленте')):L('С возвращением, ')+esc(S.user.name));
+    toast(up?(co?(S.user.approved?L('Готово! Создайте первое задание'):L('Размещение заданий для вашей организации приостановлено')):task?L('Готово! Теперь можно сдать решение'):L('Готово! Выберите задание в ленте')):L('С возвращением, ')+esc(S.user.name));
     await sync(true);
-    // Сначала свежие данные: вдруг решение по этому заданию уже сдано.
-    if(back&&S.user?.role==='student'&&location.hash==='#tasks'&&!$('dlg').open)openTask(back);
-    backTask='';
+    backRoute='';
   }catch(e){show(errText(e));busy(go,false)}
 }

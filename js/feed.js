@@ -44,7 +44,7 @@ const fit=t=>{if(!prefs||t.ex)return 0;const d=daysTo(t.dl);return (prefs.goal==
 const suits=t=>ints().includes(tplOf(t).dir)&&fit(t)>=4;
 // Опрос один раз: когда студент вошёл и ещё не отвечал. Другому открытому окну не мешаем.
 function maybeSurvey(){
-  if(surveyed||!loaded||S.user?.role!=='student'||S.user.interests!==null||backTask||$('dlg').open||!['#tasks','#portfolio'].includes(location.hash))return;
+  if(surveyed||!loaded||S.user?.role!=='student'||S.user.interests!==null||backRoute||$('dlg').open||!(here.view==='tasks'||here.view==='cabinet'&&here.tab==='overview'))return;
   surveyed=true;prefs&&askChat?askChat(true):askInterests(true);
 }
 function renderFeed(){

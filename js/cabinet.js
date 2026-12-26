@@ -1,19 +1,182 @@
+// ---------- кабинет: вкладки (D3) и страница оценки #review/<id> ----------
+// Вкладки это маршруты #cabinet/<вкладка>. Содержимое собрано из прежних блоков: награда, контакт, команды, решения, портфолио, карта профессии.
+let cabF='all'; // фильтр вкладки «Мои задания» у студента: all, wait, rated, end
+const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const ph=(t,p)=>`<h2 class="ph">${t}</h2>${p?`<p class="mut">${p}</p>`:''}`;
+const notice=(tone,icon,title,text,btn)=>`<div class="notice ${tone}" role="status">${ic(icon)}<div><b>${title}</b>${text?`<p>${text}</p>`:''}</div>${btn||''}</div>`;
+const mineSubs=()=>S.subs.filter(s=>s.stId===S.user.id).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(x=>x.t);
+const kindOf=({s,t})=>t.out?'end':s.ev?'rated':'wait';
+// Карточка студента и список студентов живут в одном блоке #pf-grid: в кабинете и в публичном портфолио он переезжает на своё место.
+const hostPf=el=>{const g=$('pf-grid');if(g.parentNode!==el)el.appendChild(g)};
+const taskLine=(t,ss)=>(t.out==='none'?L('Завершено без победителя'):t.shut&&ss.some(x=>x.ev?.win)?L('Завершено, победитель выбран'):t.shut?L('Приём закрыт'):t.closed?L('Срок прошёл ')+fdate(t.dl):L('Срок до ')+fdate(t.dl))+' · '+rwText(t);
+
 function renderCabinet(){
-  const u=S.user;
-  const tm=team?.cabinet()||'',mine=S.tasks.filter(t=>t.coId===u.id&&!t.proj).slice().reverse().sort((a,b)=>late(b)-late(a));
-  if(!mine.length&&!tm){$('cab').innerHTML=loaded?empty('layout-template',L('Заданий пока нет'),L('Возьмите шаблон и поменяйте пару строк о бизнесе или создайте задание с чистого листа.'),'<a class="btn biz" href="#create">'+ic('layout-template')+L('Создать задание</a>')):waiting();return}
-  $('cab').innerHTML=contactPanel()+tm+mine.map(t=>{
-    const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved';
-    return `<div class="panel cabt tone-${DIR[T.dir].c}">
-      <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${t.out==='none'?L('Завершено без победителя'):t.shut&&ss.some(x=>x.ev?.win)?L('Завершено, победитель выбран'):t.shut?L('Приём закрыт'):t.closed?L('Срок прошёл ')+fdate(t.dl):L('Срок до ')+fdate(t.dl)} · ${rwText(t)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?L('На проверке'):L('Отклонено')}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,L('решение'),L('решения'),L('решений'))}</span></span></div>
-      ${outcomeNote(t)}${t.rev==='rejected'?L`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
-      ${t.mat?.length?L`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
-      ${taskActs(t,ss.length)}
-      ${ss.length?ss.map(s=>subBlock(s,T,t)).join(''):t.rev==='pending'?empty('clock',L('Проверяем задание'),L('Студенты его пока не видят. Когда проверим, пришлём письмо.')):t.rev==='rejected'?'':t.closed?empty('inbox',L('Решений нет'),L('Приём завершён. Задание можно повторить с новым сроком.')):empty('clock',L('Решений пока нет'),L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+L('Разместить ещё задание</a>'))}
-    </div>`;
+  const u=S.user,co=u.role==='company',tab=route().tab,n=need();
+  $('cab-sub').textContent=co?L('Ваши задания, присланные решения и отзывы студентам.'):L('Ваши решения, награда, портфолио и отзывы компаний.');
+  $('cab-tabs').innerHTML=TABS[u.role].map(k=>{
+    const on=k===tab,c=co?(k==='inbox'?n.inbox:k==='tasks'?n.late:0):(k==='tasks'?n.tasks:0),nm=TAB_NAME[u.role][k];
+    return `<a role="tab" id="tab-${k}" href="#cabinet/${k}" aria-selected="${on}"${on?' aria-current="page"':''}${needL(nm,c)}>${nm}${bdg(c)}</a>`;
   }).join('');
+  const pf=co?tab==='students':tab==='portfolio';
+  $('cab').hidden=pf;$('cab-pf').hidden=!pf;
+  if(pf){hostPf($('cab-pf'));$('cab').dataset.tab='';renderPortfolio();return}
+  $('cab').setAttribute('aria-labelledby','tab-'+tab);
+  // начатая оценка командной роли в этой вкладке не должна пропасть
+  if($('cab').dataset.tab===tab&&dirtyIn($('cab')))return;
+  $('cab').innerHTML=(co?CO:ST)[tab]();$('cab').dataset.tab=tab;
   fillContacts();
 }
+
+// ---------- студент ----------
+const ST={
+  // Награда и контакт, команды, просрочки, числа, «Для вас». Письма winner, reward и team ведут сюда.
+  overview(){
+    if(!loaded)return waiting();
+    const all=mineSubs(),my=ints();
+    let h=all.filter(x=>x.s.ev?.win&&x.s.ev.rwd!=='received').map(({s,t})=>L`<section class="panel won tone-biz"><h2 class="ph">${t.proj?L('Вашу работу приняли'):L('Вы победили в задании')}: «${tplOf(t).title}»</h2>${awardBox(s,t)}</section>`).join('');
+    h+=contactPanel()+(team?.mine()||'');
+    h+=all.filter(x=>!x.s.ev?.win&&late(x.t)).map(({s,t})=>{const c=claims[s.id],open=c&&!c.resolved_at;
+      return notice('biz','triangle-alert',tplOf(t).title,subState(s,t),open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag'))}).join('');
+    if(!all.length)h+=empty('folder-open',L('Решений пока нет'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится в портфолио.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>');
+    else h+=`<div class="stats">${stat(L('Сдано решений'),all.length)}${stat(L('Ждут оценки'),all.filter(x=>kindOf(x)==='wait').length)}${stat(L('Оценено'),all.filter(x=>x.s.ev).length)}${stat(L('Побед'),all.filter(x=>x.s.ev?.win).length)}</div>`;
+    const done=new Set(all.map(x=>x.t.id)),open=S.tasks.filter(t=>live(t)&&!done.has(t.id)).reverse(),fitted=open.filter(t=>my.includes(tplOf(t).dir)).sort((a,b)=>fit(b)-fit(a)),rec=(fitted.length?fitted:open).slice(0,3);
+    if(rec.length)h+=`<section><div class="head"><h2 class="ph">${fitted.length?L('Для вас'):L('Свежие задания')}</h2><a class="btn ghost" href="#tasks">${L('Все задания')}${ic('arrow-right')}</a></div><div class="tasks">${rec.map(taskCard).join('')}</div></section>`;
+    return h;
+  },
+  // Все решения с фильтром. Награда и контакт победителя на обзоре.
+  tasks(){
+    if(!loaded)return waiting();
+    const all=mineSubs(),F=[['all',L('Все')],['wait',L('Ждут оценки')],['rated',L('Оценены')],['end',L('Завершены')]],cnt=k=>k==='all'?all.length:all.filter(x=>kindOf(x)===k).length;
+    const list=all.filter(x=>cabF==='all'||kindOf(x)===cabF),roles=teams?.people.filter(m=>m.st===S.user.id).length||0;
+    return `<div class="filters" id="cab-f" role="group" aria-label="${L('Фильтр решений')}">${F.map(([k,l])=>`<button type="button" data-cf="${k}" class="${k===cabF?'on':''}" aria-pressed="${k===cabF}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>`
+      +(roles?`<p class="note tone-stu">${L('Вы участвуете в командных проектах: ')}${roles}. <a href="#cabinet/overview">${L('Открыть команды')}</a></p>`:'')
+      +(list.length?`<div class="panel mysubs"><ul>${list.map(({s,t})=>{
+        const c=claims[s.id],open=c&&!c.resolved_at;
+        return L`<li><div><b>${tplOf(t).title}</b><span class="mut">${esc(t.co)} · сдано ${fdate(s.at)}</span>${s.ev?.win?`<p>${winPill(s.id)}</p>`:`<p${late(t)?' class="warn"':''}>${subState(s,t)}</p>`}${open?L('<p class="mut" style="font-size:15px">Обращение отправлено. Мы разберёмся и напишем вам на почту.</p>'):c?L('<p class="mut" style="font-size:15px">Обращение рассмотрено.</p>'):''}</div><div class="row"><a class="btn sm ghost" href="#task/${esc(t.id)}">${L('Открыть задание')}</a>${s.ev?.win||open||t.by===null?'':actBtn('used',s.id,L('Мою работу используют'),'flag')}</div></li>`}).join('')}</ul></div>`
+        :all.length?empty('search',L('В этой группе пусто'),L('Выберите другую группу решений.'))
+        :empty('folder-open',L('Решений пока нет'),L('Сдайте решение по заданию. Когда компания его оценит, работа появится в портфолио.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>'));
+  },
+  // Список в браузере (D4, вариант А): кнопка «Сохранить» на странице задания.
+  saved(){
+    if(!loaded)return waiting();
+    const all=S.tasks.concat(EXAMPLES);fav.prune(all.map(t=>t.id));
+    const list=fav.list().map(id=>all.find(t=>t.id===id)).filter(Boolean);
+    return (list.length?`<div class="tasks">${list.map(t=>`<div class="saved">${taskCard(t)}<button type="button" class="btn ghost sm" data-fav="${esc(t.id)}" aria-pressed="true">${ic('bookmark','s16')}${L('Убрать из сохранённых')}</button></div>`).join('')}</div>`
+      :empty('bookmark',L('Вы ещё ничего не сохраняли'),L('Нажмите «Сохранить» на странице задания.'),'<a class="btn" href="#tasks">'+ic('search')+L('Найти задание')+'</a>'))
+      +`<p class="mut" style="font-size:15px;margin-top:16px">${L('Список хранится в этом браузере: на другом устройстве его не будет.')}</p>`;
+  },
+  // Отзывы компаний из оценок
+  reviews(){
+    if(!loaded)return waiting();
+    const a=mineSubs().filter(x=>x.s.ev);
+    return a.length?`<div class="works">${a.map(({s,t})=>L`<article class="work"><div class="row" style="justify-content:space-between"><b>${tplOf(t).title}</b>${scoreHtml(score(s.ev))}</div><span class="mut">${esc(t.co)} · ${fdate(s.at)}</span><div>${stars(score(s.ev))}</div><p class="quote">«${esc(s.ev.txt)}»</p></article>`).join('')}</div>`
+      :empty('message-square-text',L('Отзывов пока нет'),L('Они появятся после первой оценки компании.'));
+  },
+  // Направления с оценкой от 4 и карта профессии
+  skills(){
+    if(!loaded)return waiting();
+    const best={};mineSubs().forEach(({s,t})=>{if(!s.ev)return;const d=tplOf(t).dir,r=score(s.ev);if(r>=4&&!(best[d]>=r))best[d]=r});
+    const d=Object.keys(best);
+    return `<section class="panel"><h3>${L('Доказанные направления')}</h3>${d.length?`<div class="row" style="margin-top:12px">${d.map(k=>`<span class="pill tone-${DIR[k].c}">${ic(DIR[k].i,'s16')}${INTL[k]||L(k)} · ${best[k]}</span>`).join('')}</div>`:''}<p class="mut" style="font-size:15px;margin-top:12px">${d.length?L('Направление засчитано, когда компания оценила работу на 4 или выше.'):L('Пока таких нет: направление засчитывается, когда компания оценила работу на 4 или выше.')}</p></section>`+(career?.html()||'');
+  },
+  settings(){
+    if(!loaded)return waiting();
+    const my=ints();
+    return contactPanel()+profileBox()
+      +`<div class="panel share"><div><b>${L('Интересы')}</b><p class="mut" style="font-size:15px">${my.length?my.map(d=>esc(L(d))).join(', '):L('Не выбраны')}</p></div><button type="button" class="btn sm ghost" data-act="interests">${my.length?L('Изменить'):L('Выбрать')}</button></div>`
+      +(prefs&&askChat?`<div class="panel share"><div><b>${L('Помощник')}</b><p class="mut" style="font-size:15px">${L('Расскажет о направлениях и подберёт задания под вас.')}</p></div><button type="button" class="btn sm ghost" data-act="chat">${ic('sparkles','s16')}${L('Спросить помощника')}</button></div>`:'');
+  }
+};
+// Имя, почта и учёба только для чтения: база не даёт их менять (D6).
+const profileBox=()=>{
+  const u=S.user,co=u.role==='company';
+  return `<section class="panel"><h3>${L('Профиль')}</h3><dl class="kv"><div><dt>${co?L('Название организации'):L('Имя и фамилия')}</dt><dd>${esc(u.name)}</dd></div>${u.email?`<div><dt>${L('Почта')}</dt><dd>${esc(u.email)}</dd></div>`:''}${!co&&u.study?`<div><dt>${L('Где учитесь')}</dt><dd>${esc(u.study)}</dd></div>`:''}</dl><p class="mut" style="font-size:15px">${L('Чтобы изменить, напишите в Telegram')} <a href="https://t.me/magnus1910" target="_blank" rel="noopener">@magnus1910<span class="sr">${L(' (откроется в новой вкладке)')}</span></a></p></section>`;
+};
+
+// ---------- компания ----------
+// Карточка задания: шапка, итог, действия, ссылка на оценку.
+function taskPanel(t,extra=''){
+  const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved',un=ss.filter(s=>!s.ev).length;
+  return `<div class="panel cabt tone-${DIR[T.dir].c}">
+    <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h3 style="margin-top:10px">${T.title}</h3><span class="mut">${taskLine(t,ss)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?L('На проверке'):L('Отклонено')}</span>`}<span class="big"${ok?'':' hidden'}>${ss.length}<span class="mut" style="font-size:16px;font-weight:500;letter-spacing:0"> ${plural(ss.length,L('решение'),L('решения'),L('решений'))}</span></span></div>
+    ${outcomeNote(t)}${t.rev==='rejected'?L`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
+    ${t.mat?.length?L`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
+    ${taskActs(t,ss.length)}${extra}
+    ${ss.length?`<div class="row"><a class="btn sm${un?'':' ghost'}" href="#review/${esc(t.id)}">${ic('list-checks','s16')}${un?L`Оценить решения: ${un}`:L('Открыть решения')}</a></div>`:t.rev==='pending'?empty('clock',L('Проверяем задание'),L('Студенты его пока не видят. Когда проверим, пришлём письмо.')):t.rev==='rejected'?'':t.closed?empty('inbox',L('Решений нет'),L('Приём завершён. Задание можно повторить с новым сроком.')):empty('clock',L('Решений пока нет'),L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.','<a class="btn sm ghost" href="#create">'+ic('plus','s16')+L('Разместить ещё задание</a>'))}
+  </div>`;
+}
+const coMine=()=>S.tasks.filter(t=>t.coId===S.user.id&&!t.proj).slice().reverse().sort((a,b)=>late(b)-late(a));
+const coDone=t=>t.rev==='approved'&&(!!t.out||t.closed&&!subsOf(t.id).length);
+const coSubs=()=>S.subs.map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(x=>x.t&&x.t.coId===S.user.id).reverse();
+const noTasks=()=>empty('layout-template',L('Заданий пока нет'),L('Возьмите шаблон и поменяйте пару строк о бизнесе или создайте задание с чистого листа.'),'<a class="btn biz" href="#create">'+ic('layout-template')+L('Создать задание</a>'));
+const CO={
+  // «Требует действия»: письмо submitted ведёт сюда, кнопки идут на #review/<id>
+  overview(){
+    if(!loaded)return waiting();
+    const mine=coMine(),ok=mine.filter(t=>t.rev==='approved'),un=t=>subsOf(t.id).filter(s=>!s.ev).length,tm=team?.cabinet()||'';
+    if(!mine.length&&!tm)return contactPanel()+noTasks();
+    const todo=[
+      ...ok.filter(late).map(t=>notice('biz','triangle-alert',L`Подведите итог: срок был до ${fdate(t.by)}`,tplOf(t).title,`<a class="btn sm" href="#review/${esc(t.id)}">${L('Подвести итог')}</a>`)),
+      ...ok.filter(t=>!t.out&&!late(t)&&un(t)).map(t=>notice('stu','list-checks',L`Ждут оценки: ${un(t)}`,tplOf(t).title,`<a class="btn sm" href="#review/${esc(t.id)}">${L('Оценить')}</a>`)),
+      ...mine.filter(t=>t.rev==='rejected').map(t=>notice('err','x',L('Отклонено')+': '+tplOf(t).title,esc(t.note),actBtn('edit',t.id,L('Изменить'),'pencil-line'))),
+      ...mine.filter(t=>t.rev==='pending').map(t=>notice('biz','clock',L('На проверке')+': '+tplOf(t).title,L('Студенты его пока не видят. Когда проверим, пришлём письмо.'))),
+      ...ok.filter(t=>!t.out&&!t.closed&&!subsOf(t.id).length).slice(0,3).map(t=>notice('','clock',L('Решений пока нет')+': '+tplOf(t).title,L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.'))
+    ];
+    const n=ok.reduce((a,t)=>a+subsOf(t.id).length,0);
+    return `<section><h2 class="ph">${L('Требует действия')}</h2><div class="cab">${todo.join('')||notice('stu','check',L('Сейчас ничего не ждёт вашего действия'),'')}<div><a class="btn biz" href="#create">${ic('plus')}${L('Разместить задание')}</a></div></div></section>`
+      +`<div class="stats">${stat(L('Активных заданий'),ok.filter(t=>!t.out&&!t.shut&&!t.closed).length)}${stat(L('Решений всего'),n)}${stat(L('Ждут оценки'),ok.filter(t=>!t.out).reduce((a,t)=>a+un(t),0))}${stat(L('Завершено'),ok.filter(t=>t.out).length)}</div>`
+      +contactPanel();
+  },
+  // Активные и на проверке, командные проекты
+  tasks(){
+    if(!loaded)return waiting();
+    const tm=team?.cabinet()||'',a=coMine().filter(t=>!coDone(t));
+    return tm||a.length?tm+a.map(t=>taskPanel(t)).join(''):noTasks();
+  },
+  // Полученные решения всех заданий: неоценённые сверху
+  inbox(){
+    if(!loaded)return waiting();
+    const a=coSubs().sort((x,y)=>(!!x.s.ev-!!y.s.ev)||0);
+    return a.length?`<div class="table">${a.map(({s,t})=>{const T=tplOf(t);
+      return L`<div class="trow"><div class="who"><span class="ava" aria-hidden="true">${esc(ini(s.st))}</span><div><b>${esc(s.st)}</b><br><span class="mut">${T.title}</span></div></div><div class="mut">Сдано ${fdate(s.at)}</div><div>${s.ev?scoreHtml(score(s.ev)):L('<span class="pill tone-biz">Не оценено</span>')}</div><div class="act"><a class="btn sm${s.ev?' ghost':''}" href="#review/${esc(t.id)}">${s.ev?L('Открыть'):L('Оценить')}</a></div></div>`}).join('')}</div>`
+      :empty('inbox',L('Решений пока нет'),L('Когда студенты сдадут решения, они появятся здесь. Неоценённые будут сверху.'),'<a class="btn sm ghost" href="#cabinet/tasks">'+L('К заданиям')+'</a>');
+  },
+  // Отзывы, которые написала компания
+  reviews(){
+    if(!loaded)return waiting();
+    const a=coSubs().filter(x=>x.s.ev);
+    return a.length?`<div class="works">${a.map(({s,t})=>L`<article class="work"><div class="row" style="justify-content:space-between"><b>${esc(s.st)}</b>${scoreHtml(score(s.ev))}</div><span class="mut">${tplOf(t).title} · ${fdate(s.at)}</span><div>${stars(score(s.ev))}</div><p class="quote">«${esc(s.ev.txt)}»</p><div class="row"><button class="btn sm ghost" data-pf="${esc(s.stId)}">Портфолио студента</button></div></article>`).join('')}</div>`
+      :empty('message-square-text',L('Отзывов пока нет'),L('Здесь появятся отзывы, которые вы напишете студентам.'));
+  },
+  // Завершённые: победитель, «Повторить»
+  history(){
+    if(!loaded)return waiting();
+    const a=coMine().filter(coDone);
+    return a.length?a.map(t=>{const w=subsOf(t.id).find(s=>s.ev?.win);return taskPanel(t,w?`<p>${L`Победитель: ${esc(w.st)}`}</p>`:'')}).join('')
+      :empty('clock',L('Завершённых заданий пока нет'),L('Когда вы выберете победителя или завершите задание, оно окажется здесь.'));
+  },
+  settings(){
+    if(!loaded)return waiting();
+    return contactPanel()+profileBox();
+  }
+};
+
+// ---------- страница оценки #review/<id задания> ----------
+// Блок одного задания из прежнего кабинета: решения, чек-лист, живая оценка, отзыв, победитель. Чужое или удалённое: «Не найдено».
+function renderReview(){
+  const u=S.user,t=S.tasks.find(x=>x.id===route().id&&x.coId===u.id),head=$('rv-head'),list=$('rv-list');
+  if(!t){put(head,loaded?empty('search',L('Не найдено'),L('Такого задания среди ваших нет: оно удалено или ссылка неверна.'),'<a class="btn ghost sm" href="#cabinet/tasks">'+L('К заданиям')+'</a>'):waiting());patch(list,[]);return}
+  const T=tplOf(t),ss=subsOf(t.id),ok=t.rev==='approved',un=ss.filter(s=>!s.ev).length;
+  put(head,`<div class="panel cabt tone-${DIR[T.dir].c}">
+    <div class="row" style="justify-content:space-between"><div><span class="row" style="gap:10px"><span class="ico">${ic(DIR[T.dir].i)}</span>${dirPill(T.dir)}</span><h2 style="margin-top:10px">${T.title}</h2><span class="mut">${taskLine(t,ss)}</span></div>${ok?'':`<span class="pill ${t.rev==='pending'?'tone-biz':''}">${ic(t.rev==='pending'?'clock':'x','s16')}${t.rev==='pending'?L('На проверке'):L('Отклонено')}</span>`}</div>
+    ${ss.length?`<p class="mut">${L`Оценено ${ss.length-un} из ${ss.length}`}</p>`:''}
+    ${outcomeNote(t)}${t.rev==='rejected'?L`<div class="reject"><b>Почему отклонено</b><p>${esc(t.note)}</p><p class="mut" style="font-size:15px">Исправьте задание, и оно снова уйдёт на проверку.</p></div>`:''}
+    ${t.mat?.length?L`<div><b>Материалы</b>${matList(t.mat)}</div>`:''}
+    ${taskActs(t,ss.length)}</div>`);
+  patch(list,ss.length?ss.map(s=>[s.id,subBlock(s,T,t)]):[['empty',t.rev==='pending'?empty('clock',L('Проверяем задание'),L('Студенты его пока не видят. Когда проверим, пришлём письмо.')):t.rev==='rejected'?'':t.closed?empty('inbox',L('Решений нет'),L('Приём завершён. Задание можно повторить с новым сроком.')):empty('clock',L('Решений пока нет'),L('Задание уже в ленте. Решения студентов появятся здесь до ')+fdate(t.dl)+'.')]]);
+  fillContacts();
+}
+
 // Что осталось сделать компании, чтобы подвести итог.
 function outcomeNote(t){
   if(t.out==='none')return `<p class="quote" style="overflow-wrap:anywhere">${t.proj?L('Работа не подошла'):L('Никто не подошёл')}: ${esc(t.outNote)}</p>`;
@@ -152,8 +315,8 @@ function onAct(b){
   if(a==='ai-check')return aiCheck();
   if(a==='ai-use')return aiUse();
   if(a==='reload'){loadErr=false;render();return sync(true)}
-  if(a==='cancel'){resetForm();location.hash='cabinet';return}
-  if(a==='contact'){const back=$('dlg').open&&$('dlg').dataset.cur;return askContact(back?()=>openTask(back):undefined)}
+  if(a==='cancel'){resetForm();location.hash='cabinet/tasks';return}
+  if(a==='contact')return askContact();
   const s=S.subs.find(x=>x.id===id),t=S.tasks.find(x=>x.id===id);
   if(s)askSub(a,s);else if(t)askTask(a,t);
 }

@@ -20,8 +20,8 @@ function tplCard(t,btn){
 // Пункты своего чек-листа: каждый с новой строки.
 const critList=()=>$('c-crit').value.split('\n').map(x=>x.trim()).filter(Boolean);
 const critHtml=a=>a.map(c=>`<li>${ic('check','s16')}<span>${c}</span></li>`).join('');
-function ownCard(){
-  const sel=selTpl==='own';
+function ownCard(plain){
+  const sel=!plain&&selTpl==='own';
   return L`<button type="button" class="tplc tone-stu${sel?' sel':''}" data-tpl="own" aria-pressed="${sel}">
     <span class="top"><span><span class="ico">${ic('pencil-line')}</span><span class="pill tone-stu">Своё</span></span></span>
     <h3>С чистого листа</h3><p>Сами придумаете название, результат и чек-лист оценки.</p>
