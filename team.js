@@ -192,7 +192,7 @@ async function ai(){
   busy(go,true,L('Делим на роли…'));out.innerHTML='';draft=null;
   try{
     const {data:{session}}=await sb.auth.getSession();
-    const r=await(await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'ai_team',jwt:session?.access_token,project:{title:$('t-title').value.trim(),about,days:+$('t-days').value,dirs:[...st().dbDirs,'Другое']}})})).json();
+    const r=await(await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({action:'ai_team',lang:L.lang,jwt:session?.access_token,project:{title:$('t-title').value.trim(),about,days:+$('t-days').value,dirs:[...st().dbDirs,'Другое']}})})).json();
     if(me()?.id!==u||!$('t-ai-out'))return;
     if(!r.ok)throw new Error(r.error);
     draft=r.ai.roles.slice(0,MAX);

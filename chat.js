@@ -117,7 +117,7 @@ async function chAi(t){
   let r;
   try{
     const {data:{session}}=await sb.auth.getSession();
-    r=await(await fetch(MAIL_URL,{method:'POST',signal:AbortSignal.timeout?.(25000),body:JSON.stringify({action:'ai_chat',jwt:session?.access_token,chat:{step:me.step,text:t,dirs:st().dbDirs,state:{dirs:[...me.dirs],...me.ans},history:me.log.slice(-7,-1)}})})).json();
+    r=await(await fetch(MAIL_URL,{method:'POST',signal:AbortSignal.timeout?.(25000),body:JSON.stringify({action:'ai_chat',lang:L.lang,jwt:session?.access_token,chat:{step:me.step,text:t,dirs:st().dbDirs,state:{dirs:[...me.dirs],...me.ans},history:me.log.slice(-7,-1)}})})).json();
   }catch(e){r={ok:false}}
   if(!chLive(me))return;
   dots.remove();chBusy(false);
