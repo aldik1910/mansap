@@ -1897,6 +1897,12 @@ team=window.mansapTeam?.({$,ic,esc,ask,q,sb,ints,plural,tplOf,rwText,fdate,today
   const cnt=M&&io?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.count,t0=performance.now();
     const f=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f);setTimeout(()=>el.textContent=to,900)}),{threshold:.6}):null;
   if(cnt)document.querySelectorAll('[data-count]').forEach(el=>cnt.observe(el));
+  // Цифры в блоке «Две проблемы» (41%, 36%, 1,56 млн, 94%): набегают от нуля, когда блок виден.
+  const cn2=M&&IO?new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;
+    if(!e.isIntersecting){if(el._t0){el.textContent=el._full;el._t0=0}return}
+    if(el._t0)return;el._t0=performance.now();const fr=(el._m[1].split(/[.,]/)[1]||'').length,to=parseFloat(el._m[1].replace(',','.'));
+    const f=t=>{if(!el._t0)return;const k=Math.min(1,(t-el._t0)/1100),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(fr).replace('.',',')+el._m[2];if(k<1)requestAnimationFrame(f);else el._t0=0};requestAnimationFrame(f)}),{threshold:.9}):null;
+  if(cn2)document.querySelectorAll('.sides .big').forEach(el=>{const m=el.textContent.trim().match(/^([\d.,]+)(.*)$/);if(!m)return;el._m=m;el._full=el.textContent;el.setAttribute('aria-label',el._full);cn2.observe(el)});
   // Шапка: компактнее и с тенью при прокрутке вниз.
   const nav=document.getElementById('nav');let tk=false;
   const onScroll=()=>{nav.classList.toggle('compact',scrollY>24);if(tk||!M)return;tk=true;requestAnimationFrame(()=>{tk=false;tracks()})};
