@@ -8,7 +8,6 @@ const mineSubs=()=>S.subs.filter(s=>s.stId===S.user.id).slice().reverse().map(s=
 const kindOf=({s,t})=>t.out?'end':s.ev?'rated':'wait';
 // Карточка студента и список студентов живут в одном блоке #pf-grid: в кабинете и в публичном портфолио он переезжает на своё место.
 const hostPf=el=>{const g=$('pf-grid');if(g.parentNode!==el)el.appendChild(g)};
-const taskLine=(t,ss)=>(t.out==='none'?L('Завершено без победителя'):t.shut&&ss.some(x=>x.ev?.win)?L('Завершено, победитель выбран'):t.shut?L('Приём закрыт'):t.closed?L('Срок прошёл ')+fdate(t.dl):L('Срок до ')+fdate(t.dl))+' · '+rwText(t);
 
 function renderCabinet(){
   const u=S.user,co=u.role==='company',tab=route().tab,n=need();
@@ -394,10 +393,6 @@ function outcomeNote(t){
   return t.closed?L`<p class="note tone-biz">Выберите победителя или отметьте «Никто не подошёл» до ${fdate(t.by)}. Студенты ждут ответа.</p>`:'';
 }
 const actBtn=(a,id,l,i,c)=>`<button type="button" class="btn sm ${c||'ghost'}" data-act="${a}" data-id="${esc(id)}">${i?ic(i,'s16'):''}${l}</button>`;
-function taskActs(t,n){
-  const a=taskParts(t,n);
-  return `<div class="row">${a.map(x=>x[1]).join('')}</div>${n&&!t.shut?L('<p class="mut" style="font-size:15px">Уже есть решения, поэтому условия, чек-лист и награду менять нельзя.</p>'):''}`;
-}
 // ---------- контакты и награда ----------
 const contactLink=c=>c[0]==='@'?`<a href="https://t.me/${esc(c.slice(1))}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>`:`<a href="tel:${esc(c)}">${esc(c)}</a>`;
 function contactPanel(){

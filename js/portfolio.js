@@ -27,12 +27,6 @@ function subState(s,t){
   if(late(t))return L('Компания не подвела итог вовремя. Пока она не ответит, новые задания ей недоступны');
   return t.by?L('Компания подводит итог до ')+fdate(t.by):s.ev?L('Оценено'):L('Ждёт оценки');
 }
-// Решения без победы одним списком (строки вкладки «Мои задания»).
-function mySubs(){
-  const a=S.subs.filter(s=>s.stId===S.user.id&&!s.ev?.win).slice().reverse().map(s=>({s,t:S.tasks.find(x=>x.id===s.task)})).filter(x=>x.t);
-  if(!loaded||!a.length)return '';
-  return `<div class="table sc-table">${a.map(stRow).join('')}</div>`;
-}
 const pubUrl=id=>location.origin+location.pathname+'#p/'+id;
 const pfSkel=()=>`<div class="load" aria-busy="true" role="status"><span class="sr">${L('Загружаем портфолио…')}</span><div class="card pp-head" aria-hidden="true"><span class="sk t"></span><span class="sk"></span></div><div class="card" aria-hidden="true"><span class="sk t"></span><span class="sk b"></span></div></div>`;
 const pfMissing=()=>empty('search',L('Портфолио не найдено. Проверьте ссылку.'),'','<a class="btn sm ghost" href="#home">'+L('На главную')+'</a>');

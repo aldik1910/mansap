@@ -20,7 +20,9 @@
 /* ===== База ===== */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+/* Пока грузится Inter: системный шрифт, подогнанный под его размеры, чтобы текст не прыгал */
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("Roboto");ascent-override:90.49%;descent-override:22.56%;line-gap-override:0%;size-adjust:107.06%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,"Inter Fallback",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{margin:0;font-weight:600;color:var(--ink)}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.02em}

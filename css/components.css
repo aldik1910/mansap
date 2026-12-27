@@ -59,7 +59,6 @@ textarea.input{min-height:96px;resize:vertical}
 
 /* ===== Карточки ===== */
 .card{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--card-shadow)}
-.card.soft{background:var(--dcs);border-color:transparent}
 .card.link{transition:border-color .15s var(--ease)}.card.link:hover{border-color:var(--line-strong)}
 .card.link:has(a:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 .card.task{display:flex;flex-direction:column;gap:14px;padding:20px}
@@ -77,7 +76,6 @@ textarea.input{min-height:96px;resize:vertical}
 .pill[class*=tone-]{background:var(--dcs);color:var(--dct)}
 .pill.danger{background:var(--danger-soft);color:var(--danger-text)}
 .pill.sm{min-height:20px;padding:1px 6px;font-size:12px}
-.pill.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 
 /* ===== Вкладки и фильтры ===== */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
@@ -154,9 +152,7 @@ dialog{border:1px solid var(--line);border-radius:var(--r-xl);padding:0;backgrou
 dialog::backdrop{background:var(--backdrop)}
 dialog[open]{animation:pop .2s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
-.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 12px 0 24px}
 .dlg-body{padding:12px 24px 20px;display:grid;gap:14px;font-size:15px}
-.dlg-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--z-toast);display:none;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);padding:10px 12px 10px 16px;border-radius:var(--r-md);background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:var(--shadow)}
 .toast.on{display:flex;animation:pop .2s var(--ease)}
 .toast a,.toast button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;border-radius:var(--r-sm)}
