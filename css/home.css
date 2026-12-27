@@ -96,6 +96,7 @@
 .paths{display:grid;gap:32px;justify-items:start}
 .pswitch{display:flex;max-width:100%}
 .pswitch button{flex:none;white-space:nowrap}
+@media(max-width:380px){.seg.pswitch{width:auto}.seg.pswitch button{flex:1 1 auto;min-width:0;padding-inline:8px;white-space:normal;line-height:1.2}}
 .paths[data-show=biz] .path.tone-stu,.paths[data-show=stu] .path.tone-biz{display:none}
 .path{width:100%}
 .path>h3{display:flex;align-items:center;gap:12px;font-size:18px;margin-bottom:28px}

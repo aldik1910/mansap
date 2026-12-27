@@ -74,7 +74,7 @@ html[lang=kk] .links :is(a,button){padding-inline:10px}
 .rew{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--accent-business-text)}
 .filters{margin-bottom:24px;scrollbar-width:none}
 .filters button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:none;color:var(--mut);font-size:14px;font-weight:500;transition:color .15s var(--ease),border-color .15s var(--ease)}
-.filters button{position:relative}.filters button::before{content:"";position:absolute;inset:-4px 0}
+.filters button{position:relative}.filters button::before{content:"";position:absolute;inset:-5px 0}
 .filters button:hover{color:var(--ink);border-color:var(--ink)}
 .filters button.on{color:var(--ink);border-color:transparent}
 .filters:not(.has-glass) button.on{background:var(--accent-student-soft);border-color:var(--accent-student-text)}
@@ -122,7 +122,7 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;margin:0
 .cookie{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:35;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 20px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);box-shadow:var(--shadow);width:min(720px,calc(100% - 20px));font-size:14px}
 .cookie p{margin:0;color:var(--mut)}
 .cookie .btn{flex:none}
-@media(max-width:600px){.cookie{flex-direction:column;align-items:stretch}}
+@media(max-width:600px){.cookie{gap:12px;padding:10px 12px 10px 14px;font-size:13px;line-height:1.4}}
 .own{border:0;margin:0;padding:0;min-width:0;display:grid;gap:14px}
 .ticks ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .ticks li{display:flex;gap:8px;align-items:flex-start}.ticks .i{color:var(--accent-student-text);margin-top:2px}

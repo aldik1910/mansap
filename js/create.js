@@ -406,7 +406,7 @@ async function cwPublish(){
     if(!done)throw new Error('not allowed');
     if(done.review==='pending')notify('pending',done.id);
     draft.clear();cwBusy(false);toastOff();
-    resetForm();CW.on=true;CW.fin={id:done.id,title:esc(title),pending:done.review==='pending',edit:!!id};
+    resetForm();CW.on=true;CW.fin={id:done.id,title,pending:done.review==='pending',edit:!!id};
     renderCreate();$('c-head').tabIndex=-1;$('c-head').focus();scrollTo({top:0});
     await sync(true);
   }catch(err){

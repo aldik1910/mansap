@@ -159,12 +159,18 @@ function coCard(t,x=''){
 }
 function taskParts(t,n){
   const ok=t.rev==='approved',a=[];
+  // Роль команды: условия не меняются, можно только продлить срок и отклонить работу (так же решает база)
+  if(t.proj){
+    if(!t.shut&&ok&&!late(t))a.push(['extend',actBtn('extend',t.id,L('Продлить срок'),'calendar')]);
+    if(ok&&n&&t.by&&!t.out)a.push(['nowin',actBtn('nowin',t.id,L('Работа не подошла'),'flag')]);
+    return a;
+  }
   if(!t.shut){
     a.push([n?'mats':'edit',n?actBtn('mats',t.id,L('Дополнить материалы'),'plus'):actBtn('edit',t.id,L('Изменить'),'pencil-line')]);
     if(ok&&!late(t))a.push(['extend',actBtn('extend',t.id,L('Продлить срок'),'calendar')]);
     if(ok)a.push(['close',actBtn('close',t.id,L('Закрыть приём'),'x')]);
   }
-  if(ok&&n&&t.by&&!t.out)a.push(['nowin',actBtn('nowin',t.id,t.proj?L('Работа не подошла'):L('Никто не подошёл'),'flag')]);
+  if(ok&&n&&t.by&&!t.out)a.push(['nowin',actBtn('nowin',t.id,L('Никто не подошёл'),'flag')]);
   if(ok)a.push(['repeat',actBtn('repeat',t.id,L('Повторить'),'copy')]);
   if(!n)a.push(['del',actBtn('del',t.id,L('Удалить'))]);
   return a;
@@ -182,10 +188,12 @@ const CO={
   // «Требует действия»: письмо submitted ведёт сюда, кнопки идут на #review/<id>
   overview(){
     if(!loaded)return waiting();
-    const mine=coMine(),ok=mine.filter(t=>t.rev==='approved'),un=t=>subsOf(t.id).filter(s=>!s.ev).length,tm=team?.cabinet()||'';
+    // роли командных проектов тоже ждут оценки и итога: письма о них ведут сюда
+    const mine=S.tasks.filter(t=>t.coId===S.user.id).reverse().sort((a,b)=>late(b)-late(a)),ok=mine.filter(t=>t.rev==='approved'),un=t=>subsOf(t.id).filter(s=>!s.ev).length,tm=team?.cabinet()||'';
     if(!mine.length&&!tm)return noTasks()+contactPanel();
     const go=id=>`<a class="btn sm" href="#review/${esc(id)}">`;
     const todo=[
+      ...(team?.todo()||[]).map(p=>notice('biz','users',L('Набор в команду закончился'),esc(p.title),'<a class="btn sm" href="#cabinet/tasks">'+L('Открыть проект')+'</a>')),
       ...ok.filter(late).map(t=>notice('biz','triangle-alert',L`Подведите итог: срок был до ${fdate(t.by)}`,tplOf(t).title,`${go(t.id)}${L('Подвести итог')}</a>`)),
       ...ok.filter(t=>!t.out&&!late(t)&&un(t)).map(t=>notice('stu','list-checks',L`Ждут оценки: ${un(t)}`,tplOf(t).title,`${go(t.id)}${L('Оценить')}</a>`)),
       ...ok.flatMap(t=>subsOf(t.id).filter(s=>s.ev?.win&&s.ev.rwd==='waiting').map(s=>notice('biz','banknote',L`Награда к выдаче: ${esc(s.st)}`,tplOf(t).title,actBtn('given',s.id,L('Отметить: награда выдана'),'check','biz')))),
@@ -194,7 +202,7 @@ const CO={
     ];
     const n=ok.reduce((a,t)=>a+subsOf(t.id).length,0);
     return `<section class="cb-sec" aria-labelledby="cb-h1"><h2 class="ph" id="cb-h1">${L('Требует действия')}</h2><div class="cb-todo">${todo.join('')||nb('stu','check',`<b>${L('Сейчас ничего не ждёт вашего действия')}</b>`)}</div><div><a class="btn biz" href="#create">${ic('plus')}${L('Разместить задание')}</a></div></section>`
-      +`<div class="stats">${stat(L('Активных заданий'),ok.filter(t=>!t.out&&!t.shut&&!t.closed).length)}${stat(L('Решений получено'),n)}${stat(L('Не оценено'),ok.filter(t=>!t.out).reduce((a,t)=>a+un(t),0))}</div>`
+      +`<div class="stats">${stat(L('Активных заданий'),new Set(ok.filter(t=>!t.out&&!t.shut&&!t.closed).map(t=>t.proj||t.id)).size)}${stat(L('Решений получено'),n)}${stat(L('Не оценено'),ok.filter(t=>!t.out).reduce((a,t)=>a+un(t),0))}</div>`
       +contactPanel();
   },
   // Активные и на проверке, командные проекты

@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8faf9">
 <script>(function(){var l,q;try{var u=new URL(location.href);q=u.searchParams.get("lang");if(q==="kk"||q==="ru"){localStorage.setItem("mansap-lang",q);u.searchParams.delete("lang");history.replaceState(null,"",u.pathname+u.search+u.hash)}l=localStorage.getItem("mansap-lang")}catch(e){}if(!l)l=q==="kk"||/^kk\b/i.test(navigator.language||"")?"kk":"ru";if(l==="kk"){var h=document.documentElement;h.lang="kk";h.classList.add("tr-wait");setTimeout(function(){h.classList.remove("tr-wait")},4000)}})()</script>
-<link rel="stylesheet" href="css/tokens.css?v=8">
-<link rel="stylesheet" href="css/components.css?v=8">
+<link rel="stylesheet" href="css/tokens.css?v=9">
+<link rel="stylesheet" href="css/components.css?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,8 +61,8 @@ input:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);out
     <div class="row"><a class="btn" href="./">На сайт</a><a class="btn ghost" href="admin.html">В админку</a></div>
   </div>
 </main>
-<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js"><\/script>')</script>
-<script src="lang.js"></script>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="kk.js?v=9"><\/script>')</script>
+<script src="lang.js?v=9"></script>
 <script>L.page()</script>
 <script>
 const $=id=>document.getElementById(id);

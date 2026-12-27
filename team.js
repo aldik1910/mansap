@@ -87,7 +87,7 @@ function mine(){
   return L`<section class="tm-mine" id="my-teams" aria-label="Мои команды">${a.map(p=>{
     const m=my(p),t=task(m.task),r=rolesOf(p),sent=S.subs.some(s=>s.task===t.id&&s.stId===me().id),n=r.filter(x=>T().taken.has(x.id)).length,oc=T().orgs[p.id];
     const say=p.closed_at?L('Компания закрыла проект: команда не собралась. Вы можете занять роль в другой.'):!p.ready_at?(p.gather_by<todayKZ()?L`Набор закончился ${fdate(p.gather_by)}. Компания решает, продлить ли его.`:L`Собрано ${n} из ${r.length}. Набор до ${fdate(p.gather_by)}, напишем вам на почту.`)
-      :t.out==='winner'?L('Вашу часть приняли, команда заканчивает остальное.'):t.out==='none'?L('Вашу часть не приняли. Ответ компании ниже, в разделе «Мои решения».'):sent?L('Ваша часть сдана, ждём ответ компании.'):t.closed?L`Срок прошёл ${fdate(t.dl)}. Напишите компании: она может его продлить.`:L`Команда работает. Сдайте свою часть до ${fdate(t.dl)}.`;
+      :t.out==='winner'?L('Вашу часть приняли, команда заканчивает остальное.'):t.out==='none'?L('Вашу часть не приняли. Ответ компании в разделе «Мои задания».'):sent?L('Ваша часть сдана, ждём ответ компании.'):t.closed?L`Срок прошёл ${fdate(t.dl)}. Напишите компании: она может его продлить.`:L`Команда работает. Сдайте свою часть до ${fdate(t.dl)}.`;
     return L`<div class="panel tm-p"><div class="tm-top"><span class="ico tone-stu">${ic('users')}</span><div><h3>${esc(p.title)}</h3><p class="mut">${esc(p.co)}${oc?' · '+contactLink(oc):''}</p></div></div>
       <p class="note ${p.closed_at||p.ready_at&&t.closed&&!t.out&&!sent?'tone-biz':'tone-stu'}">${say}</p>
       <ul class="tm-list">${r.map(x=>line(p,x,who(x))).join('')}</ul>
@@ -182,7 +182,7 @@ async function publish(){
     const none=$('t-nomat').checked,materials=none?[]:readMats($('t-mrows'));
     if(!none&&!materials.length)throw new Error('no materials');
     await q(sb.rpc('create_project',{p:{co,title,about,days:+$('t-days').value,rw:$('t-rw').value,materials,roles}}),'task');
-    busy(go,false);reset();await sync(true);location.hash='cabinet';toast(L('Проект «')+esc(title)+L('» опубликован. Студенты уже могут занимать роли'));
+    busy(go,false);reset();await sync(true);location.hash='cabinet/tasks';toast(L('Проект «')+esc(title)+L('» опубликован. Студенты уже могут занимать роли'));
   }catch(e){toast(errText(e));busy(go,false)}
 }
 document.addEventListener('submit',e=>{if(e.target.id==='t-form')publish()});
@@ -211,7 +211,7 @@ function reset(){mode=false;draft=null;warned='';joining='';$('t-new').innerHTML
 const rpc=(f,x)=>q(sb.rpc(f,x));
 function act(a,id,b){
   if(!T())return toast(ERR['not ready']);
-  if(a==='solo'||a==='mode'){mode=a==='mode';return create()}
+  if(a==='solo'||a==='mode'){mode=a==='mode';create();return cwPaint()} // нижняя полоса мастера: только у обычного задания
   if(a==='open')return open(id);
   if(a==='join')return join(id);
   if(a==='contact'){const t=joining;return askContact(()=>join(t))}
@@ -242,5 +242,7 @@ function act(a,id,b){
     body:p.ready_at?L('<p>Свободные роли закроются, остальная команда продолжит работу. Открыть их снова нельзя.</p>'):L('<p>Проект исчезнет из ленты, а студенты, которые уже заняли роли, увидят, что команда не собралась. Открыть проект снова нельзя.</p>'),
     run:()=>rpc('close_project',{p_project:id})});
 }
-return {feed,open,can,mine,cabinet,create,act,reset};
+// Проекты, где набор закончился, а места остались: компания продлевает набор или закрывает проект
+const todo=()=>!T()||!st().loaded?[]:T().list.filter(p=>p.org_id===me()?.id&&!p.closed_at&&p.gather_by<todayKZ()&&(!p.ready_at||rolesOf(p).some(free)));
+return {feed,open,can,mine,cabinet,todo,create,act,reset};
 };

@@ -21,7 +21,7 @@
 .btn.biz{background:var(--accent-business)}.btn.biz:hover{background:var(--accent-business);filter:brightness(.95)}
 .btn.danger{background:var(--danger-solid);color:var(--on-danger)}.btn.danger:hover{background:var(--danger-solid);filter:brightness(.92)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
-.btn.sm::before{content:"";position:absolute;inset:-4px 0}
+.btn.sm::before{content:"";position:absolute;inset:-5px 0}
 .btn.wide{width:100%}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;transform:none}
 .btn.is-loading{pointer-events:none}
@@ -88,7 +88,7 @@ textarea.input{min-height:96px;resize:vertical}
 .tabs .cnt{margin-left:6px;font-size:12px;color:var(--mut)}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--s1);font-size:14px;font-weight:500;transition:background-color .15s var(--ease)}
-.chip::before{content:"";position:absolute;inset:-4px 0}
+.chip::before{content:"";position:absolute;inset:-5px 0}
 .chip:hover{background:var(--s2)}
 .chip[aria-pressed=true]{background:var(--accent-student-soft);border-color:var(--accent-student-text);color:var(--accent-student-text)}
 .chip:disabled{opacity:.5;cursor:not-allowed}

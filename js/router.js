@@ -24,7 +24,8 @@ function route(h){
   return {view:v,id:'',tab:''};
 }
 const hashOf=r=>'#'+(r.view==='cabinet'?'cabinet'+(r.tab?'/'+r.tab:''):r.view+(r.id?'/'+r.id:''));
-const goTo=v=>history.replaceState(null,'',location.pathname+location.search+'#'+v);
+// Номер записи (state.i, boot.js) сохраняем: без него «Назад» с начатой формы уводит на лишнюю запись.
+const goTo=v=>history.replaceState(history.state,'',location.pathname+location.search+'#'+v);
 // Что положено этой роли (UX_FLOW §2). Возвращает экран для показа и, если нужно, переброс с сообщением или окно входа.
 function guard(r,role){
   const to=h=>({r:route(h)}),g=role==='guest';

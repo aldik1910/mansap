@@ -12,7 +12,7 @@
 // поэтому ссылки строим от корня сайта: /mansap/ на GitHub Pages и / локально.
 window.ROOT=location.hostname.endsWith('github.io')?'/mansap/':'/';
 
-document.write('<link rel="icon" href="'+ROOT+'img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="'+ROOT+'manifest.webmanifest"><link rel="stylesheet" href="'+ROOT+'css/tokens.css?v=8"><link rel="stylesheet" href="'+ROOT+'css/components.css?v=8">');
+document.write('<link rel="icon" href="'+ROOT+'img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="'+ROOT+'manifest.webmanifest"><link rel="stylesheet" href="'+ROOT+'css/tokens.css?v=9"><link rel="stylesheet" href="'+ROOT+'css/components.css?v=9">');
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,7 @@ main{flex:1;display:grid;place-items:center;padding:48px 16px}
     <div class="row"><a class="btn" href="./" data-root>На главную</a><a class="btn ghost" href="./#tasks" data-root>К заданиям</a></div>
   </div>
 </main>
-<script>if(document.documentElement.lang==="kk")document.write('<script src="'+ROOT+'kk.js"><\/script>');document.write('<script src="'+ROOT+'lang.js"><\/script>')</script>
+<script>if(document.documentElement.lang==="kk")document.write('<script src="'+ROOT+'kk.js?v=9"><\/script>');document.write('<script src="'+ROOT+'lang.js?v=9"><\/script>')</script>
 <script>L.page()</script>
 <script>
 document.querySelectorAll('a[data-root]').forEach(a=>{const h=a.getAttribute('href');if(h.startsWith('./'))a.href=ROOT+h.slice(2)});
