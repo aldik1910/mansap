@@ -570,6 +570,24 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
 .motion .ways .us .i{transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .motion .ways .us.in .i{transform:none;transition-delay:.9s}
 @keyframes usring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.07,1.12)}}
+/* Карточки «Куда идти»: переворачиваются по нажатию */
+.ways li{padding:0;border:0;perspective:1200px}
+.ways .us{border:0;background:none}
+.fl{display:grid;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:24px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.fl.on{transform:rotateY(180deg)}
+.fc{grid-area:1/1;display:flex;flex-direction:column;padding:22px;border-radius:24px;border:1px dashed var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc .p{display:block;margin-top:8px;color:var(--mut)}
+.fc.bk{transform:rotateY(180deg);border-style:solid;background:var(--s1)}
+.fc.bk .p{color:var(--ink)}
+.ways .us .fc{border:1.5px solid var(--dc);background:var(--dcs)}
+.ways .us .fc .p{color:var(--ink)}
+.fh{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:12px;font-size:13px;font-weight:600;color:var(--dct,var(--mut))}
+.fh .i{width:14px;height:14px;transition:transform .3s var(--ease)}
+.fl:hover .fh .i{transform:translateX(3px)}
+.fl:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+/* Наклон карточек за курсором: только мышь и включённое движение */
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px) scale(1.02)!important;transition:transform .12s ease-out,opacity .3s!important}
+.tilt:active{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px) scale(.99)!important}
 @media(prefers-reduced-motion:reduce){
   .ben:hover,.ben:hover :is(.ico,.big),.h-main:hover,.h-phone:hover,.h-phone:hover .phone{transform:none}
   .h-phone:hover .stk{scale:none}
@@ -675,9 +693,9 @@ body:has(.fab:not([hidden])) footer{padding-bottom:88px}
     </div>
     <h3 class="ways-h rv">Куда идти, если опыта ещё нет</h3>
     <ul class="ways">
-      <li class="rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#file-text"/></svg>Сайт вакансий</b><p>Нужно резюме, а писать в нём пока нечего.</p></li>
-      <li class="rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#star"/></svg>Фриланс-биржа</b><p>Заказы есть, но выбирают тех, у кого уже есть рейтинг.</p></li>
-      <li class="us tone-stu rv"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg>Mansap</b><p>Решаете задачу реальной компании. Она оценивает работу по чек-листу, а отзыв остаётся в вашем портфолио.</p></li>
+      <li class="rv"><button type="button" class="fl" aria-pressed="false"><span class="fc f"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#file-text"/></svg>Сайт вакансий</b><span class="p">Нужно резюме, а писать в нём пока нечего.</span><span class="fh">Нажмите, чтобы перевернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-right"/></svg></span></span><span class="fc bk" aria-hidden="true"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#sparkles"/></svg>Что даёт Mansap</b><span class="p">В резюме появятся ссылки на настоящие работы и отзывы компаний.</span><span class="fh">Вернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-left"/></svg></span></span></button></li>
+      <li class="rv"><button type="button" class="fl" aria-pressed="false"><span class="fc f"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#star"/></svg>Фриланс-биржа</b><span class="p">Заказы есть, но выбирают тех, у кого уже есть рейтинг.</span><span class="fh">Нажмите, чтобы перевернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-right"/></svg></span></span><span class="fc bk" aria-hidden="true"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#sparkles"/></svg>Что даёт Mansap</b><span class="p">Рейтинг не нужен: компания оценивает саму работу по чек-листу.</span><span class="fh">Вернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-left"/></svg></span></span></button></li>
+      <li class="us tone-stu rv"><button type="button" class="fl" aria-pressed="false"><span class="fc f"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg>Mansap</b><span class="p">Решаете задачу реальной компании. Она оценивает работу по чек-листу, а отзыв остаётся в вашем портфолио.</span><span class="fh">Нажмите, чтобы перевернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-right"/></svg></span></span><span class="fc bk" aria-hidden="true"><b><svg class="i" aria-hidden="true"><use href="img/icons.svg#sparkles"/></svg>Как начать</b><span class="p">Выберите задание, сдайте решение до срока и получите отзыв в портфолио.</span><span class="fh">Вернуть<svg class="i" aria-hidden="true"><use href="img/icons.svg#arrow-left"/></svg></span></span></button></li>
     </ul>
   </div></div>
 
@@ -1903,6 +1921,13 @@ team=window.mansapTeam?.({$,ic,esc,ask,q,sb,ints,plural,tplOf,rwText,fdate,today
     if(el._t0)return;el._t0=performance.now();const fr=(el._m[1].split(/[.,]/)[1]||'').length,to=parseFloat(el._m[1].replace(',','.'));
     const f=t=>{if(!el._t0)return;const k=Math.min(1,(t-el._t0)/1100),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(fr).replace('.',',')+el._m[2];if(k<1)requestAnimationFrame(f);else el._t0=0};requestAnimationFrame(f)}),{threshold:.9}):null;
   if(cn2)document.querySelectorAll('.sides .big').forEach(el=>{const m=el.textContent.trim().match(/^([\d.,]+)(.*)$/);if(!m)return;el._m=m;el._full=el.textContent;el.setAttribute('aria-label',el._full);cn2.observe(el)});
+  // Переворот карточек «Куда идти».
+  document.querySelectorAll('.fl').forEach(b=>b.addEventListener('click',()=>{const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.bk').setAttribute('aria-hidden',!on)}));
+  // Наклон карточек за курсором (до 7°), только на компьютере с мышью.
+  if(M&&matchMedia('(hover:hover) and (pointer:fine)').matches){const SEL='.tplc,.task,.plans .card,.money .card,.ben';let cur=null;
+    const off=()=>{if(!cur)return;cur.classList.remove('tilt');cur.style.removeProperty('--rx');cur.style.removeProperty('--ry');cur=null};
+    document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest?.(SEL);if(el!==cur){off();if(!el)return;cur=el;el.classList.add('tilt')}const r=cur.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-r.top)/r.height-.5));cur.style.setProperty('--ry',(x*14).toFixed(2)+'deg');cur.style.setProperty('--rx',(-y*14).toFixed(2)+'deg')},{passive:true});
+    document.addEventListener('pointerleave',off);addEventListener('blur',off);addEventListener('scroll',()=>{if(cur&&!cur.matches(':hover'))off()},{passive:true})}
   // Шапка: компактнее и с тенью при прокрутке вниз.
   const nav=document.getElementById('nav');let tk=false;
   const onScroll=()=>{nav.classList.toggle('compact',scrollY>24);if(tk||!M)return;tk=true;requestAnimationFrame(()=>{tk=false;tracks()})};
