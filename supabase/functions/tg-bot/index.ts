@@ -2,6 +2,7 @@
 // Telegram и расписание базы вызывают её без входа. Запросы проверяются так:
 //  • от Telegram: заголовок X-Telegram-Bot-Api-Secret-Token, он выводится из ключа бота;
 //  • от базы (pg_cron): заголовок x-mansap-cron, база сверяет его с private.settings.tg_cron.
+// Язык чата выбирается кнопкой при первом /start (private.tg_chats), см. 2026-12-28-help-bot.sql.
 // Секрет функции: TG_TOKEN (ключ бота от @BotFather). Логика данных в supabase/migrations/2026-12-28-telegram-bot.sql.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -11,6 +12,8 @@ const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? (() => {
   try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default ?? ''; } catch { return ''; }
 })();
 const SITE = 'https://mansap-jade.vercel.app/';
+// Адреса Telegram и Groq можно подменить только для локальной проверки.
+const TG_API = Deno.env.get('TG_API') ?? 'https://api.telegram.org';
 const db = createClient(SB_URL, KEY, { auth: { persistSession: false } });
 
 const hex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
@@ -18,7 +21,7 @@ const hex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('
 const hookSecret = () => hex('mansap-hook:' + TOKEN).then((h) => h.slice(0, 48));
 
 const tg = async (method: string, body: unknown) => {
-  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
+  const r = await fetch(`${TG_API}/bot${TOKEN}/${method}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   return r.json();
@@ -60,7 +63,7 @@ const T = {
     matchAll: 'Интересы не выбраны, показываю все свежие задания. Выбрать интересы можно в кабинете на сайте.',
     rw: (r: string, a: number) => r === 'money' ? `${a.toLocaleString('ru-RU')} ₸` : r === 'intern' ? 'стажировка' : 'отзыв и кейс',
     onlyStu: 'Эта кнопка для студентов.', onlyCo: 'Эта кнопка для компаний.',
-    err: 'Не получилось ответить. Попробуйте ещё раз чуть позже.',
+    err: 'Не получилось ответить. Попробуйте ещё раз чуть позже.', langSet: 'Язык: русский',
   },
   kk: {
     my: 'Менің тапсырмаларым', match: 'Маған сай тапсырмалар', todo: 'Не істеу керек', help: 'Көмек', site: 'Сайтты ашу',
@@ -88,11 +91,23 @@ const T = {
     matchAll: 'Қызығушылықтар таңдалмаған, барлық жаңа тапсырмаларды көрсетемін. Оларды сайттағы кабинетте таңдауға болады.',
     rw: (r: string, a: number) => r === 'money' ? `${a.toLocaleString('ru-RU')} ₸` : r === 'intern' ? 'тағылымдама' : 'пікір және кейс',
     onlyStu: 'Бұл түйме студенттерге арналған.', onlyCo: 'Бұл түйме компанияларға арналған.',
-    err: 'Жауап бере алмадым. Сәлден кейін қайталап көріңіз.',
+    err: 'Жауап бере алмадым. Сәлден кейін қайталап көріңіз.', langSet: 'Тіл: қазақша',
   },
 };
 type L = typeof T.ru;
 const lang = (w: Who, from?: { language_code?: string }): L => (w ? (w.kk ? T.kk : T.ru) : from?.language_code === 'kk' ? T.kk : T.ru);
+// Язык чата: человек выбирает его кнопкой при первом /start, сменить можно командой /lang.
+const LANG_Q = 'Тілді таңдаңыз · Выберите язык';
+const langKb = (mark?: string, tag = 'lang') => ({
+  inline_keyboard: [[
+    { text: (mark === 'kk' ? '✓ ' : '') + 'Қазақша', callback_data: tag + ':kk' },
+    { text: (mark === 'ru' ? '✓ ' : '') + 'Русский', callback_data: tag + ':ru' },
+  ]],
+});
+const askLang = (chat: number, mark?: string, tag = 'lang') => send(chat, LANG_Q, { reply_markup: langKb(mark, tag) });
+const welcome = (chat: number, who: Who, t: L) => who
+  ? send(chat, t.hello(who.name) + '\n\n' + (who.role === 'student' ? t.helloStu : t.helloCo) + '\n\n' + (who.role === 'student' ? t.helpStu : t.helpCo), { reply_markup: keyboard(who, t) })
+  : send(chat, t.notLinked, { reply_markup: siteBtn(t) });
 
 const keyboard = (w: Who, t: L) => w ? {
   keyboard: w.role === 'student' ? [[{ text: t.my }, { text: t.match }], [{ text: t.help }]] : [[{ text: t.my }, { text: t.todo }], [{ text: t.help }]],
@@ -157,6 +172,7 @@ async function onMessage(m: { chat: { id: number; type: string }; text?: string;
   if (m.chat.type !== 'private' || !m.text) return;
   const chat = m.chat.id, text = m.text.trim();
   let who: Who = await rpc('tg_user', { p_chat: chat });
+  const chosen: string | null = await rpc('tg_lang_get', { p_bot: 'notify', p_chat: chat });
   let t = lang(who, m.from);
   if (text.startsWith('/start')) {
     const code = text.split(/\s+/)[1];
@@ -164,11 +180,15 @@ async function onMessage(m: { chat: { id: number; type: string }; text?: string;
       const linked: Who = await rpc('tg_link', { p_code: code, p_chat: chat });
       if (!linked) return send(chat, t.badCode, { reply_markup: keyboard(who, t) });
       who = linked; t = lang(who);
-      return send(chat, t.hello(who.name) + '\n\n' + (who.role === 'student' ? t.helloStu : t.helloCo) + '\n\n' + (who.role === 'student' ? t.helpStu : t.helpCo), { reply_markup: keyboard(who, t) });
+      // Язык ещё не выбран: спрашиваем, отмечен язык сайта. Приветствие придёт после выбора.
+      if (!chosen) return askLang(chat, who.kk ? 'kk' : 'ru');
+      return welcome(chat, who, t);
     }
+    if (!chosen) return askLang(chat, who ? (who.kk ? 'kk' : 'ru') : m.from?.language_code === 'kk' ? 'kk' : undefined);
     if (!who) return send(chat, t.notLinked, { reply_markup: siteBtn(t) });
     return send(chat, who.role === 'student' ? t.helpStu : t.helpCo, { reply_markup: keyboard(who, t) });
   }
+  if (text === '/lang') return askLang(chat, who ? (who.kk ? 'kk' : 'ru') : chosen ?? undefined, 'relang');
   if (text === '/stop') {
     await rpc('tg_unlink', { p_chat: chat });
     return send(chat, t.stopped, { reply_markup: { remove_keyboard: true } });
@@ -181,15 +201,29 @@ async function onMessage(m: { chat: { id: number; type: string }; text?: string;
   return send(chat, who.role === 'student' ? t.helpStu : t.helpCo, { reply_markup: keyboard(who, t) });
 }
 
+type Cb = { id: string; data?: string; from: { id: number }; message?: { chat: { id: number }; message_id: number } };
+async function onCallback(q: Cb) {
+  const chat = q.message?.chat.id ?? q.from.id;
+  const lm = (q.data ?? '').match(/^(lang|relang):(ru|kk)$/);
+  if (!lm) return tg('answerCallbackQuery', { callback_query_id: q.id });
+  await rpc('tg_lang_set', { p_bot: 'notify', p_chat: chat, p_lang: lm[2] });
+  const t = lm[2] === 'kk' ? T.kk : T.ru;
+  await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.langSet });
+  if (q.message) await tg('editMessageText', { chat_id: chat, message_id: q.message.message_id, text: t.langSet });
+  const who: Who = await rpc('tg_user', { p_chat: chat });
+  if (lm[1] === 'lang') return welcome(chat, who, t);
+  return who ? send(chat, who.role === 'student' ? t.helpStu : t.helpCo, { reply_markup: keyboard(who, t) }) : send(chat, t.notLinked, { reply_markup: siteBtn(t) });
+}
+
 async function setup(secret: string) {
   const me = await tg('getMe', {});
   if (!me.ok) return { ok: false, step: 'getMe', error: me.description };
   await rpc('tg_set_bot', { p_secret: secret, p_name: me.result.username });
   const hook = await tg('setWebhook', {
     url: SB_URL + '/functions/v1/tg-bot', secret_token: await hookSecret(),
-    allowed_updates: ['message'], drop_pending_updates: true,
+    allowed_updates: ['message', 'callback_query'], drop_pending_updates: true,
   });
-  const cmds = (t: L) => [{ command: 'start', description: t.help }, { command: 'my', description: t.my }, { command: 'stop', description: '/stop' }];
+  const cmds = (t: L) => [{ command: 'start', description: t.help }, { command: 'my', description: t.my }, { command: 'lang', description: 'Тіл · Язык' }, { command: 'stop', description: '/stop' }];
   await tg('setMyCommands', { commands: cmds(T.ru) });
   await tg('setMyCommands', { commands: cmds(T.kk), language_code: 'kk' });
   await tg('setMyDescription', { description: 'Mansap: реальные задания от бизнеса для студентов Казахстана. Бот присылает оценки, новые решения и сроки по вашему аккаунту.' });
@@ -227,6 +261,8 @@ Deno.serve(async (req) => {
         console.error(e);
         await send(upd.message.chat.id, lang(null, upd.message.from).err);
       }
+    } else if (upd.callback_query) {
+      try { await onCallback(upd.callback_query); } catch (e) { console.error(e); }
     }
     return json({ ok: true });
   } catch (e) {

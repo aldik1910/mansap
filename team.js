@@ -112,7 +112,7 @@ function cabinet(){
     const say=p.closed_at?L('Проект закрыт: команда не собралась'):!p.ready_at?L`Собрано ${n} из ${r.length}, ${over?L('набор закончился ')+fdate(p.gather_by):L('набор до ')+fdate(p.gather_by)}`:active(p)?(empty?L('Команда работает, ищем замену ')+(over?L('(набор закончился)'):L('до ')+fdate(p.gather_by)):L('Команда работает')):L('Проект завершён');
     const a=p.closed_at||p.ready_at&&!empty?'':[empty&&!shut?actBtn('team-extend',p.id,over?L('Искать ещё 7 дней'):L('Продлить набор'),'calendar',over?'biz':''):'',actBtn('team-close',p.id,p.ready_at?L('Больше не искать'):L('Закрыть проект'),'x')].join('');
     return L`<div class="panel cabt tone-stu tm-p"><div class="tm-top"><span class="ico">${ic('users')}</span><div><h3>${esc(p.title)}</h3><p class="mut">${say}</p></div><span class="pill tone-stu">Команда</span></div>
-      ${shut?L`<p class="reject">Администратор скрыл одну из ролей, поэтому набор остановлен. Напишите нам в Telegram @magnus1910.</p>`:!p.ready_at&&!p.closed_at&&over?L('<p class="note tone-biz">За это время нашлись не все. Продлите набор или закройте проект.</p>'):''}
+      ${shut?L`<p class="reject">Администратор скрыл одну из ролей, поэтому набор остановлен. Напишите нам в Telegram @mansap_help_bot.</p>`:!p.ready_at&&!p.closed_at&&over?L('<p class="note tone-biz">За это время нашлись не все. Продлите набор или закройте проект.</p>'):''}
       <ul class="tm-list tm-cab">${r.map(t=>roleRow(p,t)).join('')}</ul>${a?`<div class="row">${a}</div>`:''}</div>`}).join('');
 }
 
