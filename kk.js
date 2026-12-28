@@ -1372,5 +1372,7 @@ window.MANSAP_KK={
 "Отключить":"Өшіру",
 "Подключить Telegram":"Telegram-ды қосу",
 "В Telegram нажмите «Старт». Код действует 15 минут.":"Telegram-да «Старт» түймесін басыңыз. Код 15 минут жарамды.",
-"Telegram-бот отключён":"Telegram-бот өшірілді"
+"Telegram-бот отключён":"Telegram-бот өшірілді",
+"Бот уведомлений @mansap_kz_bot":"Хабарлама боты @mansap_kz_bot",
+"Оценки, новые решения и сроки приходят в бот <a href=\"https://t.me/mansap_kz_bot\" target=\"_blank\" rel=\"noopener\">@mansap_kz_bot</a>. Подключите его в кабинете.":"Бағалар, жаңа шешімдер мен мерзімдер <a href=\"https://t.me/mansap_kz_bot\" target=\"_blank\" rel=\"noopener\">@mansap_kz_bot</a> ботына келеді. Оны кабинетте қосыңыз."
 };
