@@ -1027,7 +1027,7 @@ const mapSub=s=>({id:s.id,at:s.created_at.slice(0,10),task:s.task_id,st:s.profil
 // Роли командных проектов показывает team.js, в общей ленте их нет.
 const live=t=>!t.closed&&!t.proj&&(t.rev||'approved')==='approved';
 // Свой контакт и обращения не сохраняем в браузере: только на время открытой страницы.
-let contact=null,claims={},stContacts={},teams=null;
+let contact=null,claims={},stContacts={},teams=null,tgSt=null;
 async function loadUser(session){
   if(!session)return null;
   const p=await q(sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle());
@@ -1043,7 +1043,7 @@ async function sync(force,again){
     if(uid&&session.user.user_metadata?.lang!==L.lang)sb.auth.updateUser({data:{lang:L.lang}}).catch(()=>{});
     // Сессия закончилась: выходим из аккаунта, но задания всё равно загружаем как гость.
     if(S.user&&!uid)dropSession();
-    const [user,tasks,counts,subs,mine,cl,sc,pr,,pj,tk,mt]=await Promise.all([
+    const [user,tasks,counts,subs,mine,cl,sc,pr,,pj,tk,mt,tgs]=await Promise.all([
       loadUser(session),
       q(sb.from('tasks').select('*').order('created_at')),
       q(sb.rpc('task_counts')),
@@ -1055,7 +1055,8 @@ async function sync(force,again){
       uid&&!dirsOk?q(sb.rpc('dirs')).then(a=>{dbDirs=a;dirsOk=true}).catch(()=>{}):null,
       q(sb.from('projects').select('*').order('created_at')).catch(()=>null),
       q(sb.rpc('team_taken')).catch(()=>null),
-      uid?q(sb.rpc('my_teams')).catch(()=>null):null
+      uid?q(sb.rpc('my_teams')).catch(()=>null):null,
+      uid?q(sb.rpc('tg_status')).catch(()=>null):null
     ]);
     // Пока шёл запрос, человек мог войти или выйти: старый ответ не трогаем.
     if(await sid()!==uid)return;
@@ -1066,7 +1067,7 @@ async function sync(force,again){
     S.user=user;S.tasks=tasks.map(t=>mapTask(t,n));S.subs=subs.map(mapSub);S.students={};
     if(user?.role==='company')subs.forEach(x=>{if(x.profiles)S.students[x.student_id]={name:x.profiles.name,study:x.profiles.study||''}});
     else if(user)S.students[user.id]={name:user.name,study:user.study};
-    teams=pj&&tk?{list:pj,taken:new Set(tk),people:mt?.people||[],orgs:mt?.orgs||{},off:mt?.off||[]}:null;contact=mine;prefs=pr;stContacts=sc||{};claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
+    teams=pj&&tk?{list:pj,taken:new Set(tk),people:mt?.people||[],orgs:mt?.orgs||{},off:mt?.off||[]}:null;contact=mine;tgSt=tgs;prefs=pr;stContacts=sc||{};claims={};(cl||[]).forEach(x=>{claims[x.submission_id]=x});
     loaded=true;loadErr=false;save();for(const k in pubCache)delete pubCache[k];for(const k in wcCache)delete wcCache[k];
     if(force||!typing())render();
   }catch(e){if(e.message==='auth'&&!again){await sb.auth.signOut();dropSession();return sync(true,true)}if(!loaded){loadErr=true;toast(errText(e));if(!typing())render()}}
@@ -1365,10 +1366,25 @@ function taskActs(t,n){
 }
 // ---------- контакты и награда ----------
 const contactLink=c=>c[0]==='@'?`<a href="https://t.me/${esc(c.slice(1))}" target="_blank" rel="noopener noreferrer">${esc(c)}</a>`:`<a href="tel:${esc(c)}">${esc(c)}</a>`;
+// Telegram-бот: появляется, когда бот настроен в базе (tg_status вернул имя бота).
+function tgPanel(){
+  if(!tgSt?.bot)return '';
+  const co=S.user.role==='company';
+  return `<div class="panel share"><div><b>${L('Telegram-бот')}</b><p class="mut" style="font-size:15px">${tgSt.linked?L`Подключён: @${esc(tgSt.bot)} пишет вам о событиях по вашим заданиям.`:co?L('Бот напишет о новых решениях и о сроке выбора победителя, а на кнопки покажет, что ждёт оценки.'):L('Бот пришлёт оценку, победу и новые задания по вашим интересам, а на кнопки покажет ваши задания.')}</p></div><button type="button" class="btn sm${tgSt.linked?' ghost':''}" data-act="${tgSt.linked?'tg-off':'tg-link'}">${tgSt.linked?L('Отключить'):L('Подключить Telegram')}</button></div>`;
+}
+async function tgLink(){
+  // Окно открываем сразу по нажатию, иначе браузер его заблокирует.
+  const w=window.open('','_blank');
+  try{const r=await q(sb.rpc('tg_code'));const url=`https://t.me/${r.bot}?start=${r.code}`;if(w)w.location.href=url;else location.href=url;toast(L('В Telegram нажмите «Старт». Код действует 15 минут.'))}
+  catch(e){w?.close();toast(errText(e))}
+}
+async function tgOff(){
+  try{await q(sb.rpc('tg_unlink_me'));toast(L('Telegram-бот отключён'));sync(true)}catch(e){toast(errText(e))}
+}
 function contactPanel(){
   if(!loaded)return '';
   const co=S.user.role==='company';
-  return `<div class="panel share"><div><b>${co?L('Контакт для победителей'):L('Контакт для компаний')}</b><p class="mut" style="font-size:15px">${co?L('Его увидит победитель вашего задания и команда вашего проекта.'):contact&&!contact.share?L('Контакт сохранён, но компании его не увидят: вы не дали согласие.'):contact&&!contact.on_submit?L('Сейчас его увидит только компания, которая выберет вас победителем. Чтобы с вами могли связаться раньше, нажмите «Изменить».'):L('Его видят только компании, которым вы сдали решение. В портфолио контакта нет.')}${co||!teams?'':L(' Команде вы открываете его отдельно.')}</p>${contact?`<p style="overflow-wrap:anywhere"><b>${esc(contact.contact)}</b></p>`:''}</div><button type="button" class="btn sm${contact?' ghost':''}" data-act="contact">${contact?L('Изменить'):L('Указать контакт')}</button></div>`;
+  return `<div class="panel share"><div><b>${co?L('Контакт для победителей'):L('Контакт для компаний')}</b><p class="mut" style="font-size:15px">${co?L('Его увидит победитель вашего задания и команда вашего проекта.'):contact&&!contact.share?L('Контакт сохранён, но компании его не увидят: вы не дали согласие.'):contact&&!contact.on_submit?L('Сейчас его увидит только компания, которая выберет вас победителем. Чтобы с вами могли связаться раньше, нажмите «Изменить».'):L('Его видят только компании, которым вы сдали решение. В портфолио контакта нет.')}${co||!teams?'':L(' Команде вы открываете его отдельно.')}</p>${contact?`<p style="overflow-wrap:anywhere"><b>${esc(contact.contact)}</b></p>`:''}</div><button type="button" class="btn sm${contact?' ghost':''}" data-act="contact">${contact?L('Изменить'):L('Указать контакт')}</button></div>`+tgPanel();
 }
 const wcCache={};
 // Контакт второй стороны отдаёт только функция базы: владельцу задания и победителю.
@@ -1481,6 +1497,8 @@ function onAct(b){
   if(a==='ai-use')return aiUse();
   if(a==='reload'){loadErr=false;render();return sync(true)}
   if(a==='cancel'){resetForm();location.hash='cabinet';return}
+  if(a==='tg-link')return tgLink();
+  if(a==='tg-off')return tgOff();
   if(a==='contact'){const back=$('dlg').open&&$('dlg').dataset.cur;return askContact(back?()=>openTask(back):undefined)}
   const s=S.subs.find(x=>x.id===id),t=S.tasks.find(x=>x.id===id);
   if(s)askSub(a,s);else if(t)askTask(a,t);
